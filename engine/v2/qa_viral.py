@@ -8,6 +8,11 @@ no feed." Caso que gerou: Short Gemini 4 do lives3 (W_o_IfD3gmI) passou com 9/10
 manchete "CUSTO POR ENTREGA" e fotos genéricas (mesa, conta, papel) em vez do Gemini 4 Neon que todo mundo mostrava.
 
 Uso: qa_viral.py <video.mp4> [--saida=<pasta>] [--pasta=<pasta da produção>] [--legenda=<srt>] [opções do qa_tecnico]
+     qa_viral.py --previa=<saída>/final/pt-b01 [--saida=…] [--pasta=…]   ANTES do render (2.38.15, Nei 28/11/2026)
+       mesma régua e mesmo juiz, mas os quadros vêm do `hyperframes snapshot` da composição montada (13 s, sem render):
+       o problema de apelo aparece quando ainda dá para trocar a imagem. Pula o qa_tecnico (não há MP4) e não grava
+       <video>.qa.json; grava viral-previa-pt-b01.json. Validado no 16:9 do filme-blender: a prévia mostra o mesmo
+       quadro do MP4. O snapshot roda sempre com --describe false e sem GEMINI_API_KEY (senão chama a API do Gemini).
 1. roda o qa_tecnico.py (tela vazia, parada, área lisa, tremida) com as mesmas opções;
 2. julga o APELO no MP4 renderizado (não no roteiro): folha dos primeiros 3 s (7 quadros, 0 a 3 s) + folha do vídeo
    inteiro (16 quadros com o segundo escrito) + legenda (SRT ao lado do vídeo, --legenda= ou na --pasta).
@@ -177,9 +182,76 @@ def veredito(c):
     return motivos
 
 
+def previa_quadros(comp, ts, w, destino):
+    """Quadros da composição montada (sem render), pelo hyperframes snapshot, na ordem de ts."""
+    destino.mkdir(parents=True, exist_ok=True)
+    for f in destino.glob("frame-*.png"):
+        f.unlink()
+    env = {k: v for k, v in os.environ.items() if k != "GEMINI_API_KEY"}   # nunca a API do Gemini
+    r = subprocess.run(["npx", "--yes", "hyperframes@0.8.77", "snapshot", ".", "--at", ",".join(f"{t:.2f}" for t in ts),
+                        "--no-end", "--describe", "false", "-o", str(destino)], cwd=comp, env=env,
+                       capture_output=True, text=True, timeout=1200)
+    fs = sorted(destino.glob("frame-*.png"), key=lambda f: int(f.name.split("-")[1]))
+    if len(fs) != len(ts):
+        raise RuntimeError(f"snapshot devolveu {len(fs)} de {len(ts)} quadros: {r.stderr[-300:]}")
+    out = []
+    for f in fs:
+        im = Image.open(f).convert("RGB")
+        out.append(im.resize((w, round(im.height * w / im.width))))
+    return out
+
+
+def main_previa(opt):
+    comp = Path(opt["--previa"]).expanduser().resolve()
+    rel = json.loads((comp.parent.parent / "verification" / f"build-v2-{comp.name}.json").read_text())
+    dur = max(float(c["start"]) + float(c["dur"]) for c in rel["scenes"])
+    hj = json.loads((comp / "hyperframes.json").read_text()) if (comp / "hyperframes.json").exists() else {}
+    vertical = rel.get("aspect") == "9:16" or (hj.get("height", 0) > hj.get("width", 1))
+    saida = Path(opt.get("--saida", comp.parent.parent / "verification" / "previa-viral"))
+    saida.mkdir(parents=True, exist_ok=True)
+    nome = f"previa-{comp.name}"
+    w = 360 if vertical else 480
+    ts = [i * 0.5 for i in range(7)]
+    tf = [min(dur - 0.1, dur * (i + 0.5) / 16) for i in range(16)]
+    imgs = previa_quadros(comp, ts + tf, w, saida / "quadros")
+    ab, fo = saida / f"abertura-{nome}.jpg", saida / f"folha-{nome}.jpg"
+    folha(imgs[:7], [f"{t:.1f}s" for t in ts], 7, ab)
+    folha([i.resize((w // 2, i.height // 2)) for i in imgs[7:]], [f"{t:.0f}s" for t in tf], 8 if vertical else 4, fo)
+    ped = {}
+    if opt.get("--pasta") and (Path(opt["--pasta"]) / "pedido.json").exists():
+        ped = json.loads((Path(opt["--pasta"]) / "pedido.json").read_text())
+    if not opt.get("--legenda") and (comp / "captions.srt").exists():
+        opt["--legenda"] = str(comp / "captions.srt")
+    pedido = PEDIDO.format(abertura=ab, folha=fo, formato="vertical 9:16" if vertical else "horizontal 16:9", dur=dur,
+                           canal=", ".join(ped.get("canais") or []) or "(não informado)", persona=persona_de(ped),
+                           fala=legenda(comp / "x.mp4", opt))
+    try:
+        c = julgar(pedido, saida)
+    except Exception as e:
+        print(f"erro: o juiz do apelo não respondeu: {str(e)[:240]}")
+        sys.exit(2)
+    motivos = veredito(c)
+    c["ok"], c["motivos"], c["previa"] = not motivos, motivos, True
+    (saida / f"viral-{nome}.json").write_text(json.dumps(c, ensure_ascii=False, indent=1))
+    notas = [v.get("nota") for v in c.get("votos") or []]
+    pub = ", ".join(p for p in PUBLICOS if c["publicos"].get(p)) or "nenhum"
+    print(f"prévia (antes do render) · qa viral ({len(notas)} leituras: {notas}): nota {c['nota']} · manchete lida: "
+          f"\"{c.get('manchete_lida') or ''}\" · param: {pub} — {c.get('resumo', '')}")
+    for f in (c.get("imagens_fracas") or [])[:8]:
+        print(f"  imagem fraca {f.get('t')} s: {f.get('mostra')} — {f.get('por_que')} → {f.get('trocar_por')}")
+    if motivos:
+        print(f"PRÉVIA REPROVADA no apelo: {'; '.join(motivos)} — troque as imagens fracas ANTES de renderizar "
+              f"(folhas: {ab}, {fo})")
+        sys.exit(1)
+    print("prévia APROVADA no apelo: pode renderizar")
+    sys.exit(0)
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     opt = {a.split("=")[0]: a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--") and "=" in a}
+    if opt.get("--previa"):
+        return main_previa(opt)
     video = Path(args[0]).resolve()
     saida = Path(opt.get("--saida", video.parent))
     saida.mkdir(parents=True, exist_ok=True)
@@ -236,7 +308,7 @@ def main():
     qa.write_text(json.dumps(q, ensure_ascii=False, indent=1))
 
     pub = ", ".join(p for p in PUBLICOS if c["publicos"].get(p)) or "nenhum"
-    print(f"qa viral ({len(c.get('votos') or []) or 1} leituras): nota {c['nota']} · manchete lida: "
+    print(f"qa viral ({len(c.get('votos') or []) or 1} leituras: {[v.get('nota') for v in c.get('votos') or []]}): nota {c['nota']} · manchete lida: "
           f"\"{c.get('manchete_lida') or ''}\" · param: {pub} — {c.get('resumo', '')}")
     for f in (c.get("imagens_fracas") or [])[:8]:
         print(f"  imagem fraca {f.get('t')} s: {f.get('mostra')} — {f.get('por_que')} → {f.get('trocar_por')}")

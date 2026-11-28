@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Portão do MATERIAL e do PLANO (2.34.12, Nei 20/11/2026, EV#187–191).
+"""Portão do MATERIAL e do PLANO (2.34.12, Nei 20/11/2026, EV#187–191; reaparições 2.38.15, 28/11/2026).
 
 Causa raiz dos tornados (output/tornado-refazer-20261120/CAUSA-RAIZ.md): nenhuma fase planejava a tela a partir do
 material que o Nei mandou; o vídeo virava "guia de dicas" de ~160 s com ícone e peça de código, e a foto real sumia
@@ -32,6 +32,9 @@ REAL_MIN = 0.35               # fatia mínima de tela com material real quando e
 REAL_ULTIMO = 0.75            # o real tem de aparecer no último quarto
 BURACO_MAX_S = 30             # maior trecho seguido sem material real
 CODIGO_MAX = 0.30             # peça desenhada por código (bignum, ranking, diagrama…) no máximo 30% da tela
+VOLTA_AVISO = 4               # a mesma imagem aparecendo 4+ vezes (voltando depois de outra) = aviso
+VOLTA_MAX = 6                 # 7+ reprova. Calibragem 28/11/2026 em 60 vídeos: aprovados chegam a 6; o 16:9 do
+                              # filme-blender reprovado no apelo (card repetido) mediu 9.
 SEM_TELA = {'rosto', 'cta', 'legenda'}   # sobreposições / fecho: não contam como "o que está na tela"
 CODIGO = {'bignum', 'ranking', 'colunas', 'linha', 'escala', 'cinetica', 'carimbo', 'diagrama', 'capitulo',
           'statement', 'svg', 'hook', 'iface', 'terminal', 'chat', 'tabela', 'lista', 'comparativo', 'versus'}
@@ -114,8 +117,18 @@ def medir_visual(saida, reais=None):
     for a, b in reais_t + [(total, total)]:
         buraco = max(buraco, a - cur)
         cur = max(cur, b)
+    # reaparições (2.38.15): a mesma imagem voltando depois de outra (re-enquadrar com `cont` no mesmo trecho não conta).
+    # O 16:9 do filme-blender (28/11/2026) repetiu o card de código 5 vezes e o QA de apelo deu 6.
+    volta, ant = {}, None
+    for a, b, c, s in sorted(faixas):
+        if s and c != 'codigo' and s != ant:
+            volta[s] = volta.get(s, 0) + 1
+        ant = s
+    mais = max(volta.items(), key=lambda kv: kv[1], default=('', 0))
     return {
         'duracao': round(total, 1),
+        'mais_repetida': mais[0],
+        'reaparicoes_max': mais[1],
         'real_s': round(soma.get('real', 0.0), 1),
         'real_pct': round(soma.get('real', 0.0) / total, 3) if total else 0.0,
         'ultimo_real_s': round(ultimo, 1),
@@ -136,6 +149,8 @@ def veredito_visual(m, tem_real):
             mot.append(f"o real some aos {m['ultimo_real_s']:.0f} s de {m['duracao']:.0f} s (tem de aparecer no último quarto)")
         if m['buraco_sem_real_s'] > BURACO_MAX_S:
             mot.append(f"{m['buraco_sem_real_s']:.0f} s seguidos sem material real (máx. {BURACO_MAX_S} s)")
+    if m.get('reaparicoes_max', 0) > VOLTA_MAX:
+        mot.append(f"a imagem {m['mais_repetida']} volta {m['reaparicoes_max']} vezes (máx. {VOLTA_MAX}; troque por imagem nova do assunto)")
     if m['codigo_pct'] > CODIGO_MAX:
         mot.append(f"peça de código/ícone em {m['codigo_pct']:.0%} da tela (máx. {CODIGO_MAX:.0%}; só número e comparação)")
     minimo = int(m['duracao'] // 8)
@@ -222,6 +237,11 @@ def main(argv):
             return 2
         tem_real = bool(reais) if reais is not None else m['real_s'] > 0
         print('visual: ' + json.dumps(m, ensure_ascii=False))
+        if VOLTA_AVISO <= m.get('reaparicoes_max', 0) <= VOLTA_MAX:
+            print(f"visual AVISO: a imagem {m['mais_repetida']} volta {m['reaparicoes_max']} vezes; o QA de apelo pune repetição")
+        if not tem_real:
+            print('visual AVISO: nenhum material real declarado (media/material.json); o refazvideo lista ali os clipes, '
+                  'prints e renders feitos de verdade')
         mot = veredito_visual(m, tem_real)
     if mot:
         print(f'{modo} REPROVADO: ' + '; '.join(mot))

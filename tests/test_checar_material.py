@@ -58,6 +58,24 @@ class Visual(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout)
             self.assertIn('visual ok', r.stdout)
 
+    def test_mesma_imagem_voltando_7_vezes_reprova(self):
+        # 2.38.15 (28/11/2026): o 16:9 do filme-blender repetiu o card 9 vezes e o QA de apelo deu 6
+        with tempfile.TemporaryDirectory() as d:
+            cenas = [(10, [(0, 'foto', 'card.jpg'), (5, 'foto', f'outra-{i}.png')]) for i in range(7)]
+            r = roda('visual', saida_visual(d, cenas))
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn('volta 7 vezes', r.stdout)
+
+    def test_reenquadrar_seguido_nao_conta_e_4_voltas_so_avisa(self):
+        with tempfile.TemporaryDirectory() as d:
+            # o mesmo card 3 vezes seguidas (cont) conta 1; depois volta mais 3 = 4 → aviso, passa
+            cenas = [(12, [(0, 'foto', 'card.jpg'), (4, 'foto', 'card.jpg'), (8, 'foto', 'card.jpg')])]
+            cenas += [(10, [(0, 'foto', f'outra-{i}.png'), (3, 'foto', f'mais-{i}.png'), (6, 'foto', 'card.jpg')])
+                      for i in range(3)]
+            r = roda('visual', saida_visual(d, cenas))
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn('volta 4 vezes', r.stdout)
+
     def test_escape_do_nei(self):
         with tempfile.TemporaryDirectory() as d:
             cenas = [(60, [(0, 'foto', 'facebook-1.jpg'), (5, 'bignum', None)])]

@@ -49,6 +49,16 @@ padrão. Nasceu do TeraFab (11/10/2026), que saiu com cara de slide e o Nei repr
        acima de 40% (`--teto-liso`, era 50% até a 2.28.11) reprova o 16:9 com "área lisa em X% do vídeo". No nível 0,40 do aviso o vídeo bom
        (ia-no-bolso, 54%) não se separa dos /swarm; no 0,60 passa com 39% e o swarm-ficha reprova com 52%. No 9:16 só avisa
        (bom 51%, ruins 61–63%; `--reprova-916` liga). Gráficos ainda entram na conta.
+     - **Apelo ANTES do render (2.38.15, Nei 28/11/2026: "faça eles, documenta em lição e vamos rodar novamente"):**
+       depois do `build_block --strict`, `qa_viral.py --previa=<saída>/final/pt-b01 --pasta=<produção>` julga a composição
+       pelo `hyperframes snapshot` (mesma régua, mesmo juiz, ~1 min, sem render). Reprovou → troque as imagens fracas
+       que ele lista e rode de novo; só renderize com a prévia aprovada. Validado: no 16:9 do filme-blender a prévia deu
+       6/6/6 e as mesmas imagens fracas do QA do MP4.
+     - **Imagem que volta (2.38.15):** `checar_material.py visual` conta quantas vezes a mesma imagem volta depois de outra
+       (re-enquadrar seguido com `cont` não conta): 7+ reprova, 4–6 avisa. Calibrado em 60 vídeos (aprovados ≤ 6; o
+       16:9 do filme-blender, com o card de código repetido, mediu 9). Sem `media/material.json` ele avisa que não mede o real.
+     - Medido e NÃO usado como barreira: tempo de tela escura (17 vídeos; um aprovado tem 3,5 s escuros seguidos e o
+       reprovado 1 s). Quem pega quadro morto é a prévia, que olha a imagem.
 - **Uma ideia só**, 45–75 s (teto 100 s; mais só se o Nei pediu a duração — briefing de outro agente não conta;
   ~1.080 caracteres de fala por minuto, medido). A 1ª frase diz o fato mais forte com o sujeito ("O maior prédio da história…").
 - **Quadro 0 = capa**: imagem forte + o número/promessa mais forte, sem fade (vira thumbnail).
