@@ -105,6 +105,30 @@ def checar(pasta, roteiro=None, sem_titulo=False):
             erros.append(f"chamada.nucleo é inventário ('{INVENTARIO.search(ch['nucleo']).group(0)}'): diga o que a "
                          "pessoa ganha ou deixa de perder, não quantas peças tem")
 
+    # 1b. FOCO (D33, Nei 28/11/2026: "provar é bom, mas é só uma parte; o foco é o interesse do público. Quando
+    # dou o ângulo, temos de focar nisso"). Refazvideo: a NOVIDADE da referência é o foco; "foco:" do pedido vence.
+    # Cada palavra-chave tem de estar no núcleo/manchete, no título (se houver) e na fala até ~25 s.
+    if ch:
+        if str(ch.get("origem") or "").lower() == "refazvideo" and not str(ch.get("noticia") or "").strip():
+            erros.append("refazvideo sem 'noticia' no chamada.json: escreva a novidade da referência em 1 frase + "
+                         "'noticia_palavras' (o ângulo próprio só complementa; D33)")
+        topo = norm(" ".join(str(ch.get(k) or "") for k in ("nucleo", "manchete")))
+        tit_ch = norm(str(ch.get("titulo_youtube") or ""))
+        ab = norm(" ".join(pal[:PAL_25S]))
+        for campo, chave in (("noticia", "noticia_palavras"), ("foco", "foco_palavras")):
+            if not str(ch.get(campo) or "").strip():
+                continue
+            palavras = [str(x).strip() for x in (ch.get(chave) or []) if str(x).strip()]
+            if not palavras:
+                erros.append(f"chamada.{campo} sem '{chave}' (1–3 palavras que a chamada tem de dizer; D33)")
+                continue
+            for w in palavras:
+                faltou = [onde for onde, txt in (("núcleo/manchete", topo), ("titulo_youtube", tit_ch),
+                                                  ("fala até ~25 s", ab)) if txt and norm(w) not in txt]
+                if faltou:
+                    erros.append(f"o {campo} ('{w}') não está em {', '.join(faltou)}: a chamada tem de falar do "
+                                 f"{'que o Nei pediu' if campo == 'foco' else 'que a referência trouxe de novo'} (D33)")
+
     # 2. abertura: sem fórmula proibida, dor/desejo em "você" cedo
     frase1 = re.split(r"(?<=[.!?])\s", (falas[0] if falas else "").strip())[0]
     if ABERTURA_PROIBIDA.search(frase1):
