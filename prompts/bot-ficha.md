@@ -117,9 +117,9 @@ tela em cada trecho (2c), e só então escreve a fala para caber nesse plano.
    é informação clara e completa, entendida sem som? fala de gente ou de máquina?). Saiu
    `chamada fraca` → reescreva com OUTRO gatilho (PADRAO-VIRAL, Retenção: perda concreta, número antes/depois, "você
    também pode", promessa do fim; não só troque palavras), use o `melhorar`, troque o jargão listado por palavra comum,
-   corte o catálogo e rode de novo; no máximo 2 rodadas. **Não passou na 2ª → pare** com
-   `ERRO: chamada fraca: reescreva com outro gatilho (nota <n>)` (2.27.11: o portão barra; a fase avatar roda o mesmo
-   crítico e também para). `CRITICO_SEGUE=1` é só para quando o Nei mandar seguir com a nota que está; você não usa.
+   corte o catálogo e rode de novo; no máximo 3 rodadas. A barra cai a cada rodada (2.40.15, Nei 30/11/2026): 1ª nota ≥ 7
+   e tudo sim, 2ª nota ≥ 6, 3ª nota ≥ 5; o próprio crítico sabe a rodada e diz a barra. **Não passou na 3ª → pare** com
+   `ERRO: chamada fraca: reescreva com outro gatilho (nota <n>)` (a fase avatar roda o mesmo crítico e também para). `CRITICO_SEGUE=1` é só para quando o Nei mandar seguir com a nota que está; você não usa.
 5. **Pedido** em `{{pasta}}/pedido.json`:
    ```json
    {"id": "<slug-curto>-<aaaammdd>", "ref": "{{ref}}", "pedido": "<o texto do Nei, sem quebras>",

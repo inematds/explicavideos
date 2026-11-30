@@ -33,6 +33,14 @@ da isca com algo novo, não com o óbvio nem com volta ao método antigo.
 só em `comigo` (Zelador no lives7). Agora vale `publico` do pedido.json; sem ele, PUBLICO_CANAL pelo 1º canal do pedido que
 estiver na tabela; sem canal na tabela, a persona padrão.
 A persona e o pedido só mudam neste arquivo ou no pedido.json, nunca num script da sessão (chamada.md §3.7).
+2.40.15 (Nei, 30/11/2026, Manhattan Beach no lives10 parou com nota 6 nas 3 rodadas: "o crítico tem que pensar por que eu
+iria me interessar: curiosidade, empatia, coisas que nunca gostaria de passar"; "tudo que passar nota 5 pode aprovar e
+assim vou analisar nos logs depois, para não ficar travando tudo"):
+- barra por rodada da MESMA pasta: 1ª rodada nota ≥ 7 e todas as perguntas sim; 2ª nota ≥ 6; 3ª em diante nota ≥ 5.
+  Não passou na 3ª = reprova. A rodada é a posição do hash da entrada em <pasta>/chamada-rodadas.json (a fase avatar
+  relê a mesma entrada e cai na mesma rodada). Aprovação abaixo da barra cheia vai ao registro com "abaixo": true;
+- "comigo" vale também por curiosidade forte, empatia por quem passou ou medo de viver aquilo, não só dor/desejo;
+- lives10 (clima e eventos extremos) ganhou público próprio: julgava com a persona de escritório e reprovava "comigo".
 """
 import argparse
 import hashlib
@@ -64,7 +72,13 @@ PUBLICO_CANAL = {   # D29: canais de público único no mapa aprovado pelo Nei (
     "lives4": "uma pessoa que já mexe com tecnologia e quer construir sistemas, não só testar ferramentas",
     "lives7": "uma pessoa que já deixa agentes, robôs ou rotinas de IA fazendo tarefas sozinhos; não precisa ser programadora",
     "lives8": "uma pessoa que quer criar site, app ou ferramenta com IA, sem saber programar",
+    # Nei, 30/11/2026: o lives10 (Eventos Extremos) julgava com a persona de escritório.
+    "lives10": ("uma pessoa no Brasil que para o feed por evento extremo (terremoto, enchente, tempestade, calor): "
+                "curiosidade pelo que aconteceu, empatia por quem passou e medo de um dia viver aquilo"),
 }
+# Barra por rodada (2.40.15): 1ª 7 + todas sim, 2ª 6, 3ª em diante 5.
+BARRAS = {1: 7, 2: 6}
+BARRA_FINAL = 5
 
 PEDIDO = """Você é {persona}. Tem pouco tempo e pula vídeo que não fala da sua vida nos primeiros segundos.
 Você não sabe como este vídeo foi feito. Julgue só o que está abaixo.
@@ -88,7 +102,10 @@ sustenta a provocação com fato logo depois, ou se o fecho não responde à pro
 Responda às perguntas pensando no título e nos primeiros 15 s (o fecho é para a pergunta 7; a fala completa é para
 julgar jargão e lista):
 1. problema: eu já sei qual é o problema ou a novidade?
-2. comigo: eu sinto que é COMIGO (minha dor ou meu desejo), não um assunto técnico dos outros?
+2. comigo: eu tenho um motivo MEU para assistir? Vale dor ou desejo, mas vale também curiosidade forte ("como
+   assim?"), empatia por quem passou e algo que eu nunca gostaria de viver ("e se fosse comigo/com a minha família?").
+   Acontecer longe de mim NÃO é motivo para false se o vídeo me dá um desses ganchos. false só se é assunto dos
+   outros, sem nenhum desses motivos.
 3. importa: eu sei por que isso importa para mim (o que eu perco ou ganho), ou me prometeram mostrar isso?
 4. nome: se há método, eu já ouvi o NOME da solução? (sem método: responda true)
 5. manchete: lendo SÓ a manchete da capa, sem som, eu entendo a informação (quem + o que acontece)? Enigmática
@@ -218,14 +235,39 @@ def criticar(pedido):
     return juntar(votos)
 
 
-def registrar(pasta, c, h):
+def rodada_de(pasta, h):
+    """Posição do hash desta entrada na lista da pasta (1 = primeira). Hash novo entra no fim."""
+    arq = Path(pasta) / "chamada-rodadas.json"
+    try:
+        lista = json.loads(arq.read_text())
+    except (OSError, ValueError):
+        lista = []
+    if h not in lista:
+        lista.append(h)
+        try:
+            arq.write_text(json.dumps(lista))
+        except OSError:
+            pass
+    return lista.index(h) + 1
+
+
+def passou(c, rodada):
+    """(ok, barra): 1ª rodada exige também todas as perguntas sim; depois só a nota."""
+    barra = BARRAS.get(rodada, BARRA_FINAL)
+    todas = all(c.get(k) for k in PERGUNTAS)
+    return int(c["nota"]) >= barra and (todas or rodada > 1), barra
+
+
+def registrar(pasta, c, h, rodada=1, barra=7, ok=False):
     """Uma linha por avaliação (dedupe por hash do pedido) em explicavideos/registro-critico-chamada.jsonl."""
     try:
         if REGISTRO.exists() and h in REGISTRO.read_text():
             return
         lin = {"data": time.strftime("%Y-%m-%d %H:%M:%S"), "pasta": str(pasta), "hash": h, "nota": c.get("nota"),
                **{k: bool(c.get(k)) for k in PERGUNTAS}, "jargao": c.get("jargao"), "catalogo": c.get("catalogo"),
-               "resumo": c.get("resumo"), "melhorar": c.get("melhorar"), "modo": "observar" if OBSERVAR else "barra"}
+               "resumo": c.get("resumo"), "melhorar": c.get("melhorar"), "modo": "observar" if OBSERVAR else "barra",
+               "rodada": rodada, "barra": barra, "passou": ok,
+               "abaixo": ok and (int(c.get("nota") or 0) < 7 or not all(c.get(k) for k in PERGUNTAS))}
         with open(REGISTRO, "a") as f:
             f.write(json.dumps(lin, ensure_ascii=False) + "\n")
     except OSError:
@@ -255,10 +297,11 @@ def main():
         c["hash"] = h
         arq.write_text(json.dumps(c, ensure_ascii=False, indent=1))
     sim = [k for k in PERGUNTAS if c.get(k)]
-    registrar(p, c, h)
-    ok = int(c["nota"]) >= 7 and len(sim) == len(PERGUNTAS)
+    rodada = rodada_de(p, h)
+    ok, barra = passou(c, rodada)
+    registrar(p, c, h, rodada, barra, ok)
     nv = len(c.get("votos") or []) or 1
-    print(f"crítico da chamada ({nv} leitura{'s' if nv > 1 else ''}): nota {c['nota']} · sim: {', '.join(sim) or 'nenhuma'}"
+    print(f"crítico da chamada, rodada {rodada} (barra {barra}), {nv} leitura{'s' if nv > 1 else ''}: nota {c['nota']} · sim: {', '.join(sim) or 'nenhuma'}"
           + (f" · jargão: {', '.join(c.get('jargao') or [])}" if c.get("jargao") else "")
           + (" · CATÁLOGO" if c.get("catalogo") else "") + f" — {c.get('resumo', '')}")
     if not ok and OBSERVAR:
@@ -270,12 +313,17 @@ def main():
         if c.get("manchete_melhor"):
             print(f"manchete: {c['manchete_melhor']}")
         print("chamada fraca: reescreva com outro gatilho (ver PADRAO-VIRAL Retenção)"
-              f" — nota {c['nota']} (precisa ≥ 7) e 'não' em: {', '.join(k for k in PERGUNTAS if not c.get(k)) or 'nenhuma'}")
+              f" — nota {c['nota']} (rodada {rodada} precisa ≥ {barra}) e 'não' em: {', '.join(k for k in PERGUNTAS if not c.get(k)) or 'nenhuma'}")
         if SEGUE:
             print("CRITICO_SEGUE=1: sigo com a chamada fraca (escape consciente; registre a nota no RESUMO.md)")
             sys.exit(0)
         sys.exit(1)
-    print("chamada forte")
+    nao = [k for k in PERGUNTAS if not c.get(k)]
+    if int(c["nota"]) < 7 or nao:
+        print(f"chamada aprovada na rodada {rodada} (barra {barra}), abaixo da barra cheia: nota {c['nota']}"
+              + (f", 'não' em {', '.join(nao)}" if nao else "") + " — registrado para análise")
+    else:
+        print("chamada forte")
 
 
 if __name__ == "__main__":
