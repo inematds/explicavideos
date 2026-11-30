@@ -74,6 +74,8 @@ for cfg in "$B/v2.json" "$B/v2-916.json"; do
         --nota "$NOTA" --motivo "publicado igual na tentativa $TENT: $MOT" --detalhe-arquivo "$V/qa.log" \
         --correcao "aceito pela regra nota ≥ $MINN a partir da tentativa $DESDE" >/dev/null 2>&1
       bash "$HOME/projetos/wifi/scripts/avisa-v3.sh" "🔵 $ID ($FMT): QA do apelo deu nota $NOTA (precisa 7) na tentativa $TENT — publicado igual, pela regra. $MOT" >/dev/null 2>&1
+      # 30/11/2026: marca o aceite no qa.json para o enviar_bot_v3 não mandar "🔴 REPROVADO… Publico assim?"
+      python3 -c "import json,sys;p=sys.argv[1];d=json.load(open(p));d['aceito_pela_regra']={'nota':int(sys.argv[2]),'tentativa':int(sys.argv[3])};json.dump(d,open(p,'w'),ensure_ascii=False,indent=1)" "$F.qa.json" "$NOTA" "$TENT" 2>/dev/null || true
       QA=0
     fi
   fi
@@ -119,6 +121,10 @@ for cfg in "$B/v2.json" "$B/v2-916.json"; do
       LINHAS+=("- $FMT · ${DUR}s · $C: $U")
       [ -s "$MARCA.avisado" ] || { ytbot "Publicado no $C — $TIT ($FMT, $(date +%d/%m/%Y)):
 $U" && echo ok > "$MARCA.avisado"; }
+    elif [ -z "${X3_FILA:-}" ] && grep -q 'na fila: item [0-9]*' "$OUT/publicar-$C-$FMT.log" 2>/dev/null; then
+      # 30/11/2026: o x3 pôs na fila (janela do canal) em vez de publicar na hora — não é falha, o link vem quando sair
+      grep -o 'na fila: item [0-9]*' "$OUT/publicar-$C-$FMT.log" | head -1 | grep -o '[0-9]*$' > "$OUT/x3-item-$C-$FMT.txt"
+      LINHAS+=("- $FMT · ${DUR}s · $C: na fila do x3, item $(cat "$OUT/x3-item-$C-$FMT.txt") (link quando publicar)")
     elif [ -n "${X3_FILA:-}" ] && [ -s "$OUT/x3-item-$C-$FMT.txt" ]; then
       LINHAS+=("- $FMT · ${DUR}s · $C: na fila do x3, item $(cat "$OUT/x3-item-$C-$FMT.txt")")
     else
