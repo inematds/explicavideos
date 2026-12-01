@@ -148,42 +148,65 @@ def main():
 
 
 def apelo(mp4, pasta):
-    q = ler(Path(str(mp4) + ".qa.json")).get("viral") or {}
-    if not q:   # o veredito também fica na verification do formato (qa-viral-<nome>.json ou viral-<nome>.json)
-        for f in list(pasta.glob(f"v2*/verification/qa-viral-{mp4.stem}.json")) + list(pasta.glob(f"v2*/verification/viral-{mp4.stem}.json")):
-            q = ler(f)
-            q = q.get("viral", q)
-            if q.get("nota") is not None:
-                break
-    return q
+    """Veredito completo do qa_viral (com as perguntas) da verification; senão o resumo do <mp4>.qa.json."""
+    for f in list(pasta.glob(f"v2*/verification/viral-{mp4.stem}.json")) + list(pasta.glob(f"v2*/verification/qa-viral-{mp4.stem}.json")):
+        q = ler(f)
+        q = q.get("viral", q)
+        if q.get("nota") is not None:
+            return q
+    return ler(Path(str(mp4) + ".qa.json")).get("viral") or {}
+
+
+# Nei 01/12/2026: o relatório julga o vídeo em 3 partes. (crítico, ponto, o que falhou em palavras)
+PARTES = {
+    "Chamada": [("texto", "problema", "o problema não fica claro nos 15 s"), ("texto", "comigo", "não é com o público"),
+                ("texto", "importa", "não diz o que a pessoa ganha ou perde"), ("texto", "manchete", "manchete confusa"),
+                ("texto", "virada", "não pega quem já sabe pelo outro lado"),
+                ("apelo", "manchete_3s", "sem manchete enorme nos 3 s"), ("apelo", "manchete_para", "a manchete não faz parar"),
+                ("apelo", "assunto_visivel", "a imagem não mostra o assunto"), ("apelo", "impacto_visual", "imagem sem impacto"),
+                ("visual", "texto_legivel", "texto ilegível ou cortado"), ("visual", "sem_sobreposicao", "texto sobreposto"),
+                ("visual", "manchete_curta", "manchete longa"), ("visual", "capa_combina", "capa não combina com o título")],
+    "Conteúdo": [("texto", "escada", "a abertura desvia"), ("texto", "entrega", "o corpo não entrega nada novo"),
+                 ("apelo", "retencao", "não segura até o fim"), ("apelo", "compensa", "fala fraca e visual morno"),
+                 ("visual", "imagem_acompanha", "a imagem não acompanha a fala"),
+                 ("visual", "imagem_sem_defeito", "imagem com defeito de IA ou amarelada"),
+                 ("visual", "real_e_real", "imagem gerada passando por foto real"),
+                 ("visual", "tela_com_assunto", "tela vazia ou repetida"), ("visual", "avatar_no_lugar", "avatar fora do lugar")],
+    "Fecho": [("texto", "paga", "o fecho não responde à chamada"), ("apelo", "engajamento", "sem pergunta para comentar")],
+}
+PARTE_DO_PONTO = {k: parte for parte, itens in PARTES.items() for crit, k, _ in itens if crit == "visual"}
+
+
+def parte_txt(parte, fontes, v):
+    tem = [(crit, k, txt) for crit, k, txt in PARTES[parte] if fontes.get(crit) and k in fontes[crit]]
+    if not tem:
+        return f"{parte}: sem nota"
+    falhas = [txt for crit, k, txt in tem if fontes[crit].get(k) is False]
+    ap = fontes.get("apelo") or {}
+    if parte == "Chamada" and isinstance(ap.get("publicos"), dict):
+        n = sum(bool(x) for x in ap["publicos"].values())
+        if n < 2:
+            falhas.append(f"só {n} de 4 públicos param")
+    prob = next((x for x in (v.get("problemas") or []) if PARTE_DO_PONTO.get(x.get("ponto")) == parte), None)
+    ex = f" (ex.: {prob.get('t')} s, {str(prob.get('o_que', ''))[:120]})" if prob and falhas else ""
+    return f"{parte}: ✅" if not falhas else f"{parte}: ⚠️ {'; '.join(falhas)}{ex}"
 
 
 def bloco(i, mp4, cham, rodar_visual):
-    if True:
-        pasta = mp4.parent.parent
-        ped = ler(pasta / "pedido.json")
-        pid = ped.get("id") or pasta.name
-        titulo = ped.get("titulo") or pid
-        lk = links(pasta) or ["não publicado (sem link nem item na fila)"]
-        c = cham.get(pid)
-        if c:
-            nao = [k for k in ("problema", "comigo", "importa", "nome", "manchete", "escada", "paga", "entrega", "virada")
-                   if c.get(k) is False]
-            t_txt = f"Texto {c.get('nota')}/10" + (f" (não em: {', '.join(nao)})" if nao else "")
-        else:
-            t_txt = "Texto: sem nota"
-        q = apelo(mp4, pasta)
-        a_txt = (f"Apelo {q.get('nota')}/10" + (f" ({'; '.join(q.get('motivos') or [])})" if q.get("motivos") else "")
-                 if q else "Apelo: sem nota")
-        v = visual(mp4, pasta, rodar_visual)
-        if v:
-            probs = v.get("problemas") or []
-            v_txt = f"Visual {v.get('nota')}/10" + (f": {probs[0].get('t')} s, {probs[0].get('o_que', '')[:140]}"
-                                                    if probs else "")
-        else:
-            v_txt = "Visual: sem nota"
-        return (f"{i}) {titulo}\n   {(ped.get('ref') or '')[:40]} · {', '.join(ped.get('canais') or [])} · {mp4.name}\n"
-                      + "".join(f"   ▶ {x}\n" for x in lk) + f"   {t_txt}\n   {a_txt}\n   {v_txt}")
+    pasta = mp4.parent.parent
+    ped = ler(pasta / "pedido.json")
+    pid = ped.get("id") or pasta.name
+    titulo = ped.get("titulo") or pid
+    lk = links(pasta) or ["não publicado (sem link nem item na fila)"]
+    c = cham.get(pid) or {}
+    q = apelo(mp4, pasta)
+    v = visual(mp4, pasta, rodar_visual)
+    fontes = {"texto": c, "apelo": q, "visual": v}
+    notas = " · ".join(f"{n} {f.get('nota')}" if f.get("nota") is not None else f"{n} —"
+                       for n, f in (("texto", c), ("apelo", q), ("visual", v)))
+    return (f"{i}) {titulo}\n   {(ped.get('ref') or '')[:40]} · {', '.join(ped.get('canais') or [])} · {mp4.name}\n"
+            + "".join(f"   ▶ {x}\n" for x in lk)
+            + "".join(f"   {parte_txt(parte, fontes, v)}\n" for parte in PARTES) + f"   Notas: {notas}")
 
 
 def fazer_resto(blocos, mp4s, hoje, horas, desde_txt):
