@@ -140,6 +140,26 @@ def main():
                    if "-720p" not in p and "-rodada" not in p and os.path.getmtime(p) >= corte), key=os.path.getmtime)
     blocos = []
     for i, mp4 in enumerate(mp4s, 1):
+        try:   # um vídeo com problema não derruba o relatório
+            blocos.append(bloco(i, mp4, cham, rodar_visual))
+        except Exception as e:
+            blocos.append(f"{i}) {mp4.name}\n   erro ao ler as notas: {str(e)[:160]}")
+    fazer_resto(blocos, mp4s, hoje, horas, desde_txt)
+
+
+def apelo(mp4, pasta):
+    q = ler(Path(str(mp4) + ".qa.json")).get("viral") or {}
+    if not q:   # o veredito também fica na verification do formato (qa-viral-<nome>.json ou viral-<nome>.json)
+        for f in list(pasta.glob(f"v2*/verification/qa-viral-{mp4.stem}.json")) + list(pasta.glob(f"v2*/verification/viral-{mp4.stem}.json")):
+            q = ler(f)
+            q = q.get("viral", q)
+            if q.get("nota") is not None:
+                break
+    return q
+
+
+def bloco(i, mp4, cham, rodar_visual):
+    if True:
         pasta = mp4.parent.parent
         ped = ler(pasta / "pedido.json")
         pid = ped.get("id") or pasta.name
@@ -152,7 +172,7 @@ def main():
             t_txt = f"Texto {c.get('nota')}/10" + (f" (não em: {', '.join(nao)})" if nao else "")
         else:
             t_txt = "Texto: sem nota"
-        q = ler(Path(str(mp4) + ".qa.json")).get("viral") or {}
+        q = apelo(mp4, pasta)
         a_txt = (f"Apelo {q.get('nota')}/10" + (f" ({'; '.join(q.get('motivos') or [])})" if q.get("motivos") else "")
                  if q else "Apelo: sem nota")
         v = visual(mp4, pasta, rodar_visual)
@@ -162,9 +182,11 @@ def main():
                                                     if probs else "")
         else:
             v_txt = "Visual: sem nota"
-        blocos.append(f"{i}) {titulo}\n   {(ped.get('ref') or '')[:40]} · {', '.join(ped.get('canais') or [])} · {mp4.name}\n"
+        return (f"{i}) {titulo}\n   {(ped.get('ref') or '')[:40]} · {', '.join(ped.get('canais') or [])} · {mp4.name}\n"
                       + "".join(f"   ▶ {x}\n" for x in lk) + f"   {t_txt}\n   {a_txt}\n   {v_txt}")
 
+
+def fazer_resto(blocos, mp4s, hoje, horas, desde_txt):
     par = parados(desde_txt)
     topo = [f"🟨 Críticos: relatório da manhã ({hoje:%d/%m})", aviso_prazo(hoje),
             f"{len(mp4s)} vídeo(s) entregue(s) nas últimas {horas:.0f} h" + (f", {len(par)} parado(s)" if par else "") + "."]
@@ -185,8 +207,13 @@ def main():
             atual = ""
         atual = (atual + "\n\n" + pedaco) if atual else pedaco[:LIMITE_MSG]
     partes.append(atual)
+    falhas = 0
     for p in partes:
-        subprocess.run(["bash", str(WIFI / "scripts/avisa-v3.sh"), p], capture_output=True, timeout=60)
+        r = subprocess.run(["bash", str(WIFI / "scripts/avisa-v3.sh"), p], capture_output=True, text=True, timeout=60)
+        falhas += "HTTP 200" not in (r.stdout or "")
+    if falhas:
+        print(f"Falhou: {falhas} de {len(partes)} mensagem(ns) não chegaram ao v3; cópia em {GUARDA}")
+        sys.exit(1)
     print(f"relatório enviado ao v3 em {len(partes)} mensagem(ns); cópia em {GUARDA / f'{hoje:%Y-%m-%d}.md'}"
           + ("" if observando(hoje.isoformat()) else " · prazo do modo observar vencido"))
 
