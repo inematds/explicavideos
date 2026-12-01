@@ -8,6 +8,7 @@ Grava <pasta-de-media>/<nome>.png (pula as que já existem), 3 de cada vez, e co
 """
 import json
 import os
+import re
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -40,12 +41,77 @@ def gera(media, nome, item):
     return nome, "FALHOU " + (r.stderr or r.stdout)[-300:].replace("\n", " ")
 
 
+# Trava (Nei, 01/12/2026: "NÃO TROQUE NO ESCURO… isso não vende para ninguém"): antes de desenhar a capa, o crítico
+# (Claude Fable 5.2 high da conta inematds, engine/v2/critico_motor.py) confere a manchete pela Regra da manchete e pelo banco de chamadas;
+# reprovou → a capa sai com a manchete que ele sugeriu. Registro em <media>/manchete-conferida.json. MANCHETE_CONFERIR=0 desliga.
+BANCO = Path.home() / "projetos/inema-design/regras/banco-chamadas.md"
+CONFERE = """Você confere a MANCHETE da capa de um vídeo antes de ela ser desenhada. Siga a "Regra da manchete" e o gosto do
+Nei no banco abaixo. A manchete passa só se um leigo entende em 1 segundo o PRODUTO ou ator (com o nome) + o que ele faz
+com a pessoa, sem metáfora, sem conselho vago e sem ordem sem sujeito, e se é verdadeira para o assunto.
+
+ASSUNTO DO VÍDEO: {titulo}
+CONTEXTO: {contexto}
+MANCHETE PROPOSTA: {manchete}
+
+Responda SÓ com JSON numa linha: {{"ok": true|false, "manchete": "<se ok, a mesma; se não, a melhor manchete em
+MAIÚSCULAS, até 7 palavras, com o nome do produto/ator>", "motivo": "<uma frase>"}}
+
+BANCO DE CHAMADAS:
+{banco}"""
+
+
+def manchete_de(item):
+    if item.get("manchete"):
+        return str(item["manchete"])
+    m = re.search(r'EXATO[^"\u201c]*["\u201c]([^"\u201d]+)["\u201d]', item.get("cena", ""))
+    return m.group(1) if m else ""
+
+
+def conferir_capas(media, itens):
+    if os.environ.get("MANCHETE_CONFERIR") == "0":
+        return
+    ped = media.parent / "pedido.json"
+    p = json.loads(ped.read_text()) if ped.exists() else {}
+    titulo, contexto = p.get("titulo", ""), (p.get("contexto_yt") or p.get("pedido") or "")[:600]
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "engine/v2"))
+    import critico_motor
+    reg = {}
+    for nome, item in itens.items():
+        if not nome.startswith("capa") or (media / f"{nome}.png").exists():
+            continue
+        velha = manchete_de(item)
+        if not velha:
+            continue
+        try:
+            r = critico_motor.json_da_resposta(critico_motor.iniciar(CONFERE.format(
+                titulo=titulo, contexto=contexto, manchete=velha,
+                banco=BANCO.read_text()[:9000] if BANCO.exists() else "")).resultado(timeout=600))
+        except Exception as e:   # noqa: BLE001  crítico fora do ar não trava a imagem
+            print(f"{nome}: manchete não conferida ({str(e)[:120]})", flush=True)
+            continue
+        nova = (r.get("manchete") or "").strip()
+        reg[nome] = {"proposta": velha, "ok": bool(r.get("ok")), "final": velha, "motivo": r.get("motivo", "")}
+        if not r.get("ok") and nova and nova != velha:
+            if velha in item.get("cena", ""):
+                item["cena"] = item["cena"].replace(velha, nova)
+            else:
+                item["cena"] = item.get("cena", "") + f' O ÚNICO texto grande da imagem é: "{nova}".'
+            item["manchete"] = reg[nome]["final"] = nova
+            print(f"{nome}: manchete trocada pelo crítico: {velha!r} → {nova!r} ({r.get('motivo', '')})", flush=True)
+        else:
+            print(f"{nome}: manchete aprovada pelo crítico: {velha!r}", flush=True)
+    if reg:
+        (media / "manchete-conferida.json").write_text(json.dumps(reg, ensure_ascii=False, indent=1))
+
+
 def main():
     if len(sys.argv) != 3:
         sys.exit("uso: imagens.py <pasta-de-media> <itens.json>")
     media = Path(sys.argv[1]).resolve()
     media.mkdir(parents=True, exist_ok=True)
     itens = json.loads(Path(sys.argv[2]).read_text())
+    conferir_capas(media, itens)
+    Path(sys.argv[2]).write_text(json.dumps(itens, ensure_ascii=False, indent=2))
     ok = falhou = 0
     with ThreadPoolExecutor(3) as ex:
         for nome, st in ex.map(lambda kv: gera(media, *kv), itens.items()):

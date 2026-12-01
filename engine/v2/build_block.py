@@ -64,7 +64,7 @@ SHOT_TYPES |= VIRAL_TYPES
 GRAFICOS = {'linha', 'colunas', 'ranking', 'barra', 'escala', 'mapa'}
 GRAFICO_MAX_S = 9.0
 GRAFICO_MIN_S = 6.0   # Nei 19/11/2026: gráfico não some rápido
-CAPA_MIN_S = float(os.environ.get('CAPA_MIN_S', '3.0'))   # D30, Nei 24/11/2026: "a capa tem que esperar no mínimo 3 segundos como manchete"
+CAPA_MIN_S = float(os.environ.get('CAPA_MIN_S', '4.0'))   # D30 (24/11) 3 s → 4 s e trava (Nei 01/12/2026: "a manchete não pode sumir rápido")
 # perfil interface (2.15, AUTHORING.md "Perfil interface"): peças do runtime/interface.js. Valem em qualquer perfil;
 # o build só carrega interface.css/js quando o perfil é "interface" ou alguma delas aparece (roteiro antigo não muda).
 IFACE_TYPES = {'tokens', 'probs', 'arcos', 'etapas'}
@@ -657,6 +657,14 @@ def build(part, strict=False, spec_path=None, out=None):
             shots = fallback_shots(sc)
         else:
             shots = resolve_scene(timing, k, s0, json.loads(json.dumps(entry)), warnings, n, strict)
+            # Trava (Nei 01/12/2026): no viral a capa do quadro 0 fica ≥ CAPA_MIN_S. Shots que entrariam antes saem; o último
+            # deles entra em CAPA_MIN_S (antes era só aviso, e a capa do Astra sumia no segundo 2).
+            if viral and k == 0 and len(shots) > 1 and shots[0]['type'] in OPENERS:
+                cedo = [sh for sh in shots[1:] if sh['at'] < CAPA_MIN_S - 0.05]
+                if cedo:
+                    cedo[-1]['at'] = CAPA_MIN_S
+                    shots = [shots[0], cedo[-1]] + [sh for sh in shots[1:] if sh not in cedo]
+                    warnings.append(f'cena {n}: capa segurada até {CAPA_MIN_S:.0f}s ({len(cedo) - 1} shot(s) antes disso saíram)')
             if sc.get('svg'):
                 for sh in shots:
                     if sh['type'] == 'svg' and not sh.get('svg'):

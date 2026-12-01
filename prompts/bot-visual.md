@@ -43,7 +43,11 @@ Com 9:16: `~/projetos/output/cancelei-anim/v2-916/visual-v2/pt-b01.json` (usa `s
 3. **Imagens geradas** (só para os trechos `codex` do plano, até 1 a cada ~8 s de vídeo somando com o real, sem
    repetir; mostram a AÇÃO, pessoas fazendo, nunca ícone): escreva `~/projetos/output/<id>/media/itens.json`
    (`{"capa": {"fmt": "16x9", "cena": "..."}, ...}`; com 9:16 também `"capa-v"` em `9x16`). A capa leva o
-   gancho DESENHADO na arte (texto curto em PT, grafia exata), como na Thwaites. Rode em segundo plano
+   gancho DESENHADO na arte (texto curto em PT, grafia exata), como na Thwaites. **Manchete da capa (Nei, 01/12/2026):** ponha o
+   texto também em `"manchete"` no item da capa e siga a "Regra da manchete" de
+   `~/projetos/inema-design/regras/banco-chamadas.md`: PRODUTO ou ator com nome + o que ele faz com você, que um
+   leigo entende em 1 s ("ASTRA NÃO TE AVISA"); nunca metáfora ("NÃO TROQUE NO ESCURO", "RACHADURA") nem conselho
+   vago. O `imagens.py` confere com o crítico e troca a manchete reprovada antes de desenhar. A capa fica ≥ 4 s. Rode em segundo plano
    `python3 bot/imagens.py ~/projetos/output/<id>/media ~/projetos/output/<id>/media/itens.json > ~/projetos/output/<id>/media/imagens.log 2>&1 &`
    e escreva o visual enquanto elas saem. Peça desenhada por código (`bignum`, `ranking`, `colunas`, `linha`,
    `mapa`, `escala`, `cinetica`, `carimbo`) SÓ nos trechos `codigo` do plano (número e comparação), no máximo 30%

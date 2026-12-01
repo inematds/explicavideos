@@ -33,6 +33,7 @@ QA_VIRAL_CMD troca o comando do juiz (testes). QA_VIRAL_APELO=0 roda só o técn
 """
 import hashlib
 import json
+import re
 import os
 import statistics
 import subprocess
@@ -46,6 +47,7 @@ V2 = Path(__file__).resolve().parent
 sys.path.insert(0, str(V2))
 from critico_chamada import persona_de  # noqa: E402  (público do canal: D29, um lugar só)
 from criticos_modo import OBSERVAR, SIGA  # noqa: E402  (Nei 01/12/2026: só registra até a data)
+import critico_motor  # noqa: E402  (Nei 01/12/2026: crítico no Fable inematds)
 
 PERGUNTAS = ("manchete_3s", "manchete_para", "assunto_visivel", "impacto_visual", "fala_forte", "compensa",
              "retencao", "engajamento")
@@ -96,7 +98,7 @@ Responda SÓ com JSON numa linha:
 "retencao": true|false, "engajamento": true|false,
 "publicos": {{"canal": true|false, "jovem": true|false, "executivo": true|false, "dona_de_casa": true|false}},
 "imagens_fracas": [{{"t": <s>, "mostra": "...", "por_que": "...", "trocar_por": "..."}}],
-"nota": 0-10, "manchete_melhor": "<manchete em MAIÚSCULAS até 7 palavras>", "resumo": "<uma frase>"}}"""
+"nota": 0-10, "manchete_melhor": "<manchete em MAIÚSCULAS até 7 palavras: NOME do produto/ator + o que ele faz com você, sem metáfora>", "resumo": "<uma frase>"}}"""
 
 
 def sh(*a, **k):
@@ -152,25 +154,39 @@ def juntar(votos):
 
 def julgar(pedido, pasta):
     cmd = os.environ.get("QA_VIRAL_CMD")
-    base = cmd.split() if cmd else ["claude", "-p", "--output-format", "json", "--max-turns", "6",
-                                    "--allowedTools", "Read", "--add-dir", str(pasta), "--"]
-    env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}   # só pela assinatura
-    procs = [subprocess.Popen(base + [pedido], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                              stdin=subprocess.DEVNULL, env=env) for _ in range(VOTOS)]
     votos, erros = [], []
-    for pr in procs:
+    if cmd:   # comando próprio (teste): recebe o pedido como último argumento
+        procs = [subprocess.Popen(cmd.split() + [pedido], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                  stdin=subprocess.DEVNULL) for _ in range(VOTOS)]
+        leituras = [(lambda pr=pr: pr.communicate(timeout=900)[0]) for pr in procs]
+    else:
+        # Nei, 01/12/2026: QA do apelo no Claude Fable 5.2 high da conta inematds (critico_motor.py).
+        # O Claude lê as imagens citadas no pedido com Read (no Codex, CRITICO_MOTOR=codex, vão anexadas com -i).
+        imagens = [m for m in re.findall(r"(/\S+?\.jpg)", pedido) if Path(m).exists()]
+        procs = [critico_motor.iniciar(pedido + banco(), imagens=imagens, pasta=pasta, claude_turnos=6)
+                 for _ in range(VOTOS)]
+        leituras = [(lambda pr=pr: pr.resultado(timeout=900)) for pr in procs]
+    for ler in leituras:
         try:
-            out, _ = pr.communicate(timeout=900)
-            res = json.loads(out)["result"].strip() if out.lstrip().startswith("{\"") and "\"result\"" in out else out
-            v = json.loads(res[res.index("{"): res.rindex("}") + 1])
+            v = critico_motor.json_da_resposta(ler())
             int(v["nota"])
             votos.append(v)
         except Exception as e:
-            pr.kill()
             erros.append(str(e)[:160])
     if len(votos) * 2 <= VOTOS:
         raise RuntimeError("; ".join(erros) or "sem resposta")
     return juntar(votos)
+
+
+BANCO = Path.home() / "projetos/inema-design/regras/banco-chamadas.md"
+
+
+def banco():
+    """Nei, 01/12/2026 (trava 1): o QA lê o banco de chamadas (aprovadas, reprovadas e a regra da manchete)."""
+    if not BANCO.exists():
+        return ""
+    return ("\n\nBANCO DE CHAMADAS DO NEI (o gosto dele: manchete parecida com uma reprovada = manchete_para false; "
+            "a manchete_melhor segue a 'Regra da manchete'):\n" + BANCO.read_text()[:9000])
 
 
 def veredito(c):

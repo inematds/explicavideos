@@ -54,6 +54,7 @@ from pathlib import Path
 PERGUNTAS = ("problema", "comigo", "importa", "nome", "manchete", "escada", "paga", "entrega", "virada")
 # Nei, 21/11/2026: por uns dias o crítico só AVALIA e registra; não reprova (sai 0). Passou a data, volta a barrar.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import critico_motor  # noqa: E402
 from criticos_modo import OBSERVAR, OBSERVAR_ATE, SIGA  # noqa: E402  (Nei 01/12/2026: um interruptor para todos os críticos)
 REGISTRO = Path(__file__).resolve().parents[2] / "registro-critico-chamada.jsonl"
 SEGUE = os.environ.get("CRITICO_SEGUE") == "1"   # escape consciente (docstring)
@@ -108,9 +109,10 @@ julgar jargão e lista):
    outros, sem nenhum desses motivos.
 3. importa: eu sei por que isso importa para mim (o que eu perco ou ganho), ou me prometeram mostrar isso?
 4. nome: se há método, eu já ouvi o NOME da solução? (sem método: responda true)
-5. manchete: lendo SÓ a manchete da capa, sem som, eu entendo a informação (quem + o que acontece)? Enigmática
-   ("IA COM PROVA") ou sem sujeito = false; clara e completa ("SUA IA DIZ 'PRONTO' SEM TER FEITO") = true. Pergunta
-   provocativa seguida de manchete com a informação = true.
+5. manchete: lendo SÓ a manchete da capa, sem som, um LEIGO entende em 1 segundo o PRODUTO ou ator (com nome) + o
+   que ele faz com a pessoa? Enigmática ("IA COM PROVA"), sem sujeito, metáfora ("rachadura", "no escuro") ou conselho
+   vago ("não troque…", "pegue a nota repetida") = false; clara e com nome ("ASTRA NÃO TE AVISA", "SUA IA DIZ 'PRONTO'
+   SEM TER FEITO") = true. Pergunta provocativa seguida de manchete com a informação = true.
 6. escada: os primeiros 15 s seguem UMA linha que sobe (cada frase aumenta o peso da anterior: provocação → quem diz →
    quem já fez, com número → promessa para mim)? Faça o teste: para cada frase, ela PROVA ou AGRAVA a frase anterior
    (escada) ou abre outro assunto (sumário)? Duas perguntas seguidas sobre coisas diferentes, uma frase-tese abstrata
@@ -133,7 +135,7 @@ diga se a fala vira catálogo (lista de mais de 3 itens). Nota 0–10: "eu conti
 Responda SÓ com JSON numa linha:
 {{"problema": true|false, "comigo": true|false, "importa": true|false, "nome": true|false, "manchete": true|false,
 "frases": ["<frase curta> → prova|agrava|promessa|outro assunto"], "escada": true|false, "paga": true|false, "entrega": true|false, "virada": true|false, "nota": 0-10,
-"jargao": ["..."], "catalogo": true|false, "melhorar": "<abertura reescrita em 1-2 frases, na voz do Nei, ou vazio se nota >= 9>", "manchete_melhor": "<manchete clara, até 9 palavras, ou vazio>",
+"jargao": ["..."], "catalogo": true|false, "melhorar": "<abertura reescrita em 1-2 frases, na voz do Nei, ou vazio se nota >= 9>", "manchete_melhor": "<manchete clara, até 9 palavras, com o NOME do produto/ator + o que ele faz com você, sem metáfora; ou vazio>",
 "resumo": "<uma frase>"}}"""
 
 
@@ -187,7 +189,18 @@ def montar(pasta, cenas):
                         abertura=abertura(fala.split()), fecho=str(cenas[-1].get("speech") or "") if cenas else "",
                         fala=fala, nucleo=ch.get("nucleo") or "(sem chamada.json)", metodo=ch.get("metodo") or "nenhum",
                         virada={True: VIRADA_SABE, False: VIRADA_LEIGO, None: VIRADA_TALVEZ}[sabe_de(ch, ped)])
-    return txt + (PRODUTO if ch.get("formato") == "produto" else "")
+    return txt + (PRODUTO if ch.get("formato") == "produto" else "") + banco()
+
+
+BANCO = Path.home() / "projetos/inema-design/regras/banco-chamadas.md"
+
+
+def banco():
+    """Nei, 01/12/2026 (trava 1): o crítico lê o banco de chamadas (aprovadas, reprovadas e a regra da manchete)."""
+    if not BANCO.exists():
+        return ""
+    return ("\n\nBANCO DE CHAMADAS DO NEI (o gosto dele: use como régua; manchete parecida com uma reprovada = "
+            "manchete false):\n" + BANCO.read_text()[:9000])
 
 
 # D30 (Nei, 24/11/2026): vídeo de ferramenta abre pelo produto, curto e direto, sem história. "as pessoas querem um
@@ -215,20 +228,15 @@ def juntar(votos):
 
 
 def criticar(pedido):
-    env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}   # só pela assinatura
-    procs = [subprocess.Popen(["claude", "-p", "--output-format", "json", "--max-turns", "2", "--", pedido],
-                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, stdin=subprocess.DEVNULL, env=env)
-             for _ in range(VOTOS)]
+    # Nei, 01/12/2026: crítico no Claude Fable 5.2 high da conta inematds (critico_motor.py)
+    procs = [critico_motor.iniciar(pedido) for _ in range(VOTOS)]
     votos, erros = [], []
     for pr in procs:
         try:
-            out, err = pr.communicate(timeout=600)
-            res = json.loads(out)["result"].strip()
-            v = json.loads(res[res.index("{"): res.rindex("}") + 1])
+            v = critico_motor.json_da_resposta(pr.resultado(timeout=600))
             int(v["nota"])
             votos.append(v)
         except Exception as e:
-            pr.kill()
             erros.append(str(e)[:160])
     if len(votos) * 2 <= VOTOS:   # menos da metade respondeu
         raise RuntimeError("; ".join(erros))

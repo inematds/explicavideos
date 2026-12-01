@@ -56,7 +56,11 @@ for cfg in "$B/v2.json" "$B/v2-916.json"; do
   # Nei 26/11/2026: formato já publicado (ou já na fila do x3) em todos os canais não passa de novo pelo QA nem manda 🔵
   # (25/11: a retentativa do 9:16 refazia a entrega do 16:9 já no ar e mandava "publicado igual" falso no v3)
   JA=1; for C in $CANAIS; do [ -s "$OUT/youtube-$C-$FMT.txt" ] || { [ -n "${X3_FILA:-}" ] && [ -s "$OUT/x3-item-$C-$FMT.txt" ]; } || JA=; done
-  [ -n "$JA" ] && log "$FMT já publicado/na fila em $CANAIS — pulo o QA"
+  # Nei 01/12/2026 (trava): só pula se o QA anterior deste arquivo APROVOU (ok ou aceito_pela_regra). O 1744 (Astra) estava
+  # na fila desde 18/11 com QA nota 5 e foi ao v3 sem QA nenhum. A fila não duplica: o x3-item segura o reenvio.
+  [ -n "$JA" ] && ! python3 -c "import json,sys;q=json.load(open(sys.argv[1]));sys.exit(0 if q.get('ok') or q.get('aceito_pela_regra') else 1)" "$F.qa.json" 2>/dev/null \
+    && { log "$FMT já na fila/publicado, mas o QA anterior não aprovou — rodo o QA de novo"; JA=; }
+  [ -n "$JA" ] && log "$FMT já publicado/na fila em $CANAIS — pulo o QA (QA anterior aprovou)"
   if [ -z "$JA" ] && { [ "$PERFIL" != aula ] || [ $FMT = 9x16 ]; }; then
     (cd "$EV" && python3 engine/v2/qa_viral.py "$F" --saida="$V/verification" --pasta="$OUT" "${REL[@]}") > "$V/qa.log" 2>&1; QA=$?; fi
   # Nei 21/11/2026 (vale para TODA produção): QA técnico ok + nota do apelo ≥ 6 (acima de 5) na 3ª tentativa em diante
