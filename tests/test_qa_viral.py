@@ -2,6 +2,8 @@
 import json, os, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
+os.environ["CRITICO_OBSERVAR"] = "0"   # estes testes conferem a BARRA; o modo observar tem teste próprio
+
 V2 = Path(__file__).resolve().parents[1] / 'engine/v2'
 BOM = {"manchete_lida": "QUAL DOS 3 GEMINI USAR?", "manchete_3s": True, "manchete_para": True, "assunto_visivel": True,
        "impacto_visual": True, "fala_forte": True, "compensa": True, "retencao": True, "engajamento": True,

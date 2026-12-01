@@ -2,6 +2,8 @@
 import hashlib, json, os, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
+os.environ["CRITICO_OBSERVAR"] = "0"   # estes testes conferem a BARRA; o modo observar tem teste próprio
+
 V2 = Path(__file__).resolve().parents[1] / 'engine/v2'
 sys.path.insert(0, str(V2))
 import critico_chamada as CC  # noqa: E402

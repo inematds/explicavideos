@@ -45,6 +45,7 @@ from PIL import Image, ImageDraw, ImageFont
 V2 = Path(__file__).resolve().parent
 sys.path.insert(0, str(V2))
 from critico_chamada import persona_de  # noqa: E402  (público do canal: D29, um lugar só)
+from criticos_modo import OBSERVAR, SIGA  # noqa: E402  (Nei 01/12/2026: só registra até a data)
 
 PERGUNTAS = ("manchete_3s", "manchete_para", "assunto_visivel", "impacto_visual", "fala_forte", "compensa",
              "retencao", "engajamento")
@@ -229,9 +230,13 @@ def main_previa(opt):
         c = julgar(pedido, saida)
     except Exception as e:
         print(f"erro: o juiz do apelo não respondeu: {str(e)[:240]}")
+        if OBSERVAR:
+            print(f"prévia sem nota: {SIGA}")
+            sys.exit(0)
         sys.exit(2)
     motivos = veredito(c)
     c["ok"], c["motivos"], c["previa"] = not motivos, motivos, True
+    c["observado"] = bool(motivos) and OBSERVAR
     (saida / f"viral-{nome}.json").write_text(json.dumps(c, ensure_ascii=False, indent=1))
     notas = [v.get("nota") for v in c.get("votos") or []]
     pub = ", ".join(p for p in PUBLICOS if c["publicos"].get(p)) or "nenhum"
@@ -240,6 +245,9 @@ def main_previa(opt):
     for f in (c.get("imagens_fracas") or [])[:8]:
         print(f"  imagem fraca {f.get('t')} s: {f.get('mostra')} — {f.get('por_que')} → {f.get('trocar_por')}")
     if motivos:
+        if OBSERVAR:
+            print(f"OBSERVAÇÃO da prévia no apelo: {'; '.join(motivos)}; {SIGA} (pode renderizar)")
+            sys.exit(0)
         print(f"PRÉVIA REPROVADA no apelo: {'; '.join(motivos)} — troque as imagens fracas ANTES de renderizar "
               f"(folhas: {ab}, {fo})")
         sys.exit(1)
@@ -289,8 +297,8 @@ def main():
             c = julgar(pedido, saida)
         except Exception as e:
             print(f"erro: o juiz do apelo não respondeu: {str(e)[:240]}")
-            if SEGUE:
-                print("VIRAL_SEGUE=1: sigo sem o juiz (escape consciente)")
+            if SEGUE or OBSERVAR:
+                print("VIRAL_SEGUE=1: sigo sem o juiz (escape consciente)" if SEGUE else f"apelo sem nota: {SIGA}")
                 sys.exit(tec.returncode)
             sys.exit(2)
         c["hash"] = h
@@ -299,12 +307,13 @@ def main():
     motivos = veredito(c)
     c["ok"] = not motivos
     c["motivos"] = motivos
+    c["observado"] = bool(motivos) and OBSERVAR
     arq.write_text(json.dumps(c, ensure_ascii=False, indent=1))
     qa = video.parent / f"{video.name}.qa.json"
     q = json.loads(qa.read_text()) if qa.exists() else {"video": video.name}
     q["tecnico_ok"] = tec.returncode == 0
-    q["viral"] = {k: c.get(k) for k in ("ok", "nota", "motivos", "manchete_lida", "manchete_melhor", "resumo")}
-    q["ok"] = q["tecnico_ok"] and c["ok"]
+    q["viral"] = {k: c.get(k) for k in ("ok", "nota", "motivos", "manchete_lida", "manchete_melhor", "resumo", "observado")}
+    q["ok"] = q["tecnico_ok"] and (c["ok"] or c["observado"])   # observado: registrado, não barra (nem pergunta no v3)
     qa.write_text(json.dumps(q, ensure_ascii=False, indent=1))
 
     pub = ", ".join(p for p in PUBLICOS if c["publicos"].get(p)) or "nenhum"
@@ -314,6 +323,9 @@ def main():
         print(f"  imagem fraca {f.get('t')} s: {f.get('mostra')} — {f.get('por_que')} → {f.get('trocar_por')}")
     if motivos:
         print(f"manchete sugerida: {c.get('manchete_melhor') or ''}")
+        if c["observado"]:
+            print(f"OBSERVAÇÃO no apelo: {'; '.join(motivos)}; {SIGA} (folhas: {ab}, {fo})")
+            sys.exit(tec.returncode)
         print(f"REPROVADO no apelo: {'; '.join(motivos)} (folhas: {ab}, {fo})")
         if SEGUE:
             print("VIRAL_SEGUE=1: sigo com apelo fraco (escape consciente; registre no RESUMO.md)")

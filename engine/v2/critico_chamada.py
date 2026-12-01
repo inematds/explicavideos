@@ -53,8 +53,8 @@ from pathlib import Path
 
 PERGUNTAS = ("problema", "comigo", "importa", "nome", "manchete", "escada", "paga", "entrega", "virada")
 # Nei, 21/11/2026: por uns dias o crítico só AVALIA e registra; não reprova (sai 0). Passou a data, volta a barrar.
-OBSERVAR_ATE = os.environ.get("CRITICO_OBSERVAR_ATE", "2026-11-28")
-OBSERVAR = time.strftime("%Y-%m-%d") <= OBSERVAR_ATE and os.environ.get("CRITICO_OBSERVAR") != "0"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from criticos_modo import OBSERVAR, OBSERVAR_ATE, SIGA  # noqa: E402  (Nei 01/12/2026: um interruptor para todos os críticos)
 REGISTRO = Path(__file__).resolve().parents[2] / "registro-critico-chamada.jsonl"
 SEGUE = os.environ.get("CRITICO_SEGUE") == "1"   # escape consciente (docstring)
 VOTOS = max(1, int(os.environ.get("CRITICO_VOTOS", "3")))
@@ -290,8 +290,8 @@ def main():
             c = criticar(pedido)
         except Exception as e:
             print(f"erro: crítico da chamada não respondeu direito: {str(e)[:240]}")
-            if SEGUE:
-                print("CRITICO_SEGUE=1: sigo sem a nota do crítico (escape consciente)")
+            if SEGUE or OBSERVAR:
+                print("CRITICO_SEGUE=1: sigo sem a nota do crítico (escape consciente)" if SEGUE else f"sem nota: {SIGA}")
                 sys.exit(0)
             sys.exit(2)
         c["hash"] = h
@@ -306,7 +306,7 @@ def main():
           + (" · CATÁLOGO" if c.get("catalogo") else "") + f" — {c.get('resumo', '')}")
     if not ok and OBSERVAR:
         print(f"OBSERVAÇÃO (modo observar até {OBSERVAR_ATE}): nota {c['nota']}, 'não' em "
-              f"{', '.join(k for k in PERGUNTAS if not c.get(k)) or 'nenhuma'}; registrado, NÃO barra. melhorar: {c.get('melhorar', '')}")
+              f"{', '.join(k for k in PERGUNTAS if not c.get(k)) or 'nenhuma'}; {SIGA}. (melhorar, só para o registro: {c.get('melhorar', '')})")
         sys.exit(0)
     if not ok:
         print(f"melhorar: {c.get('melhorar', '')}")
