@@ -1,8 +1,9 @@
 """Motor dos críticos (chamada, QA do apelo e conferência da manchete da capa).
 
-Nei, 01/12/2026: quem escreve o plano é o Claude Opus; quem julga é o Claude Fable 5.2 (esforço high) da conta
-inematds (~/.claude-inematds), pela assinatura. Primeiro pedido foi o Codex gpt-6-astra, trocado no mesmo dia porque o
-Codex ficou sem créditos ("usar fable do inematds").
+Nei, 01/12/2026: quem escreve o plano é o Claude Opus; quem julga roda na conta inematds (~/.claude-inematds), pela
+assinatura. Primeiro pedido foi o Codex gpt-6-astra, trocado no mesmo dia porque o Codex ficou sem créditos ("usar
+fable do inematds"). O Fable 5.2 na inematds pede créditos extras (testado), então HOJE roda o Opus 5.5 medium até o
+Nei decidir (Fable na conta nei, créditos na inematds ou fica Opus).
 
 Variáveis: CRITICO_MOTOR=codex volta ao Codex (CRITICO_MODELO/CRITICO_ESFORCO valem para os dois);
 CRITICO_CLAUDE_DIR troca a conta do Claude. Se o motor principal falhar, cai na reserva (o outro) e avisa no stderr.
