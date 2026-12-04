@@ -132,6 +132,6 @@ padrão. Nasceu do TeraFab (11/10/2026), que saiu com cara de slide e o Nei repr
 - Técnico (`engine/v2/qa_tecnico.py`, roda antes):
 - Quadro com > 40% de área lisa (fundo vazio), amostra a cada 0,5 s: aviso. Quadros com > 60% somando mais de 50% do
   vídeo (fora de rosto/mapa/vfull): reprova no 16:9 (2.27.11, Retenção item 4).
-- Avatar que se move (16:9, 2.24.11): `"av"` no shot troca posição/tamanho do avatar até o próximo `"av"`. Em shot com texto, número ou gráfico, só `dir`, `mini` ou `alto-dir` (as poses `-esq`, `grande` e `meia` cobriram título, cinética e número no quadro de 27/10/2026); alternar entre elas dá o movimento, e o tamanho grande fica com o `rosto`.
+- Avatar que se move (2.24.11; 2.41.16, Nei 04/12/2026: "tá muito ruim ele pulando para todo lado… só o fato de aumentar às vezes já ajuda"): o avatar **fica sempre no mesmo canto e só muda de tamanho**. 16:9: `"av"` no shot = `dir` (normal), `maior` (20 % maior) ou `mini`; as poses antigas de outro lado/altura caem no canto de baixo à direita. 9:16 com `"pip_move": true`: o PiP cresce 20 % no mesmo canto a cada 3 cenas e volta na seguinte (antes trocava de canto a cada cena). O tamanho grande continua com o `rosto`.
 - Trecho > 2 s sem mudança visual (fora de gráfico; gráfico até 9 s).
 - Folha de quadros (`verification/sheet-viral-*.jpg`) sempre gerada e olhada antes de entregar.

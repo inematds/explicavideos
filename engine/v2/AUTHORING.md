@@ -234,6 +234,6 @@ npx --yes hyperframes@0.8.77 snapshot --at <t1,t2,...> --no-end --describe false
 
 O exemplo completo e aprovado está em `visual-v2/pt-b01.json`.
 
-## Avatar que se move (16:9 viral, 2.24.11)
+## Avatar que se move (16:9 viral, 2.24.11; corrigido em 2.41.16)
 
-`"av": "<pose>"` em qualquer shot: a partir dele o avatar vai para a pose (transição de 0,55 s) e a legenda acompanha. Poses: `dir` (padrão), `mini`, `alto-dir`, `grande`, `meia`, `esq`, `mini-esq`, `alto-esq`, `grande-esq`, `meia-esq`. O `rosto` volta para a pose em vigor. Em 9:16 o build reprova. Com texto/número/gráfico na tela use só `dir`, `mini` e `alto-dir`, alternando; as demais cobrem o conteúdo.
+`"av": "<pose>"` em qualquer shot: a partir dele o avatar muda de TAMANHO no mesmo canto (transição suave de 0,8 s) e a legenda acompanha. Poses: `dir` (padrão), `maior` (20 % maior, no mesmo canto) e `mini` (menor). O avatar **não troca de lado nem de altura** (Nei 04/12/2026: "tá muito ruim ele pulando para todo lado… só o fato de aumentar às vezes já ajuda"): as poses antigas `esq`, `alto-*`, `grande*` e `meia*` ainda passam no build, mas caem no canto de baixo à direita (`grande`/`meia` viram `maior`). Use `maior` às vezes (1 em cada 3 cenas, no máximo), num shot de imagem sem texto do lado direito; o resto fica em `dir`. Em 9:16 o build reprova o `"av"`: lá o `"pip_move": true` faz o PiP crescer no mesmo canto a cada 3 cenas e voltar na seguinte.

@@ -57,7 +57,11 @@ SHOT_TYPES = {'bullets', 'hub', 'pipeline', 'orbs', 'podium', 'statement', 'rada
               'filetree', 'counter', 'steps', 'quiz', 'timeline', 'flow', 'fields', 'keyword', 'module_intro', 'svg',
               'hook', 'media', 'diagrama'}
 # perfil viral (2.9, PADRAO-VIRAL.md): peças de tela cheia do runtime/viral.js
-AV_POSES = {'dir', 'esq', 'mini', 'mini-esq', 'alto-dir', 'alto-esq', 'grande', 'grande-esq', 'meia', 'meia-esq'}
+AV_POSES = {'dir', 'esq', 'mini', 'mini-esq', 'alto-dir', 'alto-esq', 'grande', 'grande-esq', 'meia', 'meia-esq', 'maior'}
+# Nei 04/12/2026 ("tá muito ruim ele pulando para todo lado… só o fato de aumentar às vezes já ajuda"): o avatar não
+# troca mais de lado nem de altura. Toda pose cai no canto de baixo à direita: normal (dir), menor (mini) ou maior.
+AV_CANTO = {'esq': 'dir', 'alto-dir': 'dir', 'alto-esq': 'dir', 'mini-esq': 'mini',
+            'grande': 'maior', 'grande-esq': 'maior', 'meia': 'maior', 'meia-esq': 'maior'}
 VIRAL_TYPES = {'capa', 'foto', 'capitulo', 'bignum', 'escala', 'barra', 'carimbo', 'cinetica', 'rosto', 'cta', 'mapa', 'ranking', 'colunas', 'linha'}
 SHOT_TYPES |= VIRAL_TYPES
 # 2.17 (Nei 21/10/2026): a regra de 2 s vale para IMAGEM; gráfico animado pode ficar mais tempo para dar para ler
@@ -528,8 +532,8 @@ SCENE = '''<!doctype html>
 def viral_index(idx, rostos, fontes, marca, selo, capa=None, pip_t=None, pip_moves=None, poses=None):
     """Perfil viral: runtime viral.css/js, faixa de marca no topo, fonte do dado e avatar em MEIA tela nos "rosto"
     (nunca tela cheia, Nei 15/10/2026). pip_t (9:16 com "avatar_916": "pip"): a partir dele o avatar vira PiP no canto
-    e a cena ocupa o quadro inteiro; pip_moves ("pip_move": true): em cada um desses tempos o PiP desliza para o
-    outro canto de baixo (direita ↔ esquerda) e a legenda vai junto para o lado livre."""
+    e a cena ocupa o quadro inteiro; pip_moves ("pip_move": true): o PiP fica no
+    canto direito e, a cada 3 desses tempos, cresce 20% no mesmo canto e volta no seguinte (Nei 04/12/2026)."""
     head = '<script src="assets/v2.js"></script>'
     idx = idx.replace(head, head + '<link rel="stylesheet" href="assets/viral.css"><script src="assets/viral.js"></script>')
     fts = ''.join(f'<div class="fonte" id="ft{i}">{html.escape("Fonte: " + f[2])}</div>' for i, f in enumerate(fontes))
@@ -542,21 +546,26 @@ def viral_index(idx, rostos, fontes, marca, selo, capa=None, pip_t=None, pip_mov
           'const W=+document.getElementById("root").dataset.width,H=+document.getElementById("root").dataset.height;'
           'const pc=getComputedStyle(document.getElementById("pip")),sm={left:parseFloat(pc.left),top:parseFloat(pc.top),width:parseFloat(pc.width),height:parseFloat(pc.height),borderRadius:parseFloat(pc.borderTopLeftRadius)};'
           'const big=v9?{left:0,top:H/2,width:W,height:H/2,borderRadius:0}:{left:W/2,top:0,width:W/2,height:H,borderRadius:0};'
-          'const P=%s,MV=%s,pg={left:W-380,top:H-520,width:340,height:440,borderRadius:24},pgL=Object.assign({},pg,{left:40});'
-          'const cn=t=>MV.filter(m=>t>=m).length%%2?pgL:pg,cl=c=>({left:c===pgL?400:40});'
+          # Nei 04/12/2026 ("tá muito ruim ele pulando para todo lado… só o fato de aumentar às vezes já ajuda"): o PiP
+          # não troca mais de canto; fica no canto direito e, a cada 3 cenas, cresce no mesmo canto e volta na seguinte;
+          # o topo fica parado (crescer para cima cobria a tabela no teste de 04/12) e ele cresce para a esquerda e para baixo
+          'const P=%s,MV=%s,pg={left:W-380,top:H-520,width:340,height:440,borderRadius:24},pgB={left:W-460,top:H-525,width:420,height:485,borderRadius:26};'
+          'const bi=i=>i>=0&&i%%3==1,cn=t=>bi(MV.filter(m=>t>=m-1e-3).length-1)?pgB:pg;'
           'if(P!==null){tl.fromTo("#pip",Object.assign({},sm),Object.assign({duration:.6,ease:"expo.inOut",immediateRender:false},pg),P);'
           'tl.fromTo("#caps",{left:40,top:1020,width:1000},{left:40,top:H-330,width:W-440,duration:.4,immediateRender:false},P);'
           'tl.fromTo("#caps .cap",{width:1000,fontSize:84},{width:W-440,fontSize:64,duration:.4,immediateRender:false},P);'
-          'MV.forEach((m,i)=>{const a0=i%%2?pgL:pg,a1=i%%2?pg:pgL;tl.fromTo("#pip",Object.assign({},a0),Object.assign({duration:.6,ease:"expo.inOut",immediateRender:false},a1),m);'
-          'tl.fromTo("#caps",cl(a0),Object.assign({duration:.6,ease:"expo.inOut",immediateRender:false},cl(a1)),m);});}'
+          'MV.forEach((m,i)=>{const b0=bi(i-1),b1=bi(i);if(b0===b1)return;const a0=b0?pgB:pg,a1=b1?pgB:pg,w0=b0?W-540:W-440,w1=b1?W-540:W-440;'
+          'tl.fromTo("#pip",Object.assign({},a0),Object.assign({duration:.8,ease:"sine.inOut",immediateRender:false},a1),m);'
+          'tl.fromTo("#caps",{width:w0},{width:w1,duration:.8,ease:"sine.inOut",immediateRender:false},m);'
+          'tl.fromTo("#caps .cap",{width:w0},{width:w1,duration:.8,ease:"sine.inOut",immediateRender:false},m);});}'
           'const PO=%s,PR={dir:sm,esq:{left:40,top:600,width:580,height:440,borderRadius:30},mini:{left:1580,top:780,width:300,height:240,borderRadius:22},'
           '"mini-esq":{left:40,top:780,width:300,height:240,borderRadius:22},"alto-dir":{left:1300,top:110,width:580,height:440,borderRadius:30},'
           '"alto-esq":{left:40,top:110,width:580,height:440,borderRadius:30},grande:{left:1040,top:230,width:840,height:810,borderRadius:30},'
-          '"grande-esq":{left:40,top:230,width:840,height:810,borderRadius:30},meia:{left:W/2,top:0,width:W/2,height:H,borderRadius:0},"meia-esq":{left:0,top:0,width:W/2,height:H,borderRadius:0}},'
-          'CL={esq:660,"mini-esq":380,"alto-esq":60,"grande-esq":900,"meia-esq":1000},CW={dir:1220,mini:1480,"alto-dir":1220,grande:960,meia:880,esq:1220,"mini-esq":1480,"alto-esq":1220,"grande-esq":960,"meia-esq":880};'
+          '"grande-esq":{left:40,top:230,width:840,height:810,borderRadius:30},meia:{left:W/2,top:0,width:W/2,height:H,borderRadius:0},"meia-esq":{left:0,top:0,width:W/2,height:H,borderRadius:0},maior:{left:1155,top:490,width:725,height:550,borderRadius:30}},'
+          'CL={esq:660,"mini-esq":380,"alto-esq":60,"grande-esq":900,"meia-esq":1000},CW={maior:1065,dir:1220,mini:1480,"alto-dir":1220,grande:960,meia:880,esq:1220,"mini-esq":1480,"alto-esq":1220,"grande-esq":960,"meia-esq":880};'
           'const pz=t=>{let r=null;PO.forEach(([a,n])=>{if(a<=t+1e-3)r=n});return r};'
-          'PO.forEach(([a,n],i)=>{const p0=i?PO[i-1][1]:"dir";tl.fromTo("#pip",Object.assign({},PR[p0]),Object.assign({duration:.55,ease:"expo.inOut",immediateRender:false},PR[n]),a);'
-          'tl.fromTo("#caps",{left:CL[p0]||60,width:CW[p0]||1220},{left:CL[n]||60,width:CW[n]||1220,duration:.45,ease:"expo.inOut",immediateRender:false},a);});'
+          'PO.forEach(([a,n],i)=>{const p0=i?PO[i-1][1]:"dir";tl.fromTo("#pip",Object.assign({},PR[p0]),Object.assign({duration:.8,ease:"sine.inOut",immediateRender:false},PR[n]),a);'
+          'tl.fromTo("#caps",{left:CL[p0]||60,width:CW[p0]||1220},{left:CL[n]||60,width:CW[n]||1220,duration:.8,ease:"sine.inOut",immediateRender:false},a);});'
           'R.forEach(([a,b])=>{const s0=(P!==null&&a>=P)?cn(a):(pz(a)?PR[pz(a)]:sm);tl.fromTo("#pip",Object.assign({},s0),Object.assign({duration:.35,ease:"expo.out",immediateRender:false},big),a);'
           'tl.fromTo("#pip",Object.assign({},big),Object.assign({duration:.3,ease:"expo.inOut",immediateRender:false},s0),Math.max(a+.4,b-.3));});'
           'R.forEach(([a,b,t,ta],i)=>{if(!t)return;tl.fromTo("#rt"+i,{opacity:0,scale:1.4},{opacity:1,scale:1,duration:.3,ease:"back.out(2)",immediateRender:false},ta);tl.to("#rt"+i,{opacity:0,duration:.2},Math.max(ta+.3,b-.25));});'
@@ -591,7 +600,7 @@ def build(part, strict=False, spec_path=None, out=None):
     # dela em diante vira PiP no canto e o palco ocupa o quadro inteiro (1080×1920).
     pip916 = viral and aspect_of(CFG) == '9:16' and CFG.get('avatar_916') == 'pip'
     pip_cena, pip_t = int(CFG.get('pip_cena', 2)), None
-    pip_moves = []   # "pip_move": true (16/10/2026): a cada cena seguinte o PiP troca de canto (direita ↔ esquerda)
+    pip_moves = []   # "pip_move": true: tempos das cenas seguintes; o PiP cresce no mesmo canto a cada 3 (Nei 04/12/2026)
     key = f'{lang}-b{part:02d}'
     # Relatório velho não pode sobreviver a um build que falhou no meio: o produtor o leria como aprovado.
     (ROOT / 'verification' / f'build-v2-{key}.json').unlink(missing_ok=True)
@@ -711,7 +720,7 @@ def build(part, strict=False, spec_path=None, out=None):
                 if sh.get('av'):
                     if sh['av'] not in AV_POSES or aspect_of(CFG) == '9:16':
                         raise BuildError(f'cena {n} shot {i}: "av" {sh["av"]!r} inválido (16:9; use {sorted(AV_POSES)})')
-                    poses.append([round(a, 3), sh['av']])
+                    poses.append([round(a, 3), AV_CANTO.get(sh['av'], sh['av'])])
                 if sh['type'] == 'rosto':
                     rostos.append([round(a, 3), round(b, 3), sh.get('txt', ''), round(s0 + sh.get('txt_at', sh['at'] + 0.3), 3)])
                 if sh.get('fonte'):
