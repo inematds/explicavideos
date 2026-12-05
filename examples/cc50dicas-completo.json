@@ -1,0 +1,37 @@
+{
+  "id": "cc50dicas-completo",
+  "title": "Claude Code sozinho, e certo: o método dos 5 níveis",
+  "source_repo": "/home/nmaldaner/projetos/output/explica-cc50dicas-completo",
+  "output": "/home/nmaldaner/projetos/output/explica-cc50dicas-completo/v1",
+  "languages": [
+    "pt"
+  ],
+  "scene_files": {
+    "pt": "/home/nmaldaner/projetos/output/explica-cc50dicas-completo/roteiro/pt.json"
+  },
+  "template": "TEMPLATE-AVATAR16",
+  "profile": "/home/nmaldaner/.cache/inemaccbot/perfil-heygen",
+  "max_chars": 4400,
+  "balanced_blocks": true,
+  "hyperframes": "0.8.77",
+  "transcriber": "whisper-local",
+  "whisper_prompt": "Nei Maldaner, INEMA, Claude Code, Claude, Anthropic, CLAUDE.md, hooks, MCP, skills, subagentes, worktree, sandbox, deny, ultracode, barra goal, barra advisor, claude traço p, inema ponto club.",
+  "corrections": {
+    "enema": "inema",
+    "cloud": "Claude",
+    "claud": "Claude",
+    "antropik": "Anthropic",
+    "antropic": "Anthropic",
+    "entropic": "Anthropic",
+    "anthropique": "Anthropic",
+    "antrópico": "Anthropic",
+    "clóvis": "Claude",
+    "cláudio": "Claude",
+    "nino": "deny",
+    "dinai": "deny",
+    "cloudmd": "CLAUDE.md",
+    "claudemd": "CLAUDE.md",
+    "comit": "commit",
+    "chip": "ship"
+  }
+}

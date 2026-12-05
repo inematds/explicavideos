@@ -35,13 +35,23 @@ def local(audio,language):
    if torch.cuda.is_available():torch.cuda.empty_cache()
  duration=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(audio)]))
  return {'text':' '.join(w['word'] for w in words),'language':language,'duration':duration,'words':words,'transcriber':'whisper-local'}
+def corrigir(d):
+ """config "corrections": {"cloud": "Claude"} troca a palavra ouvida errada pelo Whisper (legenda e conferência)."""
+ fix={k.lower():v for k,v in (CFG.get('corrections') or {}).items()}
+ if not fix:return d
+ import re
+ for w in d.get('words',[]):
+  m=re.match(r'^(\W*)(.*?)(\W*)$',w['word'])
+  if m and m.group(2).lower() in fix:w['word']=m.group(1)+fix[m.group(2).lower()]+m.group(3)
+ d['text']=' '.join(w['word'] for w in d.get('words',[]))
+ return d
 def transcribe(key,language):
  dest=ROOT/'verification'/f'transcript-{key}.json'
  if dest.exists():return json.loads(dest.read_text())
  video=ROOT/'assets'/f'nei-{key}.mp4';audio=ROOT/'assets'/f'nei-{key}.mp3'
  subprocess.run(['ffmpeg','-v','error','-i',str(video),'-vn','-ar','16000','-ac','1','-b:a','64k','-y',str(audio)],check=True)
  if CFG.get('transcriber')=='whisper-local':
-  d=local(audio,language);assert len(d['words'])>=CFG.get('min_words',30 if CFG.get('reel_profile') else 100),'Incomplete transcript'
+  d=corrigir(local(audio,language));assert len(d['words'])>=CFG.get('min_words',30 if CFG.get('reel_profile') else 100),'Incomplete transcript'
   dest.write_text(json.dumps(d,ensure_ascii=False,indent=2));return d
  secret=None
  for p in [Path.home()/'projetos/openpcbotv2/.env',Path.home()/'projetos/wifi/.env']:
@@ -56,7 +66,7 @@ def transcribe(key,language):
   if r.status_code==200:break
   if r.status_code not in [429,500,502,503]:raise RuntimeError('Transcription HTTP '+str(r.status_code))
   time.sleep(20)
- r.raise_for_status();d=r.json();assert len(d.get('words',[]))>=CFG.get('min_words',30 if CFG.get('reel_profile') else 100),'Incomplete transcript'
+ r.raise_for_status();d=corrigir(r.json());assert len(d.get('words',[]))>=CFG.get('min_words',30 if CFG.get('reel_profile') else 100),'Incomplete transcript'
  dest.write_text(json.dumps(d,ensure_ascii=False,indent=2));return d
 if __name__=='__main__':
  d=transcribe(sys.argv[1],sys.argv[2]);print('words',len(d['words']),'duration',d.get('duration'))
