@@ -35,6 +35,16 @@ def local(audio,language):
    if torch.cuda.is_available():torch.cuda.empty_cache()
  duration=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(audio)]))
  return {'text':' '.join(w['word'] for w in words),'language':language,'duration':duration,'words':words,'transcriber':'whisper-local'}
+def residente(audio,language):
+ """Whisper residente (contrato do inemavox/whisper_daemon.py) em EXPLICA_WHISPER_URL, padrão 127.0.0.1:7871."""
+ base=os.environ.get('EXPLICA_WHISPER_URL','http://127.0.0.1:7871')
+ r=requests.post(base+'/transcrever',json={'audio':str(Path(audio).resolve()),'lang':language,'words':True,
+                 'prompt':CFG.get('whisper_prompt','Nei Maldaner, INEMA.')},timeout=1800)
+ if r.status_code!=200:raise RuntimeError('Whisper residente HTTP '+str(r.status_code)+': '+r.text[:300])
+ res=r.json();segs=res.get('segments',[])
+ words=[w for s in segs for w in s.get('words',[])]
+ return {'text':' '.join(w['word'] for w in words),'language':res.get('language',language),
+         'duration':segs[-1]['end'] if segs else 0,'words':words,'transcriber':'residente '+res.get('motor','')}
 def corrigir(d):
  """config "corrections": {"cloud": "Claude"} troca a palavra ouvida errada pelo Whisper (legenda e conferência)."""
  fix={k.lower():v for k,v in (CFG.get('corrections') or {}).items()}
@@ -50,7 +60,13 @@ def transcribe(key,language):
  if dest.exists():return json.loads(dest.read_text())
  video=ROOT/'assets'/f'nei-{key}.mp4';audio=ROOT/'assets'/f'nei-{key}.mp3'
  subprocess.run(['ffmpeg','-v','error','-i',str(video),'-vn','-ar','16000','-ac','1','-b:a','64k','-y',str(audio)],check=True)
- if CFG.get('transcriber')=='whisper-local':
+ # EXPLICA_TRANSCRITOR passa por cima do config (2.41.18, caixa Docker da VPS sem GPU: "residente" = o Whisper da
+ # 127.0.0.1:7871, o mesmo do rtex/r7ex, hoje Groq turbo). Sem a variável (spark) vale o config, como antes.
+ modo=os.environ.get('EXPLICA_TRANSCRITOR') or CFG.get('transcriber')
+ if modo=='residente':
+  d=corrigir(residente(audio,language));assert len(d['words'])>=CFG.get('min_words',30 if CFG.get('reel_profile') else 100),'Incomplete transcript'
+  dest.write_text(json.dumps(d,ensure_ascii=False,indent=2));return d
+ if modo=='whisper-local':
   d=corrigir(local(audio,language));assert len(d['words'])>=CFG.get('min_words',30 if CFG.get('reel_profile') else 100),'Incomplete transcript'
   dest.write_text(json.dumps(d,ensure_ascii=False,indent=2));return d
  secret=None
