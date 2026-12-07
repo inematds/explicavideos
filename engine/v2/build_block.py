@@ -323,6 +323,9 @@ def check_highlights(sh, n, i, warnings):
             caixas = {k: [float(v) for v in b] for k, b in json.loads(side.read_text()).items()}
         except (ValueError, TypeError, AttributeError) as e:
             raise BuildError(f'{where}: {side.name} ilegível ({e})')
+    if not caixas and re.search(r'/media/(pt|en|es)/', str(sh.get('src', ''))) and any(r.get('el') is None for r in hls):
+        warnings.append(f'{where}: tela renderizada ({Path(str(sh["src"])).name}) com destaque em número e sem {side.name} — '
+                        f'renderize com o render.mjs do telas_pt (data-caixa) e use "el"')
     for k, r in enumerate(hls):
         if r.get('el') is not None:
             if not caixas:

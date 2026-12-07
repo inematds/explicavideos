@@ -234,3 +234,15 @@ class Destaques(unittest.TestCase):
         outro.write_bytes(b'')
         _, w = self.run_([{'x': 0.1, 'y': 0.1, 'w': 0.2, 'h': 0.2, 'at': 'x'}], src=outro)
         self.assertEqual(w, [])
+
+
+class DestaquesTelaSemCaixas(unittest.TestCase):
+    def test_tela_pt_sem_caixas_avisa(self):
+        import tempfile
+        d = Path(tempfile.mkdtemp()) / 'media' / 'pt'
+        d.mkdir(parents=True)
+        (d / 'linha-tempo.png').write_bytes(b'')
+        w = []
+        B.check_highlights({'src': str(d / 'linha-tempo.png'), 'highlights': [{'x': 0.06, 'y': 0.13, 'w': 0.21, 'h': 0.32, 'at': 'x'}]}, 1, 1, w)
+        self.assertEqual(len(w), 1)
+        self.assertIn('caixas.json', w[0])
