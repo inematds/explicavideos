@@ -685,7 +685,8 @@
 
   // media (2.4) — PROVA REAL: print/foto local do produto com punch-in, Ken Burns até o foco e destaques.
   // Campos: src (assets/media/…), focus [fx,fy] 0–1, zoom [z0,z1], label? (rich), label_at?,
-  //         highlights [{x,y,w,h,at}] (0–1 na imagem) — caixa âmbar que aparece na deixa.
+  //         highlights [{x,y,w,h,at}] (0–1 na imagem) — caixa âmbar que aparece na deixa; ou {el,at,pad?}: a caixa
+  //         sai do <imagem>.caixas.json (build_block 2.41.17, render.mjs do telas_pt) — nunca chute no olho.
   V2.P.media = function (box, s, c) {
     const t = def(s.at, c.T0 + 0.05), Y = s.label ? 150 : 170;
     let X = 90, W = 1330, Hh = s.label ? 700 : 780;

@@ -291,6 +291,59 @@ def check_diagrama(sh, n, i, warnings):
             warnings.append(f'{where}: passo {k} nota com {len(ps["nota"]["texto"])} caracteres (máx. 70: a tela não repete a fala)')
 
 
+def _media_path(src):
+    p = Path(os.path.expanduser(str(src or '')))
+    return p if p.is_absolute() else ROOT / 'media' / p
+
+
+def _cobre(box, el):
+    """Quanto da caixa do elemento fica dentro do destaque (0–1); 0 se o destaque passa de 4× o elemento."""
+    ix = max(0.0, min(box[0] + box[2], el[0] + el[2]) - max(box[0], el[0]))
+    iy = max(0.0, min(box[1] + box[3], el[1] + el[3]) - max(box[1], el[1]))
+    area = el[2] * el[3]
+    if area <= 0 or box[2] * box[3] > 4 * area:
+        return 0.0
+    return ix * iy / area
+
+
+def check_highlights(sh, n, i, warnings):
+    """Destaques do shot media no lugar certo (2.41.17; Nei 07/12/2026: "quando marca os bots ele marca errado").
+    Tela renderizada de HTML traz ao lado <imagem>.caixas.json ({id: [x, y, w, h]} 0–1, do render.mjs do telas_pt):
+    o destaque {"el": id, "at": …} pega a caixa do próprio elemento. x/y/w/h digitados numa imagem que tem
+    .caixas.json e que não cobrem ≥ 85% de nenhum elemento viram aviso — foi assim que a caixa dos bots
+    ficou em cima do título no "Qual bot você vai usar?"."""
+    hls = sh.get('highlights') or []
+    if not hls:
+        return
+    where = f'cena {n}: shot {i} (media)'
+    side = _media_path(sh.get('src')).with_suffix('.caixas.json')
+    caixas = {}
+    if side.exists():
+        try:
+            caixas = {k: [float(v) for v in b] for k, b in json.loads(side.read_text()).items()}
+        except (ValueError, TypeError, AttributeError) as e:
+            raise BuildError(f'{where}: {side.name} ilegível ({e})')
+    for k, r in enumerate(hls):
+        if r.get('el') is not None:
+            if not caixas:
+                raise BuildError(f'{where}: destaque {k} usa "el" mas não existe {side.name} (renderize a tela com o render.mjs do telas_pt)')
+            if r['el'] not in caixas:
+                raise BuildError(f'{where}: destaque {k} "el": {r["el"]!r} não está em {side.name} ({", ".join(sorted(caixas))})')
+            x, y, w, h = caixas[r['el']]
+            pd = float(r.get('pad', 0.012))   # folga: a borda âmbar não encosta no texto do elemento
+            x0, y0, x1, y1 = max(0.0, x - pd), max(0.0, y - pd), min(1.0, x + w + pd), min(1.0, y + h + pd)
+            r['x'], r['y'], r['w'], r['h'] = round(x0, 4), round(y0, 4), round(x1 - x0, 4), round(y1 - y0, 4)
+            continue
+        if any(r.get(c) is None for c in 'xywh'):
+            raise BuildError(f'{where}: destaque {k} sem "el" nem x/y/w/h')
+        if caixas:
+            box = [float(r[c]) for c in 'xywh']
+            melhor, nome = max((_cobre(box, b), nm) for nm, b in caixas.items())
+            if melhor < 0.85:
+                warnings.append(f'{where}: destaque {k} (deixa {r.get("at")!r}) em x/y/w/h digitado não cobre nenhum elemento '
+                                f'da tela (melhor: {nome!r}, cobre {melhor:.0%}) — use "el": "<id>" de {side.name}')
+
+
 def check_iface(sh, n, i, warnings):
     """Peças do perfil interface (2.15): estrutura mínima e escala de vídeo. Só os tipos novos (nada antigo muda)."""
     where = f'cena {n}: shot {i} ({sh["type"]})'
@@ -685,6 +738,7 @@ def build(part, strict=False, spec_path=None, out=None):
                 check_iface(sh, n, i, warnings)
                 usa_iface = True
             if sh['type'] == 'media':
+                check_highlights(sh, n, i, warnings)
                 sh['src'], vid = copy_media(sh.get('src'), dest, n, i, allow_video=True)
                 sh['iw'], sh['ih'] = image_size(dest / sh['src'])
                 if vid:

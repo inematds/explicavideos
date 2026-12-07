@@ -185,3 +185,52 @@ class Interface(unittest.TestCase):
 def json_copy(o):
     import json
     return json.loads(json.dumps(o))
+
+
+class Destaques(unittest.TestCase):
+    """2.41.17: destaque do media sai do elemento (.caixas.json), número chutado que erra o elemento vira aviso.
+    Caso real: "Qual bot você vai usar?" (YGtC8lUZ4gA) — caixas dos bots em y=0,13 (título), os bots estavam em y=0,30."""
+    CAIXAS = {'grok': [0.0573, 0.3011, 0.2057, 0.3269], 'duet': [0.737, 0.3011, 0.2057, 0.3269]}
+
+    def setUp(self):
+        import json, tempfile
+        self.d = Path(tempfile.mkdtemp())
+        self.src = self.d / 'linha-tempo.png'
+        self.src.write_bytes(b'')
+        (self.d / 'linha-tempo.caixas.json').write_text(json.dumps(self.CAIXAS))
+
+    def run_(self, hls, src=None):
+        sh = {'type': 'media', 'src': str(src or self.src), 'highlights': hls}
+        w = []
+        B.check_highlights(sh, 1, 1, w)
+        return sh, w
+
+    def test_el_pega_a_caixa_do_elemento_com_folga(self):
+        sh, w = self.run_([{'el': 'grok', 'at': 'Primeiro o Grok Bot'}])
+        r = sh['highlights'][0]
+        self.assertEqual(w, [])
+        self.assertAlmostEqual(r['y'], 0.3011 - 0.012, places=3)
+        self.assertAlmostEqual(r['h'], 0.3269 + 0.024, places=3)
+
+    def test_chute_fora_do_elemento_avisa(self):
+        _, w = self.run_([{'x': 0.06, 'y': 0.13, 'w': 0.21, 'h': 0.32, 'at': 'Primeiro o Grok Bot'}])
+        self.assertEqual(len(w), 1)
+        self.assertIn('"el"', w[0])
+
+    def test_chute_com_folga_que_cobre_o_elemento_passa(self):
+        _, w = self.run_([{'x': 0.05, 'y': 0.28, 'w': 0.22, 'h': 0.37, 'at': 'x'}])
+        self.assertEqual(w, [])
+
+    def test_el_inexistente_e_sem_arquivo_sao_erro(self):
+        with self.assertRaises(B.BuildError):
+            self.run_([{'el': 'xai', 'at': 'x'}])
+        outro = self.d / 'foto.png'
+        outro.write_bytes(b'')
+        with self.assertRaises(B.BuildError):
+            self.run_([{'el': 'grok', 'at': 'x'}], src=outro)
+
+    def test_foto_sem_caixas_aceita_numero(self):
+        outro = self.d / 'foto.png'
+        outro.write_bytes(b'')
+        _, w = self.run_([{'x': 0.1, 'y': 0.1, 'w': 0.2, 'h': 0.2, 'at': 'x'}], src=outro)
+        self.assertEqual(w, [])

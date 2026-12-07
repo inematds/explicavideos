@@ -186,6 +186,11 @@ Com `reel_profile`:
   `assets/media/<hash>-<nome>` — render sem rede, sem colisão de nomes), `focus` [fx, fy] (o zoom centraliza o foco e nunca
   deixa faixa vazia), `zoom` [z0, z1], `highlights` [{x, y, w, h, at}] (0–1 na imagem), `label`. Print do site/curso vale mais
   que card de texto. Vídeo ainda não é aceito.
+- **Destaque no elemento, nunca no olho (2.41.17).** Tela que você renderizou de HTML: marque o alvo com
+  `data-caixa="id"` e renderize com o `render.mjs` do `refazvideo/ferramentas/telas_pt`; ele grava `<imagem>.caixas.json`.
+  No shot use `{"el": "id", "at": "…"}` (folga `pad` 0,012). Número digitado numa imagem com `.caixas.json` que não
+  cobre ≥ 85 % de nenhum elemento vira aviso no `--strict` (no viral, reprova). Caso: "Qual bot você vai usar?"
+  (YGtC8lUZ4gA), caixas dos bots chutadas em y 0,13 caíram no título; os bots estavam em y 0,30.
 - **`calm: true`** no `media` (09/10, pedido do Nei): troca por dissolve suave (sem punch/blur), moldura no formato da
   imagem (ilustração inteira, nada cortado embaixo) e aproximação lenta. **`cont: true` + `from: {focus, zoom}`**: shot da
   MESMA imagem continuando o anterior — sem entrada, a câmera desliza de onde parou até o novo foco. Em ilustração com
