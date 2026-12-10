@@ -5,7 +5,9 @@ assinatura. Primeiro pedido foi o Codex gpt-6-astra, trocado no mesmo dia porque
 fable do inematds"). O Fable 5.2 na inematds pede créditos extras (testado), então HOJE roda o Opus 5.5 medium até o
 Nei decidir (Fable na conta nei, créditos na inematds ou fica Opus).
 
-Variáveis: CRITICO_MOTOR=codex volta ao Codex (CRITICO_MODELO/CRITICO_ESFORCO valem para os dois);
+Escolha (Nei, 10/12/2026): plataforma, modelo, esforço e conta ficam no painel (card do exb, bloco Crítico), que grava
+INEMA_CRITICO_MOTOR/MODELO/EFFORT/CLAUDE_DIR no ~/.config/inema/modelos.env; vale na próxima avaliação.
+Variáveis de ambiente (vencem o modelos.env): CRITICO_MOTOR=codex volta ao Codex (CRITICO_MODELO/CRITICO_ESFORCO valem para os dois);
 CRITICO_CLAUDE_DIR troca a conta do Claude. Se o motor principal falhar, cai na reserva (o outro) e avisa no stderr.
 Nunca API: os dois pela assinatura.
 """
@@ -16,11 +18,29 @@ import sys
 import tempfile
 from pathlib import Path
 
-MOTOR = os.environ.get("CRITICO_MOTOR", "claude")
-# Fable 5.2 na conta inematds pede créditos extras (01/12/2026, testado); até o Nei decidir: Opus 5.5 medium nela.
-MODELO = os.environ.get("CRITICO_MODELO", "claude-opus-5-5" if MOTOR == "claude" else "gpt-6-astra")
-ESFORCO = os.environ.get("CRITICO_ESFORCO", "medium")
-CLAUDE_DIR = os.path.expanduser(os.environ.get("CRITICO_CLAUDE_DIR", "~/.claude-inematds"))
+def _modelos_env(arq=os.path.expanduser("~/.config/inema/modelos.env")):
+    """Linhas INEMA_CRITICO_* do modelos.env (Nei, 10/12/2026: o crítico é escolhido no painel, card do exb)."""
+    o = {}
+    try:
+        for l in Path(arq).read_text().splitlines():
+            if l.startswith("INEMA_CRITICO_") and "=" in l:
+                k, v = l.split("=", 1)
+                o[k.strip()] = v.strip().strip("'\"")
+    except OSError:
+        pass
+    return o
+
+
+# Ordem: variável CRITICO_* no ambiente (o docker do inemaccbot põe CRITICO_MOTOR=codex) > modelos.env > padrão.
+# Padrão = o que rodava até 10/12/2026: Opus 5.5 medium na conta inematds.
+_ENV = _modelos_env()
+MOTOR = os.environ.get("CRITICO_MOTOR") or _ENV.get("INEMA_CRITICO_MOTOR") or "claude"
+MODELO = (os.environ.get("CRITICO_MODELO") or _ENV.get("INEMA_CRITICO_MODELO")
+          or ("claude-opus-5-5" if MOTOR == "claude" else "gpt-6-astra"))
+ESFORCO = os.environ.get("CRITICO_ESFORCO", _ENV.get("INEMA_CRITICO_EFFORT", "medium"))
+# Conta do Claude: vazio = conta padrão (nei, ~/.claude, sem CLAUDE_CONFIG_DIR).
+_dir = os.environ.get("CRITICO_CLAUDE_DIR", _ENV.get("INEMA_CRITICO_CLAUDE_DIR", "~/.claude-inematds"))
+CLAUDE_DIR = os.path.expanduser(_dir) if _dir else ""
 RESERVA_CLAUDE = ("claude-opus-5-5", "low")
 
 
@@ -28,7 +48,10 @@ def _env(claude=False):
     env = {k: v for k, v in os.environ.items()
            if k not in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "CLAUDECODE", "CLAUDE_MODEL", "CLAUDE_EFFORT")}
     if claude:
-        env["CLAUDE_CONFIG_DIR"] = CLAUDE_DIR
+        if CLAUDE_DIR:
+            env["CLAUDE_CONFIG_DIR"] = CLAUDE_DIR
+        else:
+            env.pop("CLAUDE_CONFIG_DIR", None)
     return env
 
 
@@ -43,8 +66,8 @@ class _Codex:
     def __init__(self, pedido, imagens, pasta):
         self.args = (pedido, imagens, pasta)
         self.saida = tempfile.NamedTemporaryFile(suffix=".txt", delete=False).name
-        cmd = ["codex", "exec", "-m", MODELO, "-c", f"model_reasoning_effort={ESFORCO}", "-s", "read-only",
-               "--skip-git-repo-check", "--ephemeral", "-o", self.saida]
+        cmd = ["codex", "exec", "-m", MODELO] + (["-c", f"model_reasoning_effort={ESFORCO}"] if ESFORCO else []) + [
+               "-s", "read-only", "--skip-git-repo-check", "--ephemeral", "-o", self.saida]
         for im in imagens:
             cmd += ["-i", str(im)]
         if pasta:
@@ -82,8 +105,8 @@ class _Claude:
     def __init__(self, pedido, imagens, pasta, turnos, modelo, esforco, reserva=False):
         self.args = (pedido, imagens, pasta, turnos)
         self.modelo, self.reserva = modelo, reserva
-        cmd = ["claude", "-p", "--model", modelo, "--effort", esforco, "--output-format", "json",
-               "--max-turns", str(turnos)]
+        cmd = ["claude", "-p", "--model", modelo] + (["--effort", esforco] if esforco else []) + [
+               "--output-format", "json", "--max-turns", str(turnos)]
         if imagens:
             cmd += ["--allowedTools", "Read"]
         if pasta:

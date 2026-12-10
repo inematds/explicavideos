@@ -47,7 +47,7 @@ V2 = Path(__file__).resolve().parent
 sys.path.insert(0, str(V2))
 from critico_chamada import persona_de  # noqa: E402  (público do canal: D29, um lugar só)
 from criticos_modo import OBSERVAR, SIGA  # noqa: E402  (Nei 01/12/2026: só registra até a data)
-import critico_motor  # noqa: E402  (Nei 01/12/2026: crítico no Fable inematds)
+import critico_motor  # noqa: E402  (plataforma, modelo e conta: painel, card do exb)
 
 PERGUNTAS = ("manchete_3s", "manchete_para", "assunto_visivel", "impacto_visual", "fala_forte", "compensa",
              "retencao", "engajamento")
@@ -160,7 +160,7 @@ def julgar(pedido, pasta):
                                   stdin=subprocess.DEVNULL) for _ in range(VOTOS)]
         leituras = [(lambda pr=pr: pr.communicate(timeout=900)[0]) for pr in procs]
     else:
-        # Nei, 01/12/2026: QA do apelo no Claude Fable 5.2 high da conta inematds (critico_motor.py).
+        # QA do apelo pelo critico_motor.py (motor, modelo, esforço e conta escolhidos no painel, card do exb).
         # O Claude lê as imagens citadas no pedido com Read (no Codex, CRITICO_MOTOR=codex, vão anexadas com -i).
         imagens = [m for m in re.findall(r"(/\S+?\.jpg)", pedido) if Path(m).exists()]
         procs = [critico_motor.iniciar(pedido + banco(), imagens=imagens, pasta=pasta, claude_turnos=6)
