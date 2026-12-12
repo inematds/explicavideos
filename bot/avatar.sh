@@ -30,10 +30,10 @@ if [ -z "$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))[0].get
   # Escape consciente, só com ordem do Nei: MATERIAL_SEGUE=1.
   python3 "$EV/engine/v2/checar_material.py" plano "$B" || fim "plano reprovado (acima): refaça o plano.json/fala na ficha; avatar não enviado"
   python3 "$EV/engine/v2/checar_chamada.py" "$B" || fim "chamada reprovada (acima); regra ~/projetos/inema-design/regras/chamada.md"
-  # 2.27.11 (Nei 13/11/2026 "aplica"): o crítico da atenção BARRA (nota < 7 = não grava avatar). Mesma pasta = mesmo hash
+  # 2.42.19 (Nei 12/12/2026): o crítico da chamada só barra ENGANO (nota e estilo são sugestão). Mesma pasta = mesmo hash
   # da fase ficha, então lê chamada-critica.json sem novo claude -p. Escape consciente: CRITICO_SEGUE=1.
   python3 "$EV/engine/v2/critico_chamada.py" "$B"; rc=$?
-  [ $rc = 0 ] || fim "$([ $rc = 2 ] && echo 'crítico da chamada não respondeu' || echo 'chamada fraca: reescreva com outro gatilho (ver PADRAO-VIRAL Retenção)'); avatar não enviado"
+  [ $rc = 0 ] || fim "$([ $rc = 2 ] && echo 'crítico da chamada não respondeu' || echo 'chamada engana (acima): corrija o trecho apontado'); avatar não enviado"
 fi
 
 # O comando do Nei no bot é o OK do avatar desta produção (Nei, 22/10/2026).

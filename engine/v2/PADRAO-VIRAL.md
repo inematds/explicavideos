@@ -9,7 +9,7 @@ padrão. Nasceu do TeraFab (11/10/2026), que saiu com cara de slide e o Nei repr
   do roteiro; nos primeiros ~15 s a dor/desejo em "você"; com método, o nome dito até ~20 s e no fecho; título sem
   contagem de inventário; CTA com pergunta de verdade + "grátis no inema ponto club, direto na internet", nunca
   "comenta PALAVRA" nem "me pede o link". Regra: `~/projetos/inema-design/regras/chamada.md`. Trava:
-  `engine/v2/checar_chamada.py <pasta>` (a fase avatar roda e para se falhar). Atenção (não só forma): `engine/v2/critico_chamada.py <pasta>` (`claude -p`, nota ≥ 7 e as 4 perguntas sim; até 2 rodadas na ficha, depois segue com a nota no resumo).
+  `engine/v2/checar_chamada.py <pasta>` (a fase avatar roda e para se falhar). Atenção (não só forma): `engine/v2/critico_chamada.py <pasta>` (desde a 2.42.19 só barra ENGANO: afirma o que a fala desmente, promete o que não entrega ou foge do pedido; nota e estilo são sugestão).
 - **Retenção: gancho primeiro, conteúdo depois (2.26.11, Nei 13/11/2026).** Caso: /swarm lives7 e lives4
   (`~/projetos/output/explica-swarm-*`), publicados e reprovados: "muito fraca, nem eu consigo ficar assistindo". O roteiro
   era uma lista (5 regras, 8 conferências); o visual tinha 22–27 `cinetica` sobre fundo preto contra 11–19 `foto`; os clipes
@@ -41,9 +41,9 @@ padrão. Nasceu do TeraFab (11/10/2026), que saiu com cara de slide e o Nei repr
      - número da prova vira `bignum`;
      - avatar abre em meia tela (`rosto`) no gancho e depois vai para o canto.
   4. **Portões que barram de verdade** (implementado na 2.27.11, 13/11/2026):
-     - `critico_chamada.py` com nota < 7 depois de 2 rodadas: PARA e reescreve com outro gatilho, não segue. O script sai
-       com código ≠ 0 ("chamada fraca: reescreva com outro gatilho"), a fase ficha do bot para com ERRO e `bot/avatar.sh`
-       roda o mesmo crítico antes do envio ao estúdio. Escape consciente, só com ordem do Nei: `CRITICO_SEGUE=1`;
+     - `critico_chamada.py` (2.42.19, Nei 12/12/2026): só ENGANO barra, igual em toda rodada ("chamada engana"). A fase
+       ficha corrige o trecho apontado; 3 versões barradas = ERRO e vai ao Nei. `bot/avatar.sh` roda o mesmo crítico antes
+       do estúdio. Nota baixa e estilo viram sugestão. Escape, só com ordem do Nei: `CRITICO_SEGUE=1`;
      - `qa_viral` com área lisa em mais de metade do vídeo: não publica, olha a folha e refaz o visual. Conta o tempo dos
        quadros com mais de 60% de área lisa (`--liso-reprova`), fora de rosto, mapa e vídeo cheio (relatório do build);
        acima de 40% (`--teto-liso`, era 50% até a 2.28.11) reprova o 16:9 com "área lisa em X% do vídeo". No nível 0,40 do aviso o vídeo bom

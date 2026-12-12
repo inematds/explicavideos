@@ -107,20 +107,7 @@ tela em cada trecho (2c), e só então escreve a fala para caber nesse plano.
    a dor/desejo e o nome do método (se houver); número só de FATO (resultado medido), nunca contagem de
    inventário ("8 frases", "9 soluções"). Depois os fatos com fonte, a pergunta do fecho e a linha final
    `No inema.club você pode aprender sobre inteligência artificial: https://inema.club`.
-4b. **Portão**: `python3 engine/v2/checar_material.py plano {{pasta}}` tem de terminar em `plano ok` (duração
-   estimada pela fala × teto, material real espalhado até o fim, código ≤ 30%, deixa e tela em cada trecho).
-   Reprovado → refaça o plano e corte/reescreva a fala; até 2 rodadas, senão `ERRO: plano — <motivos>`.
-   Depois `python3 engine/v2/checar_chamada.py {{pasta}}` tem de terminar em `chamada ok`. Erro →
-   reescreva chamada/roteiro/título e rode de novo (a fase avatar roda os mesmos portões e para se falhar).
-   Depois, **crítico da atenção**: `python3 engine/v2/critico_chamada.py {{pasta}}` (pergunta como quem rola o feed:
-   nos 15 s sei o problema, que é comigo, por que importa e o nome da solução? a manchete da capa — os `labels` da cena 1 —
-   é informação clara e completa, entendida sem som? fala de gente ou de máquina?). Saiu
-   `chamada fraca` → reescreva com OUTRO gatilho (PADRAO-VIRAL, Retenção: perda concreta, número antes/depois, "você
-   também pode", promessa do fim; não só troque palavras), use o `melhorar`, troque o jargão listado por palavra comum,
-   corte o catálogo e rode de novo; no máximo 3 rodadas. A barra cai a cada rodada (2.40.15, Nei 30/11/2026): 1ª nota ≥ 7
-   e tudo sim, 2ª nota ≥ 6, 3ª nota ≥ 5; o próprio crítico sabe a rodada e diz a barra. **Não passou na 3ª → pare** com
-   `ERRO: chamada fraca: reescreva com outro gatilho (nota <n>)` (a fase avatar roda o mesmo crítico e também para). `CRITICO_SEGUE=1` é só para quando o Nei mandar seguir com a nota que está; você não usa.
-5. **Pedido** em `{{pasta}}/pedido.json`:
+4a. **Pedido** em `{{pasta}}/pedido.json`, ANTES dos portões (o crítico lê daqui o canal, o público e o texto do Nei):
    ```json
    {"id": "<slug-curto>-<aaaammdd>", "ref": "{{ref}}", "pedido": "<o texto do Nei, sem quebras>",
     "titulo": "<título do vídeo>", "formatos": ["16x9"], "perfil": "viral", "canais": ["lives1"],
@@ -131,6 +118,19 @@ tela em cada trecho (2c), e só então escreve a fala para caber nesse plano.
     "nao_fiz": ["<o que o pedido trouxe e o bot não faz>"]}
    ```
    O `id` não pode existir em `~/projetos/output/` (se existir, mude o slug).
+4b. **Portão**: `python3 engine/v2/checar_material.py plano {{pasta}}` tem de terminar em `plano ok` (duração
+   estimada pela fala × teto, material real espalhado até o fim, código ≤ 30%, deixa e tela em cada trecho).
+   Reprovado → refaça o plano e corte/reescreva a fala; até 2 rodadas, senão `ERRO: plano — <motivos>`.
+   Depois `python3 engine/v2/checar_chamada.py {{pasta}}` tem de terminar em `chamada ok`. Erro →
+   reescreva chamada/roteiro/título e rode de novo (a fase avatar roda os mesmos portões e para se falhar).
+   Depois, **crítico da chamada**: `python3 engine/v2/critico_chamada.py {{pasta}}` (2.42.19, Nei 12/12/2026). Só ENGANO
+   barra: a chamada afirma o que a fala desmente, promete o que a fala não entrega, ou fugiu do pedido.
+   - Saiu `chamada engana` → corrija só o trecho apontado e rode de novo. Barrou 3 versões → pare com
+     `ERRO: chamada engana: <o que o crítico apontou>` (a fase avatar roda o mesmo crítico e também para).
+   - Saiu `chamada aprovada com sugestões` → passou. Leia o `melhorar` e a manchete sugerida: se deixam a abertura mais
+     clara ou mais forte sem mudar o pedido do Nei, aplique UMA vez e rode o crítico de novo só para conferir engano.
+     Não reescreva por causa da nota; escreva no RESUMO.md a nota e o que não aplicou.
+   `CRITICO_SEGUE=1` é só para quando o Nei mandar seguir; você não usa.
 6. **Configs e blocos**: `python3 bot/configs.py {{pasta}}` e depois
    `python3 explica.py --config {{pasta}}/v1.json prepare`. Confira `~/projetos/output/<id>/v1/blocos/manifest.json`:
    tem de ser **1 bloco**. Deu 2 → encurte a fala e rode de novo (apague `~/projetos/output/<id>` antes,

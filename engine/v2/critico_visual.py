@@ -44,6 +44,14 @@ PONTOS = {
                         "imagem e o mesmo layout por vários quadros seguidos",
     "avatar_no_lugar": "o avatar do Nei nunca ocupa a tela cheia: no máximo meia tela (9:16 embaixo, 16:9 à direita) "
                        "ou pequeno no canto (se não há avatar, true)",
+    # as 4 perguntas do que o Nei julga (12/12/2026, wifi/revisor-falhas-analise-2026-12-12.md)
+    "oferta_clara": "só pelo 1º quadro e pelo título dá para dizer o que o vídeo oferece, para quem e qual é o ganho",
+    "imagem_especifica": "as imagens mostram ESTE assunto; se serviriam para qualquer outro vídeo (executivo genérico, "
+                         "robô genérico, fundo tecnológico) = false",
+    "gancho_do_pedido": "o 1º quadro mantém o elemento central do pedido do dono (nome, ano, produto, gancho); pedido "
+                        "não informado = true",
+    "gratis_comprovado_claro": "nada na tela ou na fala dá a entender que é grátis, disponível ou comprovado algo que "
+                               "não é (ex.: 'grátis no inema.club' logo depois do produto de outra empresa = false)",
     "capa_combina": "o primeiro quadro (capa) tem a manchete e combina com o título do vídeo",
 }
 
@@ -56,9 +64,12 @@ Leia com a ferramenta Read cada quadro abaixo (o segundo do vídeo está no nome
 {quadros}
 Formato: {formato}, {dur:.0f} s. Título: {titulo}
 
+O PEDIDO DO DONO: {pedido}
+
 O QUE A FALA DIZ (pode faltar; use para julgar se a imagem acompanha):
 {fala}
 
+Antes dos pontos, em "oferta", diga em uma frase, sem copiar o título: o que o vídeo oferece, para quem e o ganho.
 Responda true/false para cada ponto:
 {pontos}
 
@@ -66,7 +77,7 @@ Liste os problemas que você viu, cada um com o segundo, o que está errado e co
 Nota 0–10 para o acabamento visual (5 = amador, 7 = publicável, 9 = caprichado).
 
 Responda SÓ com JSON numa linha:
-{{{campos}, "problemas": [{{"t": <s>, "ponto": "<chave>", "o_que": "...", "corrigir": "..."}}], "nota": 0-10, "resumo": "<uma frase>"}}"""
+{{"oferta": "<uma frase>", {campos}, "problemas": [{{"t": <s>, "ponto": "<chave>", "o_que": "...", "corrigir": "..."}}], "nota": 0-10, "resumo": "<uma frase>"}}"""
 
 
 def sh(*a):
@@ -124,6 +135,7 @@ def julgar(pedido, pasta):
     c = {k: sum(bool(v.get(k)) for v in votos) * 2 > len(votos) for k in PONTOS}
     c["nota"] = int(statistics.median(int(v["nota"]) for v in votos))
     duro = min(votos, key=lambda v: int(v["nota"]))
+    c["oferta"] = duro.get("oferta") or ""
     c["problemas"], c["resumo"] = duro.get("problemas") or [], duro.get("resumo") or ""
     c["votos"] = [{k: v.get(k) for k in tuple(PONTOS) + ("nota",)} for v in votos]
     return c
@@ -149,7 +161,8 @@ def main():
     if c.get("hash") != h:
         pedido = PEDIDO.format(quadros="\n".join(f"- {a}" for a in arqs), dur=dur,
                                formato="vertical 9:16" if vertical else "horizontal 16:9",
-                               titulo=ped.get("titulo") or video.stem, fala=fala_de(pasta),
+                               titulo=ped.get("titulo") or video.stem,
+                               pedido=str(ped.get("pedido") or "(não informado)")[:2000], fala=fala_de(pasta),
                                pontos="\n".join(f"{i}. {k}: {t}?" for i, (k, t) in enumerate(PONTOS.items(), 1)),
                                campos=", ".join(f'"{k}": true|false' for k in PONTOS))
         try:
@@ -162,7 +175,7 @@ def main():
         try:
             with open(REGISTRO, "a") as f:
                 f.write(json.dumps({"data": time.strftime("%Y-%m-%d %H:%M:%S"), "video": str(video), "id": ped.get("id"),
-                                    "nota": c["nota"], **{k: c.get(k) for k in PONTOS},
+                                    "nota": c["nota"], "oferta": c["oferta"], **{k: c.get(k) for k in PONTOS},
                                     "problemas": c["problemas"], "resumo": c["resumo"]}, ensure_ascii=False) + "\n")
         except OSError:
             pass

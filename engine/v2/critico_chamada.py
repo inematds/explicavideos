@@ -7,8 +7,8 @@ primeiros 15 s eu sei o problema, que é comigo, por que importa e o nome da sol
 
 Uso: critico_chamada.py <pasta> [--roteiro arquivo]   (lê roteiro-pt.json, yt.txt, chamada.json, pedido.json)
 Grava <pasta>/chamada-critica.json (com hash da entrada: mudou o roteiro, critica de novo). Chama `claude -p` pela
-assinatura (como o r7ex.py plano). Sai 0 se passou (nota ≥ 7 e todas as perguntas sim), 1 se não passou, 2 se o crítico
-não respondeu.
+assinatura (como o r7ex.py plano). Sai 0 se passou (nenhum ENGANO, ver 2.42.19), 1 se barrou, 2 se o crítico não
+respondeu.
 
 BARRA (2.27.11, Nei 13/11/2026 "aplica", PADRAO-VIRAL Retenção item 4): até a 2.26 a ficha reescrevia 2 vezes e seguia
 com nota < 7; os /swarm passaram assim com nota 5 e foram reprovados no ar. Agora quem chama para no código ≠ 0
@@ -41,6 +41,12 @@ assim vou analisar nos logs depois, para não ficar travando tudo"):
   relê a mesma entrada e cai na mesma rodada). Aprovação abaixo da barra cheia vai ao registro com "abaixo": true;
 - "comigo" vale também por curiosidade forte, empatia por quem passou ou medo de viver aquilo, não só dor/desejo;
 - lives10 (clima e eventos extremos) ganhou público próprio: julgava com a persona de escritório e reprovava "comigo".
+2.42.19 (Nei, 12/12/2026, "faz o 3 e 4", análise do GPT-6.3 Astra em wifi/revisor-falhas-analise-2026-12-12.md): de 08 a
+12/12 barrou 67 de 72 na 1ª rodada e aprovou 72 de 75 na 2ª só porque a barra caía. SUBSTITUI a barra por nota:
+- só ENGANO barra, igual em toda rodada: `verdade`, `cumpre`, `no_pedido` (maioria dos votos, cada "não" com o trecho);
+- a nota e as nove perguntas viram SUGESTÃO: ficam no registro e no `melhorar`, não param o vídeo;
+- o crítico passa a ler o pedido do Nei (pedido.json, gravado ANTES do crítico);
+- quem consome (vigia-comum/critica.py) usa `vetos` deste arquivo, não refaz a conta.
 """
 import argparse
 import hashlib
@@ -77,9 +83,13 @@ PUBLICO_CANAL = {   # D29: canais de público único no mapa aprovado pelo Nei (
     "lives10": ("uma pessoa no Brasil que para o feed por evento extremo (terremoto, enchente, tempestade, calor): "
                 "curiosidade pelo que aconteceu, empatia por quem passou e medo de um dia viver aquilo"),
 }
-# Barra por rodada (2.40.15): 1ª 7 + todas sim, 2ª 6, 3ª em diante 5.
-BARRAS = {1: 7, 2: 6}
-BARRA_FINAL = 5
+# 2.42.19: só isto barra (engano). O resto é sugestão.
+BARRAM = {
+    "verdade": "a chamada (título, capa ou abertura) afirma como fato algo que a própria fala desmente",
+    "cumpre": "a chamada promete uma entrega que a fala não traz, ou o título pergunta e ninguém responde",
+    "no_pedido": "o vídeo fala de outro assunto ou perdeu o gancho central do pedido",
+}
+TETO = 3   # versões barradas por engano até parar e levar ao Nei
 
 PEDIDO = """Você é {persona}. Tem pouco tempo e pula vídeo que não fala da sua vida nos primeiros segundos.
 Você não sabe como este vídeo foi feito. Julgue só o que está abaixo.
@@ -95,6 +105,8 @@ FECHO (última cena da fala): {fecho}
 FALA COMPLETA: {fala}
 
 O QUE O AUTOR QUERIA (núcleo da chamada): {nucleo} · método: {metodo}
+
+O PEDIDO DO DONO DO CANAL: {pedido}
 
 A ISCA FAZ PARTE DO JOGO. Título, capa ou 1ª frase provocativa ("O fim da universidade chegou?") é o que faz a pessoa
 parar; isso é desejado e NÃO baixa a nota. Só baixa se a provocação for afirmação falsa/exagerada, se a abertura não
@@ -132,8 +144,25 @@ Depois: liste palavras/expressões de máquina na fala (rótulo técnico sem exp
 diga se a fala vira catálogo (lista de mais de 3 itens). Nota 0–10: "eu continuo assistindo?" (use a escala inteira:
 5 = eu pulo, 7 = fico por educação, 9 = não consigo sair).
 
+SEPARADO DA NOTA, três conferências de ENGANO. Só elas impedem o vídeo de sair, então responda false apenas com prova
+no texto acima; gosto, estilo, tom, ordem das frases, palavra difícil ou "poderia ser mais forte" NUNCA são motivo.
+Na dúvida, true.
+A. verdade (só título, capa e abertura; do fecho, só o "grátis"): false só se título, capa ou abertura AFIRMAM como fato algo que a própria fala desmente ou mostra ser outra
+   coisa. Tese, opinião ou conclusão do autor não é fato: true. Também é false quando o vídeo fala de produto de OUTRA empresa e diz "grátis" sem dizer O QUE é grátis ("Grátis
+   no inema ponto club" solto faz parecer que o chip ou o app é grátis); "o kit/relatório/curso/a explicação é grátis" é
+   true, e vídeo sobre material do próprio INEMA também é true. Pergunta forte, tese provocativa, exagero óbvio e
+   boato citado para ser esclarecido na fala são isca, não engano: true.
+B. cumpre: false só se a chamada promete uma entrega concreta (passos, número, resposta, demonstração) e a fala não a
+   traz, ou se o título é pergunta e a fala não responde. Entregar de forma simples ou já conhecida é true (isso é a
+   pergunta 8, que não impede).
+C. no_pedido: false só se o vídeo trata de outro assunto, ou se sumiu o elemento central que o pedido citou (o nome, o
+   ano, o produto, o gancho dado pelo dono). Pedido não informado: true.
+Em "provas", para cada false, copie o trecho da chamada e o trecho (ou a falta) na fala que provam. Sem prova, é true.
+
 Responda SÓ com JSON numa linha:
-{{"problema": true|false, "comigo": true|false, "importa": true|false, "nome": true|false, "manchete": true|false,
+{{"verdade": true|false, "cumpre": true|false, "no_pedido": true|false,
+"provas": {{"<verdade|cumpre|no_pedido>": "<trecho da chamada> × <o que a fala diz ou não diz>"}},
+"problema": true|false, "comigo": true|false, "importa": true|false, "nome": true|false, "manchete": true|false,
 "frases": ["<frase curta> → prova|agrava|promessa|outro assunto"], "escada": true|false, "paga": true|false, "entrega": true|false, "virada": true|false, "nota": 0-10,
 "jargao": ["..."], "catalogo": true|false, "melhorar": "<abertura reescrita em 1-2 frases, na voz do Nei, ou vazio se nota >= 9>", "manchete_melhor": "<manchete clara, até 9 palavras, com o NOME do produto/ator + o que ele faz com você, sem metáfora; ou vazio>",
 "resumo": "<uma frase>"}}"""
@@ -187,7 +216,7 @@ def montar(pasta, cenas):
     manchete = " · ".join(str(x) for x in (cenas[0].get("labels") or [])) if cenas else ""
     txt = PEDIDO.format(persona=persona_de(ped), titulo=titulo, manchete=manchete or "(sem)",
                         abertura=abertura(fala.split()), fecho=str(cenas[-1].get("speech") or "") if cenas else "",
-                        fala=fala, nucleo=ch.get("nucleo") or "(sem chamada.json)", metodo=ch.get("metodo") or "nenhum",
+                        fala=fala, pedido=str(ped.get("pedido") or "(não informado)")[:3000], nucleo=ch.get("nucleo") or "(sem chamada.json)", metodo=ch.get("metodo") or "nenhum",
                         virada={True: VIRADA_SABE, False: VIRADA_LEIGO, None: VIRADA_TALVEZ}[sabe_de(ch, ped)])
     return txt + (PRODUTO if ch.get("formato") == "produto" else "") + banco()
 
@@ -217,13 +246,21 @@ ESTE VÍDEO É DE PRODUTO (formato produto, D30). Ajuste a leitura:
 
 
 def juntar(votos):
-    """maioria por pergunta, nota mediana; conselho do voto mais duro."""
+    """maioria por pergunta, nota mediana; conselho do voto mais duro. Engano: maioria dos votos, cada um com prova."""
     c = {k: sum(bool(v.get(k)) for v in votos) * 2 > len(votos) for k in PERGUNTAS}
     c["nota"] = int(statistics.median(int(v["nota"]) for v in votos))
     duro = min(votos, key=lambda v: int(v["nota"]))
     for k in ("jargao", "catalogo", "melhorar", "manchete_melhor", "resumo"):
         c[k] = duro.get(k)
-    c["votos"] = [{k: v.get(k) for k in PERGUNTAS + ("nota", "resumo")} for v in votos]
+    c["vetos"], c["provas"] = [], {}
+    for k in BARRAM:
+        provas = [str((v.get("provas") or {}).get(k) or "").strip() for v in votos if v.get(k) is False]
+        provas = [x for x in provas if x]
+        c[k] = len(provas) * 2 <= len(votos)
+        if not c[k]:
+            c["vetos"].append(k)
+            c["provas"][k] = provas[0]
+    c["votos"] = [{k: v.get(k) for k in PERGUNTAS + tuple(BARRAM) + ("nota", "resumo")} for v in votos]
     return c
 
 
@@ -259,14 +296,12 @@ def rodada_de(pasta, h):
     return lista.index(h) + 1
 
 
-def passou(c, rodada):
-    """(ok, barra): 1ª rodada exige também todas as perguntas sim; depois só a nota."""
-    barra = BARRAS.get(rodada, BARRA_FINAL)
-    todas = all(c.get(k) for k in PERGUNTAS)
-    return int(c["nota"]) >= barra and (todas or rodada > 1), barra
+def passou(c):
+    """Só engano barra, em qualquer rodada (2.42.19). A nota e as nove perguntas são sugestão."""
+    return not c.get("vetos")
 
 
-def registrar(pasta, c, h, rodada=1, barra=7, ok=False):
+def registrar(pasta, c, h, rodada=1, ok=False):
     """Uma linha por avaliação (dedupe por hash do pedido) em explicavideos/registro-critico-chamada.jsonl."""
     try:
         if REGISTRO.exists() and h in REGISTRO.read_text():
@@ -274,7 +309,7 @@ def registrar(pasta, c, h, rodada=1, barra=7, ok=False):
         lin = {"data": time.strftime("%Y-%m-%d %H:%M:%S"), "pasta": str(pasta), "hash": h, "nota": c.get("nota"),
                **{k: bool(c.get(k)) for k in PERGUNTAS}, "jargao": c.get("jargao"), "catalogo": c.get("catalogo"),
                "resumo": c.get("resumo"), "melhorar": c.get("melhorar"), "modo": "observar" if OBSERVAR else "barra",
-               "rodada": rodada, "barra": barra, "passou": ok,
+               "rodada": rodada, "barra": "engano", "vetos": c.get("vetos") or [], "provas": c.get("provas") or {}, "passou": ok,
                "abaixo": ok and (int(c.get("nota") or 0) < 7 or not all(c.get(k) for k in PERGUNTAS))}
         with open(REGISTRO, "a") as f:
             f.write(json.dumps(lin, ensure_ascii=False) + "\n")
@@ -306,30 +341,30 @@ def main():
         arq.write_text(json.dumps(c, ensure_ascii=False, indent=1))
     sim = [k for k in PERGUNTAS if c.get(k)]
     rodada = rodada_de(p, h)
-    ok, barra = passou(c, rodada)
-    registrar(p, c, h, rodada, barra, ok)
+    ok = passou(c)
+    registrar(p, c, h, rodada, ok)
     nv = len(c.get("votos") or []) or 1
-    print(f"crítico da chamada, rodada {rodada} (barra {barra}), {nv} leitura{'s' if nv > 1 else ''}: nota {c['nota']} · sim: {', '.join(sim) or 'nenhuma'}"
+    print(f"crítico da chamada, rodada {rodada}, {nv} leitura{'s' if nv > 1 else ''}: nota {c['nota']} · sim: {', '.join(sim) or 'nenhuma'}"
           + (f" · jargão: {', '.join(c.get('jargao') or [])}" if c.get("jargao") else "")
           + (" · CATÁLOGO" if c.get("catalogo") else "") + f" — {c.get('resumo', '')}")
-    if not ok and OBSERVAR:
-        print(f"OBSERVAÇÃO (modo observar até {OBSERVAR_ATE}): nota {c['nota']}, 'não' em "
-              f"{', '.join(k for k in PERGUNTAS if not c.get(k)) or 'nenhuma'}; {SIGA}. (melhorar, só para o registro: {c.get('melhorar', '')})")
-        sys.exit(0)
+    nao = [k for k in PERGUNTAS if not c.get(k)]
     if not ok:
+        for k in c["vetos"]:
+            print(f"ENGANO em {k}: {BARRAM[k]} — {c['provas'].get(k, '')}")
+        if OBSERVAR:
+            print(f"OBSERVAÇÃO (modo observar até {OBSERVAR_ATE}): {SIGA}")
+            sys.exit(0)
+        if SEGUE:
+            print("CRITICO_SEGUE=1: sigo mesmo com o engano apontado (escape consciente; registre no RESUMO.md)")
+            sys.exit(0)
+        print("chamada engana: corrija SÓ o trecho apontado (a promessa ou a entrega) e rode de novo"
+              + (f"; já são {rodada} versões: PARE e leve ao Nei" if rodada >= TETO else ""))
+        sys.exit(1)
+    if int(c["nota"]) < 7 or nao:
+        print(f"chamada aprovada com sugestões (não barram): nota {c['nota']}" + (f", 'não' em {', '.join(nao)}" if nao else ""))
         print(f"melhorar: {c.get('melhorar', '')}")
         if c.get("manchete_melhor"):
             print(f"manchete: {c['manchete_melhor']}")
-        print("chamada fraca: reescreva com outro gatilho (ver PADRAO-VIRAL Retenção)"
-              f" — nota {c['nota']} (rodada {rodada} precisa ≥ {barra}) e 'não' em: {', '.join(k for k in PERGUNTAS if not c.get(k)) or 'nenhuma'}")
-        if SEGUE:
-            print("CRITICO_SEGUE=1: sigo com a chamada fraca (escape consciente; registre a nota no RESUMO.md)")
-            sys.exit(0)
-        sys.exit(1)
-    nao = [k for k in PERGUNTAS if not c.get(k)]
-    if int(c["nota"]) < 7 or nao:
-        print(f"chamada aprovada na rodada {rodada} (barra {barra}), abaixo da barra cheia: nota {c['nota']}"
-              + (f", 'não' em {', '.join(nao)}" if nao else "") + " — registrado para análise")
     else:
         print("chamada forte")
 

@@ -9,12 +9,12 @@ sys.path.insert(0, str(V2))
 import critico_chamada as CC  # noqa: E402
 
 
-def pasta_com_critica(d, nota, sim=True):
+def pasta_com_critica(d, nota, sim=True, vetos=()):
     p = Path(d)
     (p / 'roteiro-pt.json').write_text(json.dumps([{'speech': 'Você perde uma semana por mês.', 'labels': ['VOCÊ PERDE UMA SEMANA']}]))
     pedido = CC.montar(p, json.loads((p / 'roteiro-pt.json').read_text()))
     c = {k: sim for k in CC.PERGUNTAS}
-    c.update(nota=nota, resumo='teste', hash=hashlib.sha1(pedido.encode()).hexdigest())
+    c.update(nota=nota, resumo='teste', melhorar='dica', vetos=list(vetos), provas={k: 'trecho' for k in vetos}, hash=hashlib.sha1(pedido.encode()).hexdigest())
     (p / 'chamada-critica.json').write_text(json.dumps(c))
     return p
 
@@ -25,20 +25,26 @@ def roda(p, **env):
     return subprocess.run([sys.executable, str(V2 / 'critico_chamada.py'), str(p)], capture_output=True, text=True, env=e, timeout=60)
 
 
-class CriticoBarra(unittest.TestCase):
-    def test_nota_baixa_barra(self):
+class CriticoSoBarraEngano(unittest.TestCase):
+    """2.42.19 (Nei 12/12/2026): engano barra em toda rodada; nota e estilo são sugestão."""
+    def test_nota_baixa_e_estilo_nao_barram(self):
         with tempfile.TemporaryDirectory() as d:
-            r = roda(pasta_com_critica(d, 5))
-            self.assertEqual(r.returncode, 1)
-            self.assertIn('chamada fraca: reescreva com outro gatilho (ver PADRAO-VIRAL Retenção)', r.stdout)
+            r = roda(pasta_com_critica(d, 4, sim=False))
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn('aprovada com sugestões', r.stdout)
+            self.assertIn('melhorar: dica', r.stdout)
 
-    def test_pergunta_nao_barra(self):
-        with tempfile.TemporaryDirectory() as d:
-            self.assertEqual(roda(pasta_com_critica(d, 8, sim=False)).returncode, 1)
+    def test_engano_barra_com_nota_alta_em_toda_rodada(self):
+        for n in (1, 2, 3, 5):
+            with tempfile.TemporaryDirectory() as d:
+                r = roda(na_rodada(pasta_com_critica(d, 9, vetos=['cumpre']), n))
+                self.assertEqual(r.returncode, 1, r.stdout)
+                self.assertIn('ENGANO em cumpre', r.stdout)
+                self.assertEqual('leve ao Nei' in r.stdout, n >= 3)
 
     def test_escape_consciente(self):
         with tempfile.TemporaryDirectory() as d:
-            r = roda(pasta_com_critica(d, 5), CRITICO_SEGUE='1')
+            r = roda(pasta_com_critica(d, 5, vetos=['verdade']), CRITICO_SEGUE='1')
             self.assertEqual(r.returncode, 0)
             self.assertIn('CRITICO_SEGUE=1', r.stdout)
 
@@ -48,47 +54,44 @@ class CriticoBarra(unittest.TestCase):
             self.assertEqual(r.returncode, 0)
             self.assertIn('chamada forte', r.stdout)
 
+    def test_veto_exige_maioria_com_prova(self):
+        b = {k: True for k in CC.PERGUNTAS + tuple(CC.BARRAM)}
+        b['nota'] = 7
+        nao = dict(b, verdade=False, provas={'verdade': 'a × b'})
+        sem = dict(b, verdade=False)
+        self.assertEqual(CC.juntar([nao, nao, b])['vetos'], ['verdade'])
+        self.assertEqual(CC.juntar([nao, b, b])['vetos'], [])
+        self.assertEqual(CC.juntar([nao, sem, sem])['vetos'], [])   # sem prova não barra
+
+    def test_vigia_usa_a_mesma_decisao(self):
+        sys.path.insert(0, str(Path.home() / 'projetos/wifi/vigia-comum'))
+        import critica as V
+        self.assertEqual(set(V.ENGANOS), set(CC.BARRAM))
+        self.assertFalse(V.falhou({'nota': 4, 'vetos': []}))
+        self.assertTrue(V.falhou({'nota': 9, 'vetos': ['cumpre']}))
+
+    def test_pedido_do_nei_chega_ao_critico(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            (p / 'pedido.json').write_text(json.dumps({'pedido': 'fala do 2027'}))
+            self.assertIn('O PEDIDO DO DONO DO CANAL: fala do 2027', CC.montar(p, [{'speech': 'Oi.', 'labels': []}]))
+
+    def test_mesma_entrada_mesma_rodada(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = na_rodada(pasta_com_critica(d, 6), 2)
+            self.assertEqual(roda(p).returncode, 0)
+            self.assertEqual(roda(p).returncode, 0)
+            self.assertEqual(len(json.loads((p / 'chamada-rodadas.json').read_text())), 2)
+
+    def test_lives10_tem_publico(self):
+        self.assertIn('evento extremo', CC.persona_de({'canais': ['lives10']}))
+
 
 def na_rodada(p, n):
     """Põe o hash atual da pasta na posição n de chamada-rodadas.json (rodadas anteriores = outros hashes)."""
     h = json.loads((p / 'chamada-critica.json').read_text())['hash']
     (p / 'chamada-rodadas.json').write_text(json.dumps([f'antes{i}' for i in range(n - 1)] + [h]))
     return p
-
-
-class CriticoBarraPorRodada(unittest.TestCase):
-    """2.40.15 (Nei 30/11/2026): 1ª rodada 7 + tudo sim, 2ª 6, 3ª em diante 5."""
-    def test_seis_barra_na_primeira(self):
-        with tempfile.TemporaryDirectory() as d:
-            self.assertEqual(roda(na_rodada(pasta_com_critica(d, 6), 1)).returncode, 1)
-
-    def test_seis_passa_na_segunda_mesmo_com_nao(self):
-        with tempfile.TemporaryDirectory() as d:
-            r = roda(na_rodada(pasta_com_critica(d, 6, sim=False), 2))
-            self.assertEqual(r.returncode, 0, r.stdout)
-            self.assertIn('abaixo da barra cheia', r.stdout)
-
-    def test_cinco_barra_na_segunda_passa_na_terceira(self):
-        with tempfile.TemporaryDirectory() as d:
-            self.assertEqual(roda(na_rodada(pasta_com_critica(d, 5), 2)).returncode, 1)
-        with tempfile.TemporaryDirectory() as d:
-            self.assertEqual(roda(na_rodada(pasta_com_critica(d, 5), 3)).returncode, 0)
-
-    def test_quatro_reprova_na_terceira(self):
-        with tempfile.TemporaryDirectory() as d:
-            r = roda(na_rodada(pasta_com_critica(d, 4), 3))
-            self.assertEqual(r.returncode, 1)
-            self.assertIn('precisa ≥ 5', r.stdout)
-
-    def test_mesma_entrada_mesma_rodada(self):
-        with tempfile.TemporaryDirectory() as d:
-            p = na_rodada(pasta_com_critica(d, 6), 2)
-            self.assertEqual(roda(p).returncode, 0)
-            self.assertEqual(roda(p).returncode, 0)   # a fase avatar relê: continua na 2ª
-            self.assertEqual(len(json.loads((p / 'chamada-rodadas.json').read_text())), 2)
-
-    def test_lives10_tem_publico(self):
-        self.assertIn('evento extremo', CC.persona_de({'canais': ['lives10']}))
 
 
 class CriticoD23(unittest.TestCase):
@@ -105,9 +108,9 @@ class CriticoD23(unittest.TestCase):
         self.assertFalse(CC.juntar([dict(base, nota=8, escada=False)] * 2 + [dict(base, nota=8)])['escada'])
 
     def test_publico_por_canal(self):
-        self.assertEqual(CC.persona_de({'canais': ['lives1', 'lives7']}), CC.PUBLICO_CANAL['lives7'])
+        self.assertEqual(CC.persona_de({'canais': ['lives1', 'lives7']}), CC.PUBLICO_CANAL['lives1'])
         self.assertEqual(CC.persona_de({'canais': ['lives7'], 'publico': 'x'}), 'x')
-        self.assertEqual(CC.persona_de({'canais': ['lives1']}), CC.PERSONA)
+        self.assertEqual(CC.persona_de({'canais': ['lives99']}), CC.PERSONA)
 
     def test_persona_do_pedido(self):
         with tempfile.TemporaryDirectory() as d:
