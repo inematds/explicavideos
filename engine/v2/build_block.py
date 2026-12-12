@@ -748,8 +748,10 @@ def build(part, strict=False, spec_path=None, out=None):
                     sh['vid'], sh['vidid'] = vid, f'v{i}'
             if sh['type'] == 'statement' and sh.get('src'):   # 2.16: imagem ilustrativa atrás da frase
                 sh['src'] = copy_media(sh['src'], dest, n, i)
-            if sh['type'] == 'hook' and sh.get('src'):
-                sh['src'] = copy_media(sh['src'], dest, n, i)
+            if sh['type'] == 'hook' and sh.get('src'):   # 2.43.19: abertura também aceita clipe .mp4 (o 1º quadro vira o pôster)
+                sh['src'], vid = copy_media(sh['src'], dest, n, i, allow_video=True)
+                if vid:
+                    sh['vid'], sh['vidid'] = vid, f'v{i}'
             if sh['type'] in VIRAL_TYPES and sh.get('src'):
                 if viral and aspect_of(CFG) == '9:16' and sh.get('src_916'):
                     sh['src'] = sh['src_916']
@@ -794,11 +796,13 @@ def build(part, strict=False, spec_path=None, out=None):
                                f'data-duration="{round(t1 - t0, 3)}" data-track-index="{10 + i}" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover"></video>\n')
                     continue
                 lab = bool(sh.get('label')); Y = 150 if lab else 170; Hh = 700 if lab else 780; Wd = 1330; X = 90
+                if sh['type'] == 'hook':   # mesma caixa do .hk-img (v2.css)
+                    X, Y, Wd, Hh = 87, 117, 1336, 846
                 if sh.get('calm') and sh.get('iw') and sh.get('ih'):
                     w2 = min(Wd, Hh * sh['iw'] / sh['ih']); X += (Wd - w2) / 2; Hh = w2 * sh['ih'] / sh['iw']; Wd = w2
                 videos += (f'<video id="scene-{n:03d}-clip{i}" class="clip" data-vid="{sh["vidid"]}" src="{sh["vid"]}" muted playsinline data-start="{round(t0, 3)}" '
                            f'data-duration="{round(t1 - t0, 3)}" data-track-index="{10 + i}" style="position:absolute;left:{X + 3:.1f}px;top:{Y + 3}px;'
-                           f'width:{Wd - 6:.1f}px;height:{Hh - 6:.1f}px;object-fit:cover;border-radius:22px;opacity:0"></video>\n')
+                           f'width:{Wd - 6:.1f}px;height:{Hh - 6:.1f}px;object-fit:cover;border-radius:{28 if sh["type"] == "hook" else 22}px;opacity:{1 if sh["type"] == "hook" and t0 <= 0.05 else 0}"></video>\n')
         if reel and k > 0 and shots and shots[0]['at'] > 0.5:
             warnings.append(f'cena {n}: topo vazio por {shots[0]["at"]}s até o 1º shot (use uma deixa do começo da fala)')
         if reel and k == 0 and not (shots and shots[0]['type'] in OPENERS and shots[0]['at'] <= 0.05):

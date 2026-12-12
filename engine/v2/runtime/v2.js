@@ -669,9 +669,14 @@
     if (s.src) {
       // scrim:false (2.19.12) — capa que já traz o título desenhado: imagem inteira, sem escurecer, sem texto por cima
       const limpa = s.scrim === false;
-      const im = h(box, 'img', 'hk-img', limpa ? 'object-fit:contain' : ''); im.src = s.src;
+      // clipe (2.43.19): o <video> estático da cena fica por baixo; aqui só o scrim e o texto
+      const ve = s.vid && c.root.querySelector('video[data-vid="' + s.vidid + '"]');
+      const im = ve || h(box, 'img', 'hk-img', limpa ? 'object-fit:contain' : ''); if (!ve) im.src = s.src;
       if (!limpa) h(box, 'div', 'hk-scrim', '');
-      c.tl.fromTo(im, { scale: limpa ? 1 : 1.02 }, { scale: limpa ? 1.04 : 1.1, duration: Math.max(1, c.T1 - t), ease: 'none', immediateRender: true }, t);
+      if (ve) {
+        if (!still) c.tl.fromTo(ve, { opacity: 0 }, { opacity: 1, duration: 0.3 }, t);
+        if (c.T1 < c.S.dur - 0.4) c.tl.to(ve, { opacity: 0, duration: 0.3, ease: 'sine.inOut' }, c.T1);
+      } else c.tl.fromTo(im, { scale: limpa ? 1 : 1.02 }, { scale: limpa ? 1.04 : 1.1, duration: Math.max(1, c.T1 - t), ease: 'none', immediateRender: true }, t);
     }
     if (!s.text) return;
     const f = s.size || fs(s.text, 150, 92, 8, 42);
