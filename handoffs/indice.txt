@@ -1,3 +1,4 @@
+- `ev-skydive-l1-visual` · handoffs/history/2026-12-15T103451Z-ev-skydive-l1-visual.md · 15/12 07:34
 - `ev-skydive-kit-short-ficha` · handoffs/history/2026-12-15T072431Z-ev-skydive-kit-short-ficha.md · 15/12 04:24
 - `ev-skydive-passo-ficha` · handoffs/history/2026-12-15T071358Z-ev-skydive-passo-ficha.md · 15/12 04:13
 - `ev-skydive-jarvis-ficha` · handoffs/history/2026-12-15T070632Z-ev-skydive-jarvis-ficha.md · 15/12 04:06
