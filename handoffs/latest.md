@@ -3,6 +3,7 @@
 Cada linha é um assunto em andamento: leia o snapshot do assunto que for continuar. Gravado por handoff-grava.py.
 
 <!-- handoff-indice:inicio -->
+- `ev-skydive-passo-visual` · handoffs/history/2026-12-15T223639Z-ev-skydive-passo-visual.md · 15/12 19:36
 - `ev-skydive-jarvis-visual` · handoffs/history/2026-12-15T220106Z-ev-skydive-jarvis-visual.md · 15/12 19:01
 - `ev-skydive-l3-visual` · handoffs/history/2026-12-15T114304Z-ev-skydive-l3-visual.md · 15/12 08:43
 - `ev-skydive-l4-visual` · handoffs/history/2026-12-15T111523Z-ev-skydive-l4-visual.md · 15/12 08:15
@@ -15,6 +16,6 @@ Cada linha é um assunto em andamento: leia o snapshot do assunto que for contin
 
 ---
 
-Mais recente: `handoffs/history/2026-12-15T220106Z-ev-skydive-jarvis-visual.md` — fase "visual" do /explicavideo EV-skydive-jarvis (16:9, lives4)
+Mais recente: `handoffs/history/2026-12-15T223639Z-ev-skydive-passo-visual.md` — fase "visual" do /explicavideo EV-skydive-passo (16:9, perfil aula, lives1)
 
 O conteúdo de cada trabalho fica no snapshot citado: abra o do assunto que for continuar (o /prime faz isso).
