@@ -1,3 +1,4 @@
+- `ev-ideia-compartilhavel-ficha` · handoffs/history/2026-12-16T205143Z-ev-ideia-compartilhavel-ficha.md · 16/12 17:51
 - `ev-salao-vivo-visual` · handoffs/history/2026-12-16T185553Z-ev-salao-vivo-visual.md · 16/12 15:55
 - `ev-salao-vivo-ficha` · handoffs/history/2026-12-16T172318Z-ev-salao-vivo-ficha.md · 16/12 14:23
 - `ev-meu-destino-visual` · handoffs/history/2026-12-16T100243Z-ev-meu-destino-visual.md · 16/12 07:02

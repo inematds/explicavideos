@@ -3,6 +3,7 @@
 Cada linha é um assunto em andamento: leia o snapshot do assunto que for continuar. Gravado por handoff-grava.py.
 
 <!-- handoff-indice:inicio -->
+- `ev-ideia-compartilhavel-ficha` · handoffs/history/2026-12-16T205143Z-ev-ideia-compartilhavel-ficha.md · 16/12 17:51
 - `ev-salao-vivo-visual` · handoffs/history/2026-12-16T185553Z-ev-salao-vivo-visual.md · 16/12 15:55
 - `ev-salao-vivo-ficha` · handoffs/history/2026-12-16T172318Z-ev-salao-vivo-ficha.md · 16/12 14:23
 - `ev-meu-destino-visual` · handoffs/history/2026-12-16T100243Z-ev-meu-destino-visual.md · 16/12 07:02
@@ -29,6 +30,6 @@ Cada linha é um assunto em andamento: leia o snapshot do assunto que for contin
 
 ---
 
-Mais recente: `handoffs/history/2026-12-16T185553Z-ev-salao-vivo-visual.md` — fase visual do /explicavideo "Salão Vivo" (lives4), concluída
+Mais recente: `handoffs/history/2026-12-16T205143Z-ev-ideia-compartilhavel-ficha.md` — 2026-12-16 — Ficha do vídeo explicativo do guia Ideia compartilhável
 
 O conteúdo de cada trabalho fica no snapshot citado: abra o do assunto que for continuar (o /prime faz isso).
