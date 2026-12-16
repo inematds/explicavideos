@@ -46,7 +46,12 @@ from PIL import Image, ImageDraw, ImageFont
 V2 = Path(__file__).resolve().parent
 sys.path.insert(0, str(V2))
 from critico_chamada import persona_de  # noqa: E402  (público do canal: D29, um lugar só)
-from criticos_modo import OBSERVAR, SIGA  # noqa: E402  (Nei 01/12/2026: só registra até a data)
+
+# Nei 16/12/2026: a nota do apelo é sugestão, SEM prazo (o "só registra até 07/12" venceu e barrou 50 vídeos numa semana).
+# Barram: o QA técnico (aqui) e o engano (critico_chamada.py). Para o apelo voltar a barrar: QA_APELO_BARRA=1.
+OBSERVAR = os.environ.get("QA_APELO_BARRA") != "1"
+SIGA = ("registrado, NÃO barra (apelo é sugestão, ordem do Nei de 16/12/2026): NÃO refaça por causa desta nota; "
+        "siga para o próximo passo até o fim")
 import critico_motor  # noqa: E402  (plataforma, modelo e conta: painel, card do exb)
 
 PERGUNTAS = ("manchete_3s", "manchete_para", "assunto_visivel", "impacto_visual", "fala_forte", "compensa",

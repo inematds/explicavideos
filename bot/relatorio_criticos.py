@@ -53,8 +53,7 @@ def aviso_prazo(hoje):
     falta = (ate - hoje).days
     arq = "explicavideos/engine/v2/criticos_modo.py (OBSERVAR_ATE)"
     if falta < 0:
-        return (f"🟥 VENCEU em {ate:%d/%m}: os críticos VOLTARAM A BARRAR (chamada, apelo e a trava dos vigias). "
-                f"Para eles só registrarem de novo, mude a data em {arq}.")
+        return "Só barram engano na chamada e defeito técnico; as notas (chamada e apelo) são sugestão (Nei 12 e 16/12/2026)."
     if falta <= 1:
         quando = "HOJE" if falta == 0 else "AMANHÃ"
         return (f"🟥 O modo só registra vence {quando} ({ate:%d/%m}). Depois disso os críticos voltam a barrar. "

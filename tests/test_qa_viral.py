@@ -2,7 +2,7 @@
 import json, os, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
-os.environ["CRITICO_OBSERVAR"] = "0"   # estes testes conferem a BARRA; o modo observar tem teste próprio
+os.environ["QA_APELO_BARRA"] = "1"   # estes testes conferem a BARRA; o modo observar tem teste próprio
 
 V2 = Path(__file__).resolve().parents[1] / 'engine/v2'
 BOM = {"manchete_lida": "QUAL DOS 3 GEMINI USAR?", "manchete_3s": True, "manchete_para": True, "assunto_visivel": True,
@@ -61,6 +61,18 @@ class QaViral(unittest.TestCase):
         with tempfile.TemporaryDirectory() as s:
             r = self.roda({**BOM, 'manchete_3s': False}, s, QA_VIRAL_APELO='0')
             self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_apelo_e_sugestao_por_padrao_mas_tecnico_barra(self):
+        ruim = {**BOM, 'nota': 4, 'manchete_3s': False, 'assunto_visivel': False}
+        with tempfile.TemporaryDirectory() as s:
+            r = self.roda(ruim, s, QA_APELO_BARRA='0')
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn('OBSERVAÇÃO no apelo', r.stdout)
+            q = json.loads(Path(self.d, 'v.mp4.qa.json').read_text())
+            self.assertTrue(q['ok'])
+            self.assertFalse(q['viral']['ok'])
+        with tempfile.TemporaryDirectory() as s:
+            self.assertEqual(self.roda('nada', s, QA_APELO_BARRA='0').returncode, 0)
 
 
 if __name__ == '__main__':
