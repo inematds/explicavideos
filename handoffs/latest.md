@@ -3,10 +3,10 @@
 Cada linha é um assunto em andamento: leia o snapshot do assunto que for continuar. Gravado por handoff-grava.py.
 
 <!-- handoff-indice:inicio -->
+- `ev-salao-vivo-ficha` · handoffs/history/2026-12-16T172318Z-ev-salao-vivo-ficha.md · 16/12 14:23
 - `ev-meu-destino-visual` · handoffs/history/2026-12-16T100243Z-ev-meu-destino-visual.md · 16/12 07:02
 - `ev-claudevoz-l3s-visual` · handoffs/history/2026-12-16T085611Z-ev-claudevoz-l3s-visual.md · 16/12 05:56
 - `ev-claudevoz-l4-visual` · handoffs/history/2026-12-16T082949Z-ev-claudevoz-l4-visual.md · 16/12 05:29
-- `ev-pcn-pcv-visual` · handoffs/history/2026-12-16T082158Z-ev-pcn-pcv-visual.md · 16/12 05:21
 - `ev-meu-destino-ficha` · handoffs/history/2026-12-16T081854Z-ev-meu-destino-ficha.md · 16/12 05:18
 - `ev-onde-doi-dr-ficha` · handoffs/history/2026-12-16T081851Z-ev-onde-doi-dr-ficha.md · 16/12 05:18
 - `ev-onde-doi-ficha` · handoffs/history/2026-12-16T080104Z-ev-onde-doi-ficha.md · 16/12 05:01
@@ -28,6 +28,6 @@ Cada linha é um assunto em andamento: leia o snapshot do assunto que for contin
 
 ---
 
-Mais recente: `handoffs/history/2026-12-16T100243Z-ev-meu-destino-visual.md` — fase visual do /explicavideo "Seu emprego já era?" (Meu Destino)
+Mais recente: `handoffs/history/2026-12-16T172318Z-ev-salao-vivo-ficha.md` — fase ficha do /explicavideo "Salão Vivo" (lives4)
 
 O conteúdo de cada trabalho fica no snapshot citado: abra o do assunto que for continuar (o /prime faz isso).
