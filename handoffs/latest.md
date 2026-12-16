@@ -3,6 +3,7 @@
 Cada linha é um assunto em andamento: leia o snapshot do assunto que for continuar. Gravado por handoff-grava.py.
 
 <!-- handoff-indice:inicio -->
+- `ev-meu-destino-ficha` · handoffs/history/2026-12-16T081854Z-ev-meu-destino-ficha.md · 16/12 05:18
 - `ev-onde-doi-dr-ficha` · handoffs/history/2026-12-16T081851Z-ev-onde-doi-dr-ficha.md · 16/12 05:18
 - `ev-onde-doi-ficha` · handoffs/history/2026-12-16T080104Z-ev-onde-doi-ficha.md · 16/12 05:01
 - `ev-imobviral-promo-visual` · handoffs/history/2026-12-16T055817Z-ev-imobviral-promo-visual.md · 16/12 02:58
@@ -23,6 +24,6 @@ Cada linha é um assunto em andamento: leia o snapshot do assunto que for contin
 
 ---
 
-Mais recente: `handoffs/history/2026-12-16T081851Z-ev-onde-doi-dr-ficha.md` — EV Onde Dói DR (onde-doi-dr-20261216), fase visual (16/12/2026)
+Mais recente: `handoffs/history/2026-12-16T081854Z-ev-meu-destino-ficha.md` — EV Meu Destino (seu-emprego-ja-era-20261216), fase ficha (16/12/2026)
 
 O conteúdo de cada trabalho fica no snapshot citado: abra o do assunto que for continuar (o /prime faz isso).

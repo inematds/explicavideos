@@ -1,3 +1,4 @@
+- `ev-meu-destino-ficha` · handoffs/history/2026-12-16T081854Z-ev-meu-destino-ficha.md · 16/12 05:18
 - `ev-onde-doi-dr-ficha` · handoffs/history/2026-12-16T081851Z-ev-onde-doi-dr-ficha.md · 16/12 05:18
 - `ev-onde-doi-ficha` · handoffs/history/2026-12-16T080104Z-ev-onde-doi-ficha.md · 16/12 05:01
 - `ev-imobviral-promo-visual` · handoffs/history/2026-12-16T055817Z-ev-imobviral-promo-visual.md · 16/12 02:58
