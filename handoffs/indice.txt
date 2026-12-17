@@ -1,3 +1,4 @@
+- `ev-antigravitypc-l1-ficha` · handoffs/history/2026-12-17T033521Z-ev-antigravitypc-l1-ficha.md · 17/12 00:35
 - `ev-ideia-compartilhavel-short-ficha` · handoffs/history/2026-12-16T215805Z-ev-ideia-compartilhavel-short-ficha.md · 16/12 18:58
 - `ev-ideia-compartilhavel-ficha` · handoffs/history/2026-12-16T205143Z-ev-ideia-compartilhavel-ficha.md · 16/12 17:51
 - `ev-salao-vivo-visual` · handoffs/history/2026-12-16T185553Z-ev-salao-vivo-visual.md · 16/12 15:55

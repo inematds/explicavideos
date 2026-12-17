@@ -3,6 +3,7 @@
 Cada linha é um assunto em andamento: leia o snapshot do assunto que for continuar. Gravado por handoff-grava.py.
 
 <!-- handoff-indice:inicio -->
+- `ev-antigravitypc-l1-ficha` · handoffs/history/2026-12-17T033521Z-ev-antigravitypc-l1-ficha.md · 17/12 00:35
 - `ev-ideia-compartilhavel-short-ficha` · handoffs/history/2026-12-16T215805Z-ev-ideia-compartilhavel-short-ficha.md · 16/12 18:58
 - `ev-ideia-compartilhavel-ficha` · handoffs/history/2026-12-16T205143Z-ev-ideia-compartilhavel-ficha.md · 16/12 17:51
 - `ev-salao-vivo-visual` · handoffs/history/2026-12-16T185553Z-ev-salao-vivo-visual.md · 16/12 15:55
@@ -31,6 +32,6 @@ Cada linha é um assunto em andamento: leia o snapshot do assunto que for contin
 
 ---
 
-Mais recente: `handoffs/history/2026-12-16T215805Z-ev-ideia-compartilhavel-short-ficha.md` — 2026-12-16 — Ficha do Short 9:16 do guia Ideia compartilhável
+Mais recente: `handoffs/history/2026-12-17T033521Z-ev-antigravitypc-l1-ficha.md` — 2026-12-17 — Ficha do vídeo "O Antigravity usa o PC por você" (lives1, 16:9) pronta
 
 O conteúdo de cada trabalho fica no snapshot citado: abra o do assunto que for continuar (o /prime faz isso).
