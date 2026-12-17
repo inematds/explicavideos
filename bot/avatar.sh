@@ -51,6 +51,8 @@ if [ -z "$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))[0].get
      --perfil "$HOME/.cache/inemaccbot/perfil-heygen" --template TEMPLATE-AVATAR16) > "$SUB" 2>&1
   rc=$?
   HID=$(grep -o 'create-v4/[a-f0-9]\{32\}' "$SUB" | head -1 | cut -d/ -f2)
+  # rc 4 = a página do HeyGen não carregou em 3 rodadas e NADA foi enviado: guarda o log com outro nome para poder religar
+  if [ "$rc" = 4 ] && [ -z "$HID" ]; then mv "$SUB" "${SUB%.log}.nada-enviado-$(date +%H%M%S).log"; fim "página do HeyGen não carregou; nada foi enviado, pode religar esta fase"; fi
   [ -n "$HID" ] || fim "envio sem id (rc=$rc, ver $SUB): NÃO reenvio; olhe Projetos no estúdio"
   python3 - "$M" "$HID" <<'PY'
 import json,sys

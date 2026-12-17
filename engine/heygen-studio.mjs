@@ -20,10 +20,12 @@
 //     aspas de shell é a mesma classe de bug que a receita antiga tentava
 //     evitar.
 //
-// Sai 0 com `RESULT: <titulo>` na última linha; 3 com `ERRO: <motivo>`.
+// Sai 0 com `RESULT: <titulo>` na última linha; 3 com `ERRO: <motivo>`;
+// 4 com `ERRO: nada enviado` quando a página não abriu nem depois das repetições (pode religar).
 import { readFileSync } from 'node:fs';
 import { chromium } from '/home/nmaldaner/projetos/inemaccbot/node_modules/playwright/index.mjs';
 import { abrirPerfil } from './heygen-perfil.mjs';
+import { criarBusca, anotarDemora, recomecarDepois, PaginaLenta, SEM_ENVIO } from './heygen-busca.mjs';
 
 const arg = (n, d) => {
   const i = process.argv.indexOf(`--${n}`);
@@ -138,21 +140,21 @@ async function recusarPlano() {
 }
 const CAMPO_TITULO = 'input[placeholder*="sem título" i], input[placeholder*="Untitled" i]';
 
+const projetos = criarBusca({
+  pg, titulo: TITULO, buscar, recusarPlano, passo,
+  lupaOuBusca: async () => (await buscaVisivel().count()) || (await pg.getByRole('button', { name: /^(search|buscar|pesquisar)$/i }).count()),
+  deslogado: () => morrer('a sessão do HeyGen não está logada neste perfil'),
+});
+
 try {
   passo('abrindo Projetos');
-  await pg.goto('https://app.heygen.com/projects', { waitUntil: 'domcontentloaded', timeout: 90_000 });
-  await pg.waitForTimeout(5_000);
-  await recusarPlano();
-  if (!(await pg.locator(BUSCA).count())) {
-    await morrer('a sessão do HeyGen não está logada neste perfil');
-  }
+  await projetos.abrirProjetos();
 
   // Retomada: um rascunho com ESTE título é uma tentativa anterior que renomeou
   // e não gerou. Continuar dele evita deixar um segundo rascunho homônimo.
-  await buscar(TITULO);
-  await pg.waitForTimeout(3_500);
+  const jaExiste = await projetos.contar(TITULO);   // zero só com a busca respondida: senão nasceria um 2º rascunho
   const rascunho = pg.getByText(TITULO, { exact: true }).first();
-  const retomando = (await rascunho.count()) > 0;
+  const retomando = jaExiste > 0;
   if (retomando) {
     passo(`rascunho "${TITULO}" existe — continuando dele`);
     await rascunho.locator('xpath=ancestor::*[.//img or .//video][1]').click();
@@ -160,10 +162,8 @@ try {
     await pg.waitForTimeout(5_000); await recusarPlano();
   } else {
     passo(`buscando "${TEMPLATE}"`);
-    await buscar(TEMPLATE);
-    await pg.waitForTimeout(4_000);
+    const n = await projetos.contar(TEMPLATE);
     const alvo = pg.getByText(TEMPLATE, { exact: true });
-    const n = await alvo.count();
     if (n !== 1) await morrer(`${n} cards com o nome exato "${TEMPLATE}" (esperado 1)`);
 
     const card = alvo.first().locator('xpath=ancestor::*[.//img or .//video][1]');
@@ -181,6 +181,20 @@ try {
   }
   await pg.waitForTimeout(6_000);
   await recusarPlano();
+
+  // O editor às vezes demora mais que os 6 s: espera até 60 s e recarrega o MESMO rascunho uma vez (nunca clona outro).
+  const editorPronto = () => pg.locator(retomando ? '[contenteditable="true"] [data-node-view-content-react]' : CAMPO_TITULO).first();
+  if (!(await editorPronto().count())) {
+    const t0 = Date.now();
+    await editorPronto().waitFor({ state: 'attached', timeout: 60_000 }).catch(async () => {
+      passo('o editor não carregou em 60 s: recarregando o mesmo rascunho');
+      await pg.reload({ waitUntil: 'domcontentloaded', timeout: 90_000 });
+      await editorPronto().waitFor({ state: 'attached', timeout: 60_000 }).catch(() => {});
+    });
+    anotarDemora(TITULO, 'abrir o editor', Date.now() - t0 + 6_000, 1, (await editorPronto().count()) ? 'passou' : 'desistiu');
+    await pg.waitForTimeout(3_000);
+    await recusarPlano();
+  }
 
   // TÍTULO PRIMEIRO: o clone nasce com o nome do template, e enquanto não
   // renomear existem dois `TEMPLATE-AVATAR` — a busca da rodada seguinte fica
@@ -248,13 +262,12 @@ try {
     if (!/create-v4|editor/.test(pg.url())) return;
     passo('ainda no editor: conferindo o card em Projetos');
     const urlEditor = pg.url();
-    await pg.goto('https://app.heygen.com/projects', { waitUntil: 'domcontentloaded', timeout: 90_000 });
-    await pg.waitForTimeout(5_000);
-    await recusarPlano();
-    await buscar(TITULO);
-    await pg.waitForTimeout(4_000);
+    // aqui o Gerar já foi clicado: só CONFERE, com repetição; nunca reenvia.
+    let achou;
+    try { await projetos.abrirProjetos(); achou = await projetos.contar(TITULO); }
+    catch (e) { if (e instanceof PaginaLenta) await morrer(`depois do Gerar não deu para conferir o card "${TITULO}" (página lenta): olhe Projetos no estúdio antes de reenviar`); throw e; }
     const t = pg.getByText(TITULO, { exact: true }).first();
-    if (!(await t.count())) await morrer(`card "${TITULO}" não apareceu em Projetos depois do Gerar`);
+    if (!achou) await morrer(`card "${TITULO}" não apareceu em Projetos depois do Gerar`);
     const txt = await t.locator('xpath=ancestor::*[.//img or .//video][1]').innerText().catch(() => '');
     if (/\b(Draft|Rascunho)\b/i.test(txt)) {
       // alerta vermelho no bot v3 com o nome do rascunho: o Nei gera à mão no estúdio (Nei, 19/10/2026)
@@ -321,5 +334,14 @@ try {
   await ctx.close();
   console.log(`RESULT: ${TITULO}`);
 } catch (e) {
+  // Só chega aqui como PaginaLenta antes do "Editar como Novo"/Gerar: nada foi criado nem enviado.
+  if (e instanceof PaginaLenta) {
+    try { await pg.screenshot({ path: '/tmp/heygen-erro.png' }); } catch {}
+    await foto('erro-lento');
+    await ctx.close().catch(() => {});
+    const rc = await recomecarDepois(passo, e.message);
+    if (rc === SEM_ENVIO && Number(process.env.HEYGEN_RODADA || 1) >= 3) console.error(`ERRO: nada enviado: a página do HeyGen não carregou em 3 rodadas (${e.message}); pode religar`);
+    process.exit(rc);
+  }
   await morrer((e && e.message ? e.message : String(e)).split('\n')[0].slice(0, 200));
 }
