@@ -3,8 +3,8 @@
 Cada linha é um assunto em andamento: leia o snapshot do assunto que for continuar. Gravado por handoff-grava.py.
 
 <!-- handoff-indice:inicio -->
+- `ev-ideia-compartilhavel-visual` · handoffs/history/2026-12-17T083309Z-ev-ideia-compartilhavel-visual.md · 17/12 05:33
 - `ev-openskylocal-l4-ficha` · handoffs/history/2026-12-17T065204Z-ev-openskylocal-l4-ficha.md · 17/12 03:52
-- `ev-ideia-compartilhavel-visual` · handoffs/history/2026-12-17T043022Z-ev-ideia-compartilhavel-visual.md · 17/12 01:30
 - `ev-antigravitypc-l4-ficha` · handoffs/history/2026-12-17T034409Z-ev-antigravitypc-l4-ficha.md · 17/12 00:44
 - `ev-antigravitypc-l3-ficha` · handoffs/history/2026-12-17T034134Z-ev-antigravitypc-l3-ficha.md · 17/12 00:41
 - `ev-antigravitypc-l1-ficha` · handoffs/history/2026-12-17T033521Z-ev-antigravitypc-l1-ficha.md · 17/12 00:35
@@ -36,6 +36,6 @@ Cada linha é um assunto em andamento: leia o snapshot do assunto que for contin
 
 ---
 
-Mais recente: `handoffs/history/2026-12-17T065204Z-ev-openskylocal-l4-ficha.md` — EV-openskylocal-l4 (fase ficha do /explicavideo)
+Mais recente: `handoffs/history/2026-12-17T083309Z-ev-ideia-compartilhavel-visual.md` — 2026-12-17 — Fase visual do short "Ideia compartilhável" concluída e liberada para o render
 
 O conteúdo de cada trabalho fica no snapshot citado: abra o do assunto que for continuar (o /prime faz isso).
