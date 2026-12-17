@@ -3,6 +3,7 @@
 Cada linha é um assunto em andamento: leia o snapshot do assunto que for continuar. Gravado por handoff-grava.py.
 
 <!-- handoff-indice:inicio -->
+- `ev-openskylocal-l4-ficha` · handoffs/history/2026-12-17T065204Z-ev-openskylocal-l4-ficha.md · 17/12 03:52
 - `ev-ideia-compartilhavel-visual` · handoffs/history/2026-12-17T043022Z-ev-ideia-compartilhavel-visual.md · 17/12 01:30
 - `ev-antigravitypc-l4-ficha` · handoffs/history/2026-12-17T034409Z-ev-antigravitypc-l4-ficha.md · 17/12 00:44
 - `ev-antigravitypc-l3-ficha` · handoffs/history/2026-12-17T034134Z-ev-antigravitypc-l3-ficha.md · 17/12 00:41
@@ -35,6 +36,6 @@ Cada linha é um assunto em andamento: leia o snapshot do assunto que for contin
 
 ---
 
-Mais recente: `handoffs/history/2026-12-17T043022Z-ev-ideia-compartilhavel-visual.md` — fase visual do /explicavideo "Ninguém filma a sua entrega? Ideia compartilhável" (16:9, lives24)
+Mais recente: `handoffs/history/2026-12-17T065204Z-ev-openskylocal-l4-ficha.md` — EV-openskylocal-l4 (fase ficha do /explicavideo)
 
 O conteúdo de cada trabalho fica no snapshot citado: abra o do assunto que for continuar (o /prime faz isso).
