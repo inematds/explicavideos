@@ -3,6 +3,7 @@
 Cada linha é um assunto em andamento: leia o snapshot do assunto que for continuar. Gravado por handoff-grava.py.
 
 <!-- handoff-indice:inicio -->
+- `ev-ideiacomp-asas-visual` · handoffs/history/2026-12-17T095020Z-ev-ideiacomp-asas-visual.md · 17/12 06:50
 - `ev-ideiacomp-torta-visual` · handoffs/history/2026-12-17T090616Z-ev-ideiacomp-torta-visual.md · 17/12 06:06
 - `ev-openskylocal-l4-visual` · handoffs/history/2026-12-17T085359Z-ev-openskylocal-l4-visual.md · 17/12 05:53
 - `ev-ideia-compartilhavel-visual` · handoffs/history/2026-12-17T083309Z-ev-ideia-compartilhavel-visual.md · 17/12 05:33
@@ -38,6 +39,6 @@ Cada linha é um assunto em andamento: leia o snapshot do assunto que for contin
 
 ---
 
-Mais recente: `handoffs/history/2026-12-17T090616Z-ev-ideiacomp-torta-visual.md` — 2026-12-17 — Fase visual do EV-ideiacomp-torta (9:16, lives8 e lives3) concluída
+Mais recente: `handoffs/history/2026-12-17T095020Z-ev-ideiacomp-asas-visual.md` — 2026-12-17 — Fase visual do EV-ideiacomp-asas (9:16, lives8 e lives3) concluída
 
 O conteúdo de cada trabalho fica no snapshot citado: abra o do assunto que for continuar (o /prime faz isso).
