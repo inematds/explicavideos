@@ -1,3 +1,4 @@
+- `ev-antigravitypc-l1-visual` · handoffs/history/2026-12-18T031347Z-ev-antigravitypc-l1-visual.md · 18/12 00:13
 - `ev-ideiacomp-asas-visual` · handoffs/history/2026-12-17T095020Z-ev-ideiacomp-asas-visual.md · 17/12 06:50
 - `ev-ideiacomp-torta-visual` · handoffs/history/2026-12-17T090616Z-ev-ideiacomp-torta-visual.md · 17/12 06:06
 - `ev-openskylocal-l4-visual` · handoffs/history/2026-12-17T085359Z-ev-openskylocal-l4-visual.md · 17/12 05:53
