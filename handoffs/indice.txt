@@ -1,3 +1,4 @@
+- `ev-prompts10x-l8-visual` · handoffs/history/2026-12-18T121902Z-ev-prompts10x-l8-visual.md · 18/12 09:19
 - `ev-prompts10x-l4-visual` · handoffs/history/2026-12-18T111630Z-ev-prompts10x-l4-visual.md · 18/12 08:16
 - `ev-prompts10x-l3-visual` · handoffs/history/2026-12-18T101641Z-ev-prompts10x-l3-visual.md · 18/12 07:16
 - `ev-prompts10x-l8-ficha` · handoffs/history/2026-12-18T053452Z-ev-prompts10x-l8-ficha.md · 18/12 02:34
