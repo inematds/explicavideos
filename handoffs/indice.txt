@@ -1,3 +1,4 @@
+- `ev-meta-ads-com-freio-lives3-visual` · handoffs/history/2026-12-19T130918Z-ev-meta-ads-com-freio-lives3-visual.md · 19/12 10:09
 - `ev-gptlive12-l7s-ficha` · handoffs/history/2026-12-19T041432Z-ev-gptlive12-l7s-ficha.md · 19/12 01:14
 - `ev-gptlive12-l1s-ficha` · handoffs/history/2026-12-19T040852Z-ev-gptlive12-l1s-ficha.md · 19/12 01:08
 - `ev-gptlive12-l4-ficha` · handoffs/history/2026-12-19T040408Z-ev-gptlive12-l4-ficha.md · 19/12 01:04
