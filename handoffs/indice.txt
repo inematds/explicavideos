@@ -1,3 +1,4 @@
+- `ev-gptlive12-l4-ficha` · handoffs/history/2026-12-19T040354Z-ev-gptlive12-l4-ficha.md · 19/12 01:03
 - `ev-prompts10x-l8-visual` · handoffs/history/2026-12-18T121902Z-ev-prompts10x-l8-visual.md · 18/12 09:19
 - `ev-prompts10x-l4-visual` · handoffs/history/2026-12-18T111630Z-ev-prompts10x-l4-visual.md · 18/12 08:16
 - `ev-prompts10x-l3-visual` · handoffs/history/2026-12-18T101641Z-ev-prompts10x-l3-visual.md · 18/12 07:16
