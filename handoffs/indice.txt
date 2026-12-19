@@ -1,3 +1,4 @@
+- `ev-freefall-l1s-ficha` · handoffs/history/2026-12-19T234253Z-ev-freefall-l1s-ficha.md · 19/12 20:42
 - `ev-freefall-l4s-ficha` · handoffs/history/2026-12-19T233857Z-ev-freefall-l4s-ficha.md · 19/12 20:38
 - `ev-gptlive12-l1s-ficha` · handoffs/history/2026-12-19T141416Z-ev-gptlive12-l1s-ficha.md · 19/12 11:14
 - `ev-meta-ads-com-freio-lives3-visual` · handoffs/history/2026-12-19T130943Z-ev-meta-ads-com-freio-lives3-visual.md · 19/12 10:09
