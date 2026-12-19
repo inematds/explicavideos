@@ -3,6 +3,7 @@
 Cada linha é um assunto em andamento: leia o snapshot do assunto que for continuar. Gravado por handoff-grava.py.
 
 <!-- handoff-indice:inicio -->
+- `ev-freefall-l4s-ficha` · handoffs/history/2026-12-19T233857Z-ev-freefall-l4s-ficha.md · 19/12 20:38
 - `ev-gptlive12-l1s-ficha` · handoffs/history/2026-12-19T141416Z-ev-gptlive12-l1s-ficha.md · 19/12 11:14
 - `ev-meta-ads-com-freio-lives3-visual` · handoffs/history/2026-12-19T130943Z-ev-meta-ads-com-freio-lives3-visual.md · 19/12 10:09
 - `ev-gptlive12-l7s-ficha` · handoffs/history/2026-12-19T041432Z-ev-gptlive12-l7s-ficha.md · 19/12 01:14
@@ -23,6 +24,13 @@ Cada linha é um assunto em andamento: leia o snapshot do assunto que for contin
 - `ev-antigravitypc-l4-ficha` · handoffs/history/2026-12-17T034409Z-ev-antigravitypc-l4-ficha.md · 17/12 00:44
 - `ev-antigravitypc-l3-ficha` · handoffs/history/2026-12-17T034134Z-ev-antigravitypc-l3-ficha.md · 17/12 00:41
 - `ev-antigravitypc-l1-ficha` · handoffs/history/2026-12-17T033521Z-ev-antigravitypc-l1-ficha.md · 17/12 00:35
+<!-- handoff-indice:fim -->
+
+## Parados (sem handoff há mais de 3 dias)
+
+Fora dos abertos: o /prime não lista. Gravar um handoff com o mesmo slug volta o assunto para os abertos; `--fechado` tira daqui. Snapshots continuam em handoffs/history/.
+
+<!-- handoff-parados:inicio -->
 - `ev-ideia-compartilhavel-short-ficha` · handoffs/history/2026-12-16T215805Z-ev-ideia-compartilhavel-short-ficha.md · 16/12 18:58
 - `ev-ideia-compartilhavel-ficha` · handoffs/history/2026-12-16T205143Z-ev-ideia-compartilhavel-ficha.md · 16/12 17:51
 - `ev-salao-vivo-visual` · handoffs/history/2026-12-16T185553Z-ev-salao-vivo-visual.md · 16/12 15:55
@@ -47,10 +55,10 @@ Cada linha é um assunto em andamento: leia o snapshot do assunto que for contin
 - `ev-skydive-passo-ficha` · handoffs/history/2026-12-15T071358Z-ev-skydive-passo-ficha.md · 15/12 04:13
 - `ev-skydive-jarvis-ficha` · handoffs/history/2026-12-15T070632Z-ev-skydive-jarvis-ficha.md · 15/12 04:06
 - `ev-skydive-ficha` · handoffs/history/2026-12-15T065950Z-ev-skydive-ficha.md · 15/12 03:59
-<!-- handoff-indice:fim -->
+<!-- handoff-parados:fim -->
 
 ---
 
-Mais recente: `handoffs/history/2026-12-19T141416Z-ev-gptlive12-l1s-ficha.md` — EV-gptlive12-l1s, fase visual (19/12/2026)
+Mais recente: `handoffs/history/2026-12-19T233857Z-ev-freefall-l4s-ficha.md` — EV-freefall-l4s, fase ficha (19/12/2026)
 
 O conteúdo de cada trabalho fica no snapshot citado: abra o do assunto que for continuar (o /prime faz isso).
