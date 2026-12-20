@@ -1,5 +1,5 @@
+- `ev-freio-do-agente-l4s-visual` · handoffs/history/2026-12-20T170445Z-ev-freio-do-agente-l4s-visual.md · 20/12 14:04
 - `ev-hover-l3s-visual` · handoffs/history/2026-12-20T170437Z-ev-hover-l3s-visual.md · 20/12 14:04
-- `ev-freio-do-agente-l4s-visual` · handoffs/history/2026-12-20T170430Z-ev-freio-do-agente-l4s-visual.md · 20/12 14:04
 - `ev-freefall-l4s-visual` · handoffs/history/2026-12-20T165315Z-ev-freefall-l4s-visual.md · 20/12 13:53
 - `ev-skynet-l4s-visual` · handoffs/history/2026-12-20T164906Z-ev-skynet-l4s-visual.md · 20/12 13:49
 - `ev-pagina-limpa-l4s-visual` · handoffs/history/2026-12-20T164445Z-ev-pagina-limpa-l4s-visual.md · 20/12 13:44
