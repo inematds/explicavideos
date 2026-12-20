@@ -3,7 +3,7 @@
 Cada linha é um assunto em andamento: leia o snapshot do assunto que for continuar. Gravado por handoff-grava.py.
 
 <!-- handoff-indice:inicio -->
-- `ev-rm27-l3-ficha` · handoffs/history/2026-12-20T193939Z-ev-rm27-l3-ficha.md · 20/12 16:39
+- `ev-rm27-l3-ficha` · handoffs/history/2026-12-20T194010Z-ev-rm27-l3-ficha.md · 20/12 16:40
 - `ev-editor-de-reels-l3-ficha` · handoffs/history/2026-12-20T193643Z-ev-editor-de-reels-l3-ficha.md · 20/12 16:36
 - `ev-governanca-l7s-ficha` · handoffs/history/2026-12-20T193410Z-ev-governanca-l7s-ficha.md · 20/12 16:34
 - `ev-rm27-l1-ficha` · handoffs/history/2026-12-20T193146Z-ev-rm27-l1-ficha.md · 20/12 16:31
@@ -163,6 +163,6 @@ Fora dos abertos: o /prime não lista. Gravar um handoff com o mesmo slug volta 
 
 ---
 
-Mais recente: `handoffs/history/2026-12-20T193939Z-ev-rm27-l3-ficha.md` — ev-rm27-l3-ficha (fase ficha do /explicavideo, 20/12/2026)
+Mais recente: `handoffs/history/2026-12-20T194010Z-ev-rm27-l3-ficha.md` — ev-rm27-l3-ficha (fase ficha do /explicavideo, 20/12/2026)
 
 O conteúdo de cada trabalho fica no snapshot citado: abra o do assunto que for continuar (o /prime faz isso).
