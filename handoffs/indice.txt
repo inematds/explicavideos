@@ -1,3 +1,4 @@
+- `ev-cofres-l1s-ficha` · handoffs/history/2026-12-20T185011Z-ev-cofres-l1s-ficha.md · 20/12 15:50
 - `ev-cofres-l4-ficha` · handoffs/history/2026-12-20T184117Z-ev-cofres-l4-ficha.md · 20/12 15:41
 - `ev-hover-l4s-visual` · handoffs/history/2026-12-20T183655Z-ev-hover-l4s-visual.md · 20/12 15:36
 - `ev-hover-l8s-visual` · handoffs/history/2026-12-20T175941Z-ev-hover-l8s-visual.md · 20/12 14:59
