@@ -1,4 +1,4 @@
-- `ev-freio-do-agente-l3s-visual` · handoffs/history/2026-12-20T151018Z-ev-freio-do-agente-l3s-visual.md · 20/12 12:10
+- `ev-freio-do-agente-l3s-visual` · handoffs/history/2026-12-20T151031Z-ev-freio-do-agente-l3s-visual.md · 20/12 12:10
 - `ev-teste-voz-sozinho-l4s-visual` · handoffs/history/2026-12-20T150723Z-ev-teste-voz-sozinho-l4s-visual.md · 20/12 12:07
 - `ev-hover-l4-visual` · handoffs/history/2026-12-20T145904Z-ev-hover-l4-visual.md · 20/12 11:59
 - `ev-portao-5-perguntas-l4s-visual` · handoffs/history/2026-12-20T144552Z-ev-portao-5-perguntas-l4s-visual.md · 20/12 11:45
