@@ -3,8 +3,8 @@
 Cada linha é um assunto em andamento: leia o snapshot do assunto que for continuar. Gravado por handoff-grava.py.
 
 <!-- handoff-indice:inicio -->
+- `ev-voz-que-escuta-l1s-visual` · handoffs/history/2026-12-20T144137Z-ev-voz-que-escuta-l1s-visual.md · 20/12 11:41
 - `ev-freefall-l3s-visual` · handoffs/history/2026-12-20T144122Z-ev-freefall-l3s-visual.md · 20/12 11:41
-- `ev-voz-que-escuta-l1s-visual` · handoffs/history/2026-12-20T144117Z-ev-voz-que-escuta-l1s-visual.md · 20/12 11:41
 - `ev-pagina-limpa-l3s-visual` · handoffs/history/2026-12-20T141949Z-ev-pagina-limpa-l3s-visual.md · 20/12 11:19
 - `ev-fluxo-salvo-l8s-visual` · handoffs/history/2026-12-20T141833Z-ev-fluxo-salvo-l8s-visual.md · 20/12 11:18
 - `ev-teste-voz-sozinho-l3s-visual` · handoffs/history/2026-12-20T140638Z-ev-teste-voz-sozinho-l3s-visual.md · 20/12 11:06
@@ -124,6 +124,6 @@ Fora dos abertos: o /prime não lista. Gravar um handoff com o mesmo slug volta 
 
 ---
 
-Mais recente: `handoffs/history/2026-12-20T144122Z-ev-freefall-l3s-visual.md` — fase visual EV-freefall-l3s (FreeFall, raio-x, short 9:16 lives3)
+Mais recente: `handoffs/history/2026-12-20T144137Z-ev-voz-que-escuta-l1s-visual.md` — EV-voz-que-escuta-l1s · fase visual (20/12/2026)
 
 O conteúdo de cada trabalho fica no snapshot citado: abra o do assunto que for continuar (o /prime faz isso).
