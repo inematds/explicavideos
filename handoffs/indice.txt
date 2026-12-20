@@ -1,5 +1,5 @@
+- `ev-teste-voz-sozinho-l1s-ficha` · handoffs/history/2026-12-20T050226Z-ev-teste-voz-sozinho-l1s-ficha.md · 20/12 02:02
 - `ev-hover-l8s-ficha` · handoffs/history/2026-12-20T050221Z-ev-hover-l8s-ficha.md · 20/12 02:02
-- `ev-teste-voz-sozinho-l1s-ficha` · handoffs/history/2026-12-20T050215Z-ev-teste-voz-sozinho-l1s-ficha.md · 20/12 02:02
 - `ev-rev220-l1s-ficha` · handoffs/history/2026-12-20T050106Z-ev-rev220-l1s-ficha.md · 20/12 02:01
 - `ev-portao-5-perguntas-l3s-ficha` · handoffs/history/2026-12-20T050013Z-ev-portao-5-perguntas-l3s-ficha.md · 20/12 02:00
 - `ev-consultequipe-l3s-ficha` · handoffs/history/2026-12-20T045838Z-ev-consultequipe-l3s-ficha.md · 20/12 01:58
