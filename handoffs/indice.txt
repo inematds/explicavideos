@@ -1,3 +1,4 @@
+- `ev-refaz-por-modulos-l8s-ficha` · handoffs/history/2026-12-20T073528Z-ev-refaz-por-modulos-l8s-ficha.md · 20/12 04:35
 - `ev-refaz-por-modulos-l3s-ficha` · handoffs/history/2026-12-20T073040Z-ev-refaz-por-modulos-l3s-ficha.md · 20/12 04:30
 - `ev-refaz-por-modulos-l1-ficha` · handoffs/history/2026-12-20T072550Z-ev-refaz-por-modulos-l1-ficha.md · 20/12 04:25
 - `ev-a-verdade-ia-first-l3-ficha` · handoffs/history/2026-12-20T062800Z-ev-a-verdade-ia-first-l3-ficha.md · 20/12 03:28
