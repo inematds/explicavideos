@@ -1,3 +1,4 @@
+- `ev-teste-voz-sozinho-l3s-ficha` · handoffs/history/2026-12-20T044950Z-ev-teste-voz-sozinho-l3s-ficha.md · 20/12 01:49
 - `ev-hover-l1s-ficha` · handoffs/history/2026-12-20T044940Z-ev-hover-l1s-ficha.md · 20/12 01:49
 - `ev-rev220-l3-ficha` · handoffs/history/2026-12-20T044736Z-ev-rev220-l3-ficha.md · 20/12 01:47
 - `ev-teste-voz-sozinho-l1-ficha` · handoffs/history/2026-12-20T044412Z-ev-teste-voz-sozinho-l1-ficha.md · 20/12 01:44
