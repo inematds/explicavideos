@@ -291,10 +291,17 @@ try {
   let cotaDiaria = '';
   pg.on('response', (r) => {
     if (r.status() >= 400 && /heygen/.test(r.url())) console.log(`REDE ${r.status()} ${r.request().method()} ${r.url().slice(0, 160)}`);
-    if (r.status() === 429 && r.request().method() === 'POST' && /generate/i.test(r.url())) cotaDiaria = r.url().slice(0, 160);
+    if (r.status() === 429 && r.request().method() === 'POST' && /text_draft\.generate/i.test(r.url())) {
+      cotaDiaria = r.url().slice(0, 160);
+      r.text().then((t) => console.log(`COTA corpo do 429: ${t.replace(/\s+/g, ' ').slice(0, 300)}`)).catch(() => {});
+    }
   });
+  // Teste sem gastar nada: HEYGEN_SIMULA_COTA=1 responde 429 no Gerar sem o pedido sair do navegador.
+  if (process.env.HEYGEN_SIMULA_COTA === '1') await pg.route('**/text_draft.generate**', (rt) => rt.fulfill({ status: 429, contentType: 'application/json', body: '{"simulado":"cota diaria"}' }));
   const sairSeCota = async () => {
     if (!cotaDiaria) return;
+    // Só é "nada gerado" se a página ficou no editor; se saiu, o envio pode ter pegado: segue a conferência normal.
+    if (!/create-v4|editor/.test(pg.url())) { console.log(`COTA 429 visto, mas a página saiu do editor: conferência normal (${cotaDiaria})`); cotaDiaria = ''; return; }
     await foto('cota-diaria');
     console.log(`COTA 429 em ${cotaDiaria}`);
     const { spawnSync } = await import('node:child_process');

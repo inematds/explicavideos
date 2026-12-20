@@ -19,7 +19,7 @@ Pelo bot (2.21.11, 22/10/2026): o Nei manda `/explicavideo <assunto, formato, ca
 | # | Passo | Comando | Quem |
 |---|---|---|---|
 | B1 | Entende o pedido (formato, canal, estilo), **capta o material** dos links e anexos (`bot/captar.py`: vídeo pelo inemavox, foto principal das notícias com crédito → `material.json`), pesquisa, escreve a **chamada** (`chamada.json`), o **PLANO** (`plano.json`, 2.34.12: duração-alvo com teto de 100 s no viral e o que está NA TELA em cada trecho, material real até o fim) e só então o roteiro de 1 bloco para caber nele; gera as configs e prepara o bloco | fase `ficha`: [prompts/bot-ficha.md](prompts/bot-ficha.md) → `engine/v2/checar_material.py plano` → `engine/v2/checar_chamada.py` → `bot/configs.py` → `explica.py prepare` | 🤖 `claude -p` |
-| B2 | Portão do plano (`checar_material.py plano`, 2.34.12: fala acima do teto, material real que não chega ao fim, código > 30% ou pedido com link sem nada captado BARRAM; escape `MATERIAL_SEGUE=1`), portão da chamada (reprova abertura sem dor/desejo, método sem nome, título de inventário, CTA "comenta PALAVRA"/"me pede o link") e crítico da atenção `critico_chamada.py` (nota < 7 BARRA, 2.27.11; escape `CRITICO_SEGUE=1`); envia o bloco ao estúdio HeyGen, baixa pela API de leitura, roda o v1 (render + transcrição) no `explica.slice` | fase `avatar`: `bot/avatar.sh <pasta>` | ⚙️ script |
+| B2 | Portão do plano (`checar_material.py plano`, 2.34.12: fala acima do teto, material real que não chega ao fim, código > 30% ou pedido com link sem nada captado BARRAM; escape `MATERIAL_SEGUE=1`), portão da chamada (reprova abertura sem dor/desejo, método sem nome, título de inventário, CTA "comenta PALAVRA"/"me pede o link") e crítico da atenção `critico_chamada.py` (nota < 7 BARRA, 2.27.11; escape `CRITICO_SEGUE=1`); envia o bloco ao estúdio HeyGen, baixa pela API de leitura, roda o v1 (render + transcrição) no `explica.slice`. Cota diária do estúdio esgotada (429, 2.44.20): a fase para sem gravar ID e o vigia `heygen-cota` avisa 🟥 no v3 quando voltar | fase `avatar`: `bot/avatar.sh <pasta>` | ⚙️ script |
 | B3 | Visual v2 que executa o plano: material real primeiro (fotos e recortes, clipes mudos do vídeo), imagens Codex só nos trechos `codex`, `build_block --strict`, e o portão `checar_material.py visual` medindo o visual montado (real ≥ 35% da tela, presente no último quarto, nenhum buraco > 30 s, código ≤ 30%) antes do `VISUAL-OK` | fase `visual`: [prompts/bot-visual.md](prompts/bot-visual.md) + `bot/imagens.py` | 🤖 `claude -p` |
 | B4 | Render de cada formato, som, `qa_viral` (2.33.12: roda o `qa_tecnico` — tela vazia, parada, área lisa, tremida — e depois julga o APELO no MP4: manchete enorme que para o feed nos primeiros 3 s, imagens que mostram o assunto, fala fraca compensada no visual, 4 públicos; reprova), publica no(s) canal(is) com o yt-pubx, link no inemaytbot, arquivo no v3, `BOT-FIM.md` no chat | fase `entrega`: `bot/entrega.sh <pasta>` | ⚙️ script |
 | B5 | Relatório da manhã dos críticos (2.41.15, Nei 01/12/2026): para cada vídeo entregue nas últimas 24 h, o link (YouTube ou item do x3), a nota do texto (`critico_chamada`), do apelo (`qa_viral`) e do acabamento visual (`critico_visual.py`, roda aqui, fora da entrega, só registra); os vídeos parados nos vigias; e o prazo do modo observar (🟥 na véspera, no dia e depois de vencer) | `bot/relatorio_criticos.py` (timer `relatorio-criticos.timer`, 07:00) | ⚙️ |
@@ -44,6 +44,8 @@ journalctl --user -u explica-oswork-completo-submit -n 20 --no-pager
 `prepare` não sobrescreve produções já iniciadas. `start` lança cinco serviços persistentes; não interrompe os já ativos. Não reinicie uma submissão `needs_review`: confira primeiro se existe um ID no HeyGen. A produção em andamento já está preparada; use `status`, não `prepare`.
 
 ## Formato v2: animação explicativa (2.0.0)
+
+> 2.44.20: **cota diária do estúdio HeyGen** (20/12/2026). Quando o Gerar volta 429 (`text_draft.generate`) e a página fica no editor, o `engine/heygen-studio.mjs` sai na hora com código 5 (`ERRO: COTA_DIARIA`) e chama `wifi/scripts/heygen-cota-confere.py --bloqueio <título>`, que avisa 🟥 no v3, testa a cada 30 min e registra a retomada no `continua` (`heygen-cota-retoma`). `bot/avatar.sh` e `engine/submit.py` tratam o 5 como "nada gerado": não gravam o ID do rascunho (antes o baixador esperava 2 h um vídeo que não existia), guardam o log como `*.cota-HHMMSS.log` e deixam religar. Teste sem gastar: `HEYGEN_SIMULA_COTA=1` responde o 429 dentro do navegador.
 
 > 2.44.19: **a nota do apelo (`qa_viral`) é sugestão, sem prazo** (Nei 16/12/2026; medição em `wifi/ANALISE-FALHAS-PUBLICACAO-2026-12-16.md`: 116 vídeos barrados em 30 dias). O juiz continua julgando e gravando a nota no `qa.json` e no relatório da manhã, mas não para o vídeo, nem na prévia. Barram o QA técnico e o engano na chamada. Para o apelo voltar a barrar: `QA_APELO_BARRA=1`.
 >
@@ -131,6 +133,43 @@ As mídias e os estados ficam em `~/projetos/output/<id>/`. O repositório cont�
 - Aviso final no bot v3 somente depois de publicação e recibo do portal.
 
 `verification/production.json` registra falhas por bloco. Corrija a causa e remova apenas o estado daquele bloco para retomá-lo, preservando seu ID HeyGen. Serviços têm janela de 12 horas; acompanhe com status e journalctl. Não há retentativa cega de geração.
+
+## O crítico da chamada: como valida (21/11/2026)
+
+`engine/v2/critico_chamada.py` lê só a abertura (primeiros ~15 s), o título e a manchete da capa, como quem rola o feed, e dá uma nota de 0 a 10. São 3 leituras em paralelo (`CRITICO_VOTOS`); a maioria decide cada pergunta e a nota vem do voto mais duro. Desde a 2.42.19 a nota não barra: só engano barra (ver o topo). Aprovação abaixo da barra cheia fica no registro com `"abaixo": true`.
+
+**Modo observar (Nei, 21/11/2026).** Até 28/11/2026 (`CRITICO_OBSERVAR_ATE`) o crítico só avalia: não reprova e sai com código 0. Cada avaliação vai para `registro-critico-chamada.jsonl` (uma linha por pedido: nota, as 8 respostas, jargão, resumo, sugestão). Depois da data volta a barrar sozinho; `CRITICO_OBSERVAR=0` volta antes. Objetivo: medir, com o registro, quanto do que ele reprova é defeito de conteúdo e quanto é público errado.
+
+### Blocos de validação, na ordem
+
+| # | Bloco | O que faz | Tipo |
+|---|---|---|---|
+| 0 | Regras do gerador (`regras()` do vigia, `inema-design/regras/chamada.md`, D20) | Dor/desejo em "você", nome do método, sem fonte citada, CTA pergunta + inema.club | Qualidade |
+| 1 | `checar_chamada.py` | Objetivo, sem IA: abertura proibida, "você", nome, título, CTA | Qualidade |
+| 2 | Crítico, 8 perguntas | Detalhadas abaixo | Misto |
+| 3 | Nota (0–10, mínimo 7) | Sai do voto mais duro, não da maioria | Misto |
+| 4 | Jargão e catálogo | Lista termos de máquina; avisa se a peça parece catálogo | Público |
+| 5 | Correção (`vigia-comum/critica.py`, até 3 tentativas) | Reescreve a abertura e reavalia; o corpo fica travado | Processo |
+| 6 | Portão do avatar ("plano reprovado") | Etapa seguinte à chamada | Processo |
+
+### As 8 perguntas, separadas
+
+Qualidade do conteúdo (valem para qualquer público):
+- **escada**: os 15 s seguem uma linha que sobe, ou viram sumário ou outro assunto?
+- **paga**: o fecho responde à provocação do título?
+- **entrega**: o corpo cumpre o que a abertura prometeu, com algo novo?
+- **manchete**: só lendo a capa, sem som, dá para entender quem e o quê?
+- **nome**: se há método, o nome da solução foi dito?
+
+Encaixe no público (dependem da persona):
+- **comigo**: sinto que é a minha dor ou desejo?
+- **importa**: sei o que eu perco ou ganho?
+- **problema**: sei qual é o problema ou a novidade? (pesa menos)
+- **jargão** (bloco 4): o que é "máquina" para um técnico é vocabulário normal.
+
+### Limite conhecido: a persona vem do canal
+
+O público julgado é o do `publico` do `pedido.json`; sem ele vale `PUBLICO_CANAL` pelo 1º canal (D29). Os vigias não passam `publico`, então o vigia-saraev (lives7: "não precisa ser programadora") e o vigia-izabela (lives12: "não é de tecnologia") são julgados por um público que pode não ser o da fonte técnica. Diagnóstico do Fable (21/11/2026): o gerador não recebe a regra de escada (`prompts/bot-ficha.md` não a menciona) e `refazvideo/AGENTS.md:114` ainda diz "5 perguntas" (são 8). Proposta ainda NÃO aplicada: separar em dois juízes, qualidade (sem persona) e encaixe no público (com `publico` passado pelo vigia).
 
 ## Custos
 
