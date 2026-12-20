@@ -52,6 +52,9 @@ if [ -z "$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))[0].get
   rc=$?
   HID=$(grep -o 'create-v4/[a-f0-9]\{32\}' "$SUB" | head -1 | cut -d/ -f2)
   # rc 4 = a página do HeyGen não carregou em 3 rodadas e NADA foi enviado: guarda o log com outro nome para poder religar
+  # rc 5 = cota diária do estúdio (429 no Gerar): o ID do log é do RASCUNHO, nunca vira vídeo; não grava, guarda o log e para.
+  # O robô já avisou o vigia heygen-cota (aviso 🟥 no v3 quando voltar). (20/12/2026)
+  if [ "$rc" = 5 ]; then mv "$SUB" "${SUB%.log}.cota-$(date +%H%M%S).log"; fim "cota diária do HeyGen esgotada: nada foi gerado; o vigia heygen-cota avisa no v3 quando voltar, aí pode religar esta fase"; fi
   if [ "$rc" = 4 ] && [ -z "$HID" ]; then mv "$SUB" "${SUB%.log}.nada-enviado-$(date +%H%M%S).log"; fim "página do HeyGen não carregou; nada foi enviado, pode religar esta fase"; fi
   [ -n "$HID" ] || fim "envio sem id (rc=$rc, ver $SUB): NÃO reenvio; olhe Projetos no estúdio"
   python3 - "$M" "$HID" <<'PY'

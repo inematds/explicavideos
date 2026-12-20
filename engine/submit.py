@@ -32,6 +32,11 @@ for j in a:
   if ids:j['id']=ids[-1]
   j['status']='needs_review';save(a);raise SystemExit('Browser timed out; reconcile existing job before retry')
  raw=logfile.read_text();ids=re.findall(r'create-v4/([a-f0-9]{32})',raw)
+ # 20/12/2026: rc 5 = cota diária do estúdio (429 no Gerar). O ID do log é do rascunho, nunca vira vídeo:
+ # não grava, volta o bloco para prepared e guarda o log com outro nome (o robô já avisou o vigia heygen-cota).
+ if p.returncode==5:
+  logfile.rename(logfile.with_name(logfile.stem+time.strftime('.cota-%H%M%S')+'.log'))
+  j['status']='prepared';save(a);raise SystemExit('HeyGen daily quota (429): nothing generated; block back to prepared, retry after the quota returns')
  if ids:j['id']=ids[-1];save(a)
  # 2.6.8: outra produção pegou o perfil entre a espera e o lançamento — o Chrome nem abriu, nada foi enviado: volta para a fila.
  if p.returncode and not ids and 'ProcessSingleton' in raw:

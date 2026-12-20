@@ -21,7 +21,9 @@
 //     evitar.
 //
 // Sai 0 com `RESULT: <titulo>` na última linha; 3 com `ERRO: <motivo>`;
-// 4 com `ERRO: nada enviado` quando a página não abriu nem depois das repetições (pode religar).
+// 4 com `ERRO: nada enviado` quando a página não abriu nem depois das repetições (pode religar);
+// 5 com `ERRO: COTA_DIARIA` quando o HeyGen recusou o Gerar com 429 (cota diária do estúdio esgotada, 20/12/2026):
+// nada foi gerado, o card fica Draft, o vigia heygen-cota é avisado e testa até voltar. Pode religar depois.
 import { readFileSync } from 'node:fs';
 import { chromium } from '/home/nmaldaner/projetos/inemaccbot/node_modules/playwright/index.mjs';
 import { abrirPerfil } from './heygen-perfil.mjs';
@@ -258,6 +260,7 @@ try {
   }
   // Enviado de verdade = a página sai do editor OU o card em Projetos não é mais Draft.
   async function confirmarEnvio() {
+    await sairSeCota();
     for (let i = 0; i < 15 && /create-v4|editor/.test(pg.url()); i++) await pg.waitForTimeout(2_000);
     if (!/create-v4|editor/.test(pg.url())) return;
     passo('ainda no editor: conferindo o card em Projetos');
@@ -283,7 +286,26 @@ try {
   // Observação do envio (20/10/2026): erros de rede/console e avisos na tela entre o Gerar e a saída do editor.
   const avisosTela = async () => (await pg.locator('[role=alert], [role=status], [data-sonner-toast], [class*=toast i], [role=dialog]')
     .allInnerTexts().catch(() => [])).map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' | ').slice(0, 600);
-  pg.on('response', (r) => { if (r.status() >= 400 && /heygen/.test(r.url())) console.log(`REDE ${r.status()} ${r.request().method()} ${r.url().slice(0, 160)}`); });
+  // Cota diária (20/12/2026): o estúdio responde 429 no POST .../text_draft.generate e o aviso some antes da foto.
+  // Antes o robô esperava 90 s, chamava de "Draft" e o chamador gravava o ID do RASCUNHO como vídeo (baixador 2 h à toa).
+  let cotaDiaria = '';
+  pg.on('response', (r) => {
+    if (r.status() >= 400 && /heygen/.test(r.url())) console.log(`REDE ${r.status()} ${r.request().method()} ${r.url().slice(0, 160)}`);
+    if (r.status() === 429 && r.request().method() === 'POST' && /generate/i.test(r.url())) cotaDiaria = r.url().slice(0, 160);
+  });
+  const sairSeCota = async () => {
+    if (!cotaDiaria) return;
+    await foto('cota-diaria');
+    console.log(`COTA 429 em ${cotaDiaria}`);
+    const { spawnSync } = await import('node:child_process');
+    const r = spawnSync('python3', [`${process.env.HOME}/projetos/wifi/scripts/heygen-cota-confere.py`, '--bloqueio', TITULO],
+      { encoding: 'utf8', timeout: 120_000 });
+    console.log('VIGIA COTA', r.status === 0 ? (r.stdout || '').trim().split('\n').pop() : `falhou: ${(r.stderr || r.error || '').toString().slice(-200)}`);
+    console.log(`PROVA: ${PROVA}`);
+    await ctx.close().catch(() => {});
+    console.error(`ERRO: COTA_DIARIA — o HeyGen recusou o Gerar de "${TITULO}" (429, cota diária do estúdio esgotada); nada foi gerado, o card ficou Draft; religar quando o vigia avisar que voltou`);
+    process.exit(5);
+  };
   pg.on('console', (m) => { if (m.type() === 'error') console.log(`CONSOLE ${m.text().slice(0, 200)}`); });
   pg.on('pageerror', (e) => console.log(`PAGEERROR ${String(e).slice(0, 200)}`));
   await foto('01-antes-gerar');
@@ -292,10 +314,11 @@ try {
   if (!(await gerar.count())) await morrer('botão Gerar não encontrado');
   await gerar.click();
   await pg.waitForTimeout(4_000);
+  await sairSeCota();
   await foto('02-depois-gerar');
   await recusarPlano();
   // o modal pode demorar; e se vier outro aviso (ex.: "voice engine" da voz), ele aparece no erro
-  for (let i = 0; i < 10 && !(await pg.getByRole('button', { name: /^(Enviar|Submit)$/i }).count()); i++) await pg.waitForTimeout(2_000);
+  for (let i = 0; i < 10 && !(await pg.getByRole('button', { name: /^(Enviar|Submit)$/i }).count()); i++) { await sairSeCota(); await pg.waitForTimeout(2_000); }
   // Desde 12/10 ~19:30 o Generate envia direto, sem modal: os 8 vídeos que "morreram" aqui foram gerados.
   const enviar = pg.getByRole('button', { name: /^(Enviar|Submit)$/i }).first();
   if (!(await enviar.count())) {
@@ -312,6 +335,7 @@ try {
   // 90 s olhando a tela: foto a cada 5 s + avisos, até sair do editor (só então vai a Projetos).
   for (let i = 1; i <= 18; i++) {
     await pg.waitForTimeout(5_000);
+    await sairSeCota();
     await foto(`04-obs-${String(i).padStart(2, '0')}`);
     console.log(`OBS ${i * 5}s url=${pg.url().slice(0, 90)} submit=${await enviar.isVisible().catch(() => false)} avisos=${await avisosTela()}`);
     if (!/create-v4|editor/.test(pg.url())) break;
@@ -324,6 +348,7 @@ try {
     passo(`Enviar (tentativa ${t})`);
     await enviar.click({ force: true });
     await pg.waitForTimeout(8_000);
+    await sairSeCota();
   }
   await pg.screenshot({ path: '/tmp/heygen-submit-fim.png' }).catch(() => {});
   await foto('05-fim');
