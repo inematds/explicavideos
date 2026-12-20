@@ -3,6 +3,7 @@
 Cada linha é um assunto em andamento: leia o snapshot do assunto que for continuar. Gravado por handoff-grava.py.
 
 <!-- handoff-indice:inicio -->
+- `ev-refaz-por-modulos-l1-ficha` · handoffs/history/2026-12-20T072550Z-ev-refaz-por-modulos-l1-ficha.md · 20/12 04:25
 - `ev-a-verdade-ia-first-l3-ficha` · handoffs/history/2026-12-20T062800Z-ev-a-verdade-ia-first-l3-ficha.md · 20/12 03:28
 - `ev-consultevo-l3-visual` · handoffs/history/2026-12-20T060637Z-ev-consultevo-l3-visual.md · 20/12 03:06
 - `ev-pagina-limpa-l4s-ficha` · handoffs/history/2026-12-20T054248Z-ev-pagina-limpa-l4s-ficha.md · 20/12 02:42
@@ -63,7 +64,6 @@ Cada linha é um assunto em andamento: leia o snapshot do assunto que for contin
 - `ev-ideiacomp-torta-visual` · handoffs/history/2026-12-17T090616Z-ev-ideiacomp-torta-visual.md · 17/12 06:06
 - `ev-openskylocal-l4-visual` · handoffs/history/2026-12-17T085359Z-ev-openskylocal-l4-visual.md · 17/12 05:53
 - `ev-ideia-compartilhavel-visual` · handoffs/history/2026-12-17T083309Z-ev-ideia-compartilhavel-visual.md · 17/12 05:33
-- `ev-openskylocal-l4-ficha` · handoffs/history/2026-12-17T065204Z-ev-openskylocal-l4-ficha.md · 17/12 03:52
 <!-- handoff-indice:fim -->
 
 ## Parados (sem handoff há mais de 3 dias)
@@ -71,6 +71,7 @@ Cada linha é um assunto em andamento: leia o snapshot do assunto que for contin
 Fora dos abertos: o /prime não lista. Gravar um handoff com o mesmo slug volta o assunto para os abertos; `--fechado` tira daqui. Snapshots continuam em handoffs/history/.
 
 <!-- handoff-parados:inicio -->
+- `ev-openskylocal-l4-ficha` · handoffs/history/2026-12-17T065204Z-ev-openskylocal-l4-ficha.md · 17/12 03:52
 - `ev-antigravitypc-l4-ficha` · handoffs/history/2026-12-17T034409Z-ev-antigravitypc-l4-ficha.md · 17/12 00:44
 - `ev-antigravitypc-l3-ficha` · handoffs/history/2026-12-17T034134Z-ev-antigravitypc-l3-ficha.md · 17/12 00:41
 - `ev-antigravitypc-l1-ficha` · handoffs/history/2026-12-17T033521Z-ev-antigravitypc-l1-ficha.md · 17/12 00:35
@@ -102,6 +103,6 @@ Fora dos abertos: o /prime não lista. Gravar um handoff com o mesmo slug volta 
 
 ---
 
-Mais recente: `handoffs/history/2026-12-20T062800Z-ev-a-verdade-ia-first-l3-ficha.md` — ev-a-verdade-ia-first-l3-ficha (fase ficha do /explicavideo)
+Mais recente: `handoffs/history/2026-12-20T072550Z-ev-refaz-por-modulos-l1-ficha.md` — EV-refaz-por-modulos-l1 · fase ficha (20/12/2026)
 
 O conteúdo de cada trabalho fica no snapshot citado: abra o do assunto que for continuar (o /prime faz isso).
