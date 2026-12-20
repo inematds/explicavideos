@@ -3,6 +3,7 @@
 Cada linha é um assunto em andamento: leia o snapshot do assunto que for continuar. Gravado por handoff-grava.py.
 
 <!-- handoff-indice:inicio -->
+- `ev-consultevo-l1s-visual` · handoffs/history/2026-12-20T095237Z-ev-consultevo-l1s-visual.md · 20/12 06:52
 - `ev-refaz-por-modulos-l8s-ficha` · handoffs/history/2026-12-20T073528Z-ev-refaz-por-modulos-l8s-ficha.md · 20/12 04:35
 - `ev-refaz-por-modulos-l3s-ficha` · handoffs/history/2026-12-20T073040Z-ev-refaz-por-modulos-l3s-ficha.md · 20/12 04:30
 - `ev-refaz-por-modulos-l1-ficha` · handoffs/history/2026-12-20T072550Z-ev-refaz-por-modulos-l1-ficha.md · 20/12 04:25
@@ -62,10 +63,6 @@ Cada linha é um assunto em andamento: leia o snapshot do assunto que for contin
 - `ev-prompts10x-l3-ficha` · handoffs/history/2026-12-18T052124Z-ev-prompts10x-l3-ficha.md · 18/12 02:21
 - `ev-antigravitypc-l4-visual` · handoffs/history/2026-12-18T044054Z-ev-antigravitypc-l4-visual.md · 18/12 01:40
 - `ev-antigravitypc-l1-visual` · handoffs/history/2026-12-18T031347Z-ev-antigravitypc-l1-visual.md · 18/12 00:13
-- `ev-ideiacomp-asas-visual` · handoffs/history/2026-12-17T095020Z-ev-ideiacomp-asas-visual.md · 17/12 06:50
-- `ev-ideiacomp-torta-visual` · handoffs/history/2026-12-17T090616Z-ev-ideiacomp-torta-visual.md · 17/12 06:06
-- `ev-openskylocal-l4-visual` · handoffs/history/2026-12-17T085359Z-ev-openskylocal-l4-visual.md · 17/12 05:53
-- `ev-ideia-compartilhavel-visual` · handoffs/history/2026-12-17T083309Z-ev-ideia-compartilhavel-visual.md · 17/12 05:33
 <!-- handoff-indice:fim -->
 
 ## Parados (sem handoff há mais de 3 dias)
@@ -73,6 +70,10 @@ Cada linha é um assunto em andamento: leia o snapshot do assunto que for contin
 Fora dos abertos: o /prime não lista. Gravar um handoff com o mesmo slug volta o assunto para os abertos; `--fechado` tira daqui. Snapshots continuam em handoffs/history/.
 
 <!-- handoff-parados:inicio -->
+- `ev-ideiacomp-asas-visual` · handoffs/history/2026-12-17T095020Z-ev-ideiacomp-asas-visual.md · 17/12 06:50
+- `ev-ideiacomp-torta-visual` · handoffs/history/2026-12-17T090616Z-ev-ideiacomp-torta-visual.md · 17/12 06:06
+- `ev-openskylocal-l4-visual` · handoffs/history/2026-12-17T085359Z-ev-openskylocal-l4-visual.md · 17/12 05:53
+- `ev-ideia-compartilhavel-visual` · handoffs/history/2026-12-17T083309Z-ev-ideia-compartilhavel-visual.md · 17/12 05:33
 - `ev-openskylocal-l4-ficha` · handoffs/history/2026-12-17T065204Z-ev-openskylocal-l4-ficha.md · 17/12 03:52
 - `ev-antigravitypc-l4-ficha` · handoffs/history/2026-12-17T034409Z-ev-antigravitypc-l4-ficha.md · 17/12 00:44
 - `ev-antigravitypc-l3-ficha` · handoffs/history/2026-12-17T034134Z-ev-antigravitypc-l3-ficha.md · 17/12 00:41
@@ -105,6 +106,6 @@ Fora dos abertos: o /prime não lista. Gravar um handoff com o mesmo slug volta 
 
 ---
 
-Mais recente: `handoffs/history/2026-12-20T073528Z-ev-refaz-por-modulos-l8s-ficha.md` — EV-refaz-por-modulos-l8s · fase ficha (20/12/2026)
+Mais recente: `handoffs/history/2026-12-20T095237Z-ev-consultevo-l1s-visual.md` — EV-consultevo-l1s · fase visual (20/12/2026)
 
 O conteúdo de cada trabalho fica no snapshot citado: abra o do assunto que for continuar (o /prime faz isso).
