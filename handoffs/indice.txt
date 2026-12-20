@@ -1,3 +1,4 @@
+- `ev-freio-do-agente-l1s-ficha` · handoffs/history/2026-12-20T051818Z-ev-freio-do-agente-l1s-ficha.md · 20/12 02:18
 - `ev-fluxo-salvo-l8s-ficha` · handoffs/history/2026-12-20T051739Z-ev-fluxo-salvo-l8s-ficha.md · 20/12 02:17
 - `ev-freio-do-agente-l4-ficha` · handoffs/history/2026-12-20T051512Z-ev-freio-do-agente-l4-ficha.md · 20/12 02:15
 - `ev-skynet-l4-ficha` · handoffs/history/2026-12-20T051450Z-ev-skynet-l4-ficha.md · 20/12 02:14
