@@ -1,3 +1,4 @@
+- `ev-skynet-l4-visual` · handoffs/history/2026-12-20T132914Z-ev-skynet-l4-visual.md · 20/12 10:29
 - `ev-portao-5-perguntas-l3s-visual` · handoffs/history/2026-12-20T130616Z-ev-portao-5-perguntas-l3s-visual.md · 20/12 10:06
 - `ev-consultequipe-l1s-visual` · handoffs/history/2026-12-20T130444Z-ev-consultequipe-l1s-visual.md · 20/12 10:04
 - `ev-fluxo-salvo-l3s-visual` · handoffs/history/2026-12-20T130259Z-ev-fluxo-salvo-l3s-visual.md · 20/12 10:02
