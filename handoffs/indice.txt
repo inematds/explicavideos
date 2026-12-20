@@ -1,3 +1,4 @@
+- `ev-refaz-por-modulos-l3s-visual` · handoffs/history/2026-12-20T163251Z-ev-refaz-por-modulos-l3s-visual.md · 20/12 13:32
 - `ev-teste-voz-sozinho-l1s-visual` · handoffs/history/2026-12-20T162955Z-ev-teste-voz-sozinho-l1s-visual.md · 20/12 13:29
 - `ev-portao-5-perguntas-l1s-visual` · handoffs/history/2026-12-20T161107Z-ev-portao-5-perguntas-l1s-visual.md · 20/12 13:11
 - `ev-voz-que-escuta-l7s-visual` · handoffs/history/2026-12-20T160105Z-ev-voz-que-escuta-l7s-visual.md · 20/12 13:01
