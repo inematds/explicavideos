@@ -1,3 +1,4 @@
+- `ev-consultevo-l3-visual` · handoffs/history/2026-12-20T060637Z-ev-consultevo-l3-visual.md · 20/12 03:06
 - `ev-pagina-limpa-l4s-ficha` · handoffs/history/2026-12-20T054248Z-ev-pagina-limpa-l4s-ficha.md · 20/12 02:42
 - `ev-skynet-l1s-ficha` · handoffs/history/2026-12-20T053511Z-ev-skynet-l1s-ficha.md · 20/12 02:35
 - `ev-voz-que-escuta-l7s-ficha` · handoffs/history/2026-12-20T053503Z-ev-voz-que-escuta-l7s-ficha.md · 20/12 02:35
