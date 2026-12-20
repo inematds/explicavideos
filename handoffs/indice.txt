@@ -1,3 +1,4 @@
+- `ev-portao-5-perguntas-l1-ficha` · handoffs/history/2026-12-20T045246Z-ev-portao-5-perguntas-l1-ficha.md · 20/12 01:52
 - `ev-consultequipe-l1-ficha` · handoffs/history/2026-12-20T045033Z-ev-consultequipe-l1-ficha.md · 20/12 01:50
 - `ev-teste-voz-sozinho-l3s-ficha` · handoffs/history/2026-12-20T045003Z-ev-teste-voz-sozinho-l3s-ficha.md · 20/12 01:50
 - `ev-hover-l1s-ficha` · handoffs/history/2026-12-20T044940Z-ev-hover-l1s-ficha.md · 20/12 01:49
