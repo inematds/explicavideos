@@ -1,4 +1,4 @@
-- `ev-teste-voz-sozinho-l1-ficha` · handoffs/history/2026-12-20T044402Z-ev-teste-voz-sozinho-l1-ficha.md · 20/12 01:44
+- `ev-teste-voz-sozinho-l1-ficha` · handoffs/history/2026-12-20T044412Z-ev-teste-voz-sozinho-l1-ficha.md · 20/12 01:44
 - `ev-hover-l4-ficha` · handoffs/history/2026-12-20T044034Z-ev-hover-l4-ficha.md · 20/12 01:40
 - `ev-rev220-l1-ficha` · handoffs/history/2026-12-20T044012Z-ev-rev220-l1-ficha.md · 20/12 01:40
 - `ev-freefall-l1s-ficha` · handoffs/history/2026-12-19T234253Z-ev-freefall-l1s-ficha.md · 19/12 20:42
