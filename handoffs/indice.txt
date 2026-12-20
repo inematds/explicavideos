@@ -1,3 +1,4 @@
+- `ev-220ini-l1-ficha` · handoffs/history/2026-12-20T194915Z-ev-220ini-l1-ficha.md · 20/12 16:49
 - `ev-rm27-l1s-ficha` · handoffs/history/2026-12-20T194857Z-ev-rm27-l1s-ficha.md · 20/12 16:48
 - `ev-rev220-l1s-visual` · handoffs/history/2026-12-20T194746Z-ev-rev220-l1s-visual.md · 20/12 16:47
 - `ev-rm27-l11-ficha` · handoffs/history/2026-12-20T194418Z-ev-rm27-l11-ficha.md · 20/12 16:44
