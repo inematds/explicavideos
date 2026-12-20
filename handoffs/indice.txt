@@ -1,3 +1,4 @@
+- `ev-editor-de-reels-l3-visual` · handoffs/history/2026-12-20T214250Z-ev-editor-de-reels-l3-visual.md · 20/12 18:42
 - `ev-revcruz-l8s-ficha` · handoffs/history/2026-12-20T212619Z-ev-revcruz-l8s-ficha.md · 20/12 18:26
 - `ev-revcruz-l7s-ficha` · handoffs/history/2026-12-20T212039Z-ev-revcruz-l7s-ficha.md · 20/12 18:20
 - `ev-revcruz-l4s-ficha` · handoffs/history/2026-12-20T211641Z-ev-revcruz-l4s-ficha.md · 20/12 18:16
