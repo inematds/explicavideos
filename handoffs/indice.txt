@@ -1,3 +1,4 @@
+- `ev-skynet-l4s-visual` · handoffs/history/2026-12-20T164906Z-ev-skynet-l4s-visual.md · 20/12 13:49
 - `ev-pagina-limpa-l4s-visual` · handoffs/history/2026-12-20T164445Z-ev-pagina-limpa-l4s-visual.md · 20/12 13:44
 - `ev-refaz-por-modulos-l3s-visual` · handoffs/history/2026-12-20T163251Z-ev-refaz-por-modulos-l3s-visual.md · 20/12 13:32
 - `ev-teste-voz-sozinho-l1s-visual` · handoffs/history/2026-12-20T162955Z-ev-teste-voz-sozinho-l1s-visual.md · 20/12 13:29
