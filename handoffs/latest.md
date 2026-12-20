@@ -3,6 +3,7 @@
 Cada linha é um assunto em andamento: leia o snapshot do assunto que for continuar. Gravado por handoff-grava.py.
 
 <!-- handoff-indice:inicio -->
+- `ev-rev220-l1-ficha` · handoffs/history/2026-12-20T044012Z-ev-rev220-l1-ficha.md · 20/12 01:40
 - `ev-freefall-l1s-ficha` · handoffs/history/2026-12-19T234253Z-ev-freefall-l1s-ficha.md · 19/12 20:42
 - `ev-freefall-l4s-ficha` · handoffs/history/2026-12-19T233857Z-ev-freefall-l4s-ficha.md · 19/12 20:38
 - `ev-gptlive12-l1s-ficha` · handoffs/history/2026-12-19T141416Z-ev-gptlive12-l1s-ficha.md · 19/12 11:14
@@ -22,9 +23,6 @@ Cada linha é um assunto em andamento: leia o snapshot do assunto que for contin
 - `ev-openskylocal-l4-visual` · handoffs/history/2026-12-17T085359Z-ev-openskylocal-l4-visual.md · 17/12 05:53
 - `ev-ideia-compartilhavel-visual` · handoffs/history/2026-12-17T083309Z-ev-ideia-compartilhavel-visual.md · 17/12 05:33
 - `ev-openskylocal-l4-ficha` · handoffs/history/2026-12-17T065204Z-ev-openskylocal-l4-ficha.md · 17/12 03:52
-- `ev-antigravitypc-l4-ficha` · handoffs/history/2026-12-17T034409Z-ev-antigravitypc-l4-ficha.md · 17/12 00:44
-- `ev-antigravitypc-l3-ficha` · handoffs/history/2026-12-17T034134Z-ev-antigravitypc-l3-ficha.md · 17/12 00:41
-- `ev-antigravitypc-l1-ficha` · handoffs/history/2026-12-17T033521Z-ev-antigravitypc-l1-ficha.md · 17/12 00:35
 <!-- handoff-indice:fim -->
 
 ## Parados (sem handoff há mais de 3 dias)
@@ -32,6 +30,9 @@ Cada linha é um assunto em andamento: leia o snapshot do assunto que for contin
 Fora dos abertos: o /prime não lista. Gravar um handoff com o mesmo slug volta o assunto para os abertos; `--fechado` tira daqui. Snapshots continuam em handoffs/history/.
 
 <!-- handoff-parados:inicio -->
+- `ev-antigravitypc-l4-ficha` · handoffs/history/2026-12-17T034409Z-ev-antigravitypc-l4-ficha.md · 17/12 00:44
+- `ev-antigravitypc-l3-ficha` · handoffs/history/2026-12-17T034134Z-ev-antigravitypc-l3-ficha.md · 17/12 00:41
+- `ev-antigravitypc-l1-ficha` · handoffs/history/2026-12-17T033521Z-ev-antigravitypc-l1-ficha.md · 17/12 00:35
 - `ev-ideia-compartilhavel-short-ficha` · handoffs/history/2026-12-16T215805Z-ev-ideia-compartilhavel-short-ficha.md · 16/12 18:58
 - `ev-ideia-compartilhavel-ficha` · handoffs/history/2026-12-16T205143Z-ev-ideia-compartilhavel-ficha.md · 16/12 17:51
 - `ev-salao-vivo-visual` · handoffs/history/2026-12-16T185553Z-ev-salao-vivo-visual.md · 16/12 15:55
@@ -60,6 +61,6 @@ Fora dos abertos: o /prime não lista. Gravar um handoff com o mesmo slug volta 
 
 ---
 
-Mais recente: `handoffs/history/2026-12-19T234253Z-ev-freefall-l1s-ficha.md` — EV-freefall-l1s, fase ficha (19/12/2026)
+Mais recente: `handoffs/history/2026-12-20T044012Z-ev-rev220-l1-ficha.md` — ev-rev220-l1-ficha (20/12/2026)
 
 O conteúdo de cada trabalho fica no snapshot citado: abra o do assunto que for continuar (o /prime faz isso).
