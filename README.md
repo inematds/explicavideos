@@ -45,6 +45,8 @@ journalctl --user -u explica-oswork-completo-submit -n 20 --no-pager
 
 ## Formato v2: animação explicativa (2.0.0)
 
+> 2.44.21: **controle único da cota** em `engine/heygen-cota.mjs`, importado também pelos robôs próprios do rtex e do r7ex. Com um bloqueio aberto (`~/.cache/inemaccbot/heygen-cota.json`, sem `liberado`, com menos de 24 h), todo envio sai com código 5 **antes de abrir o navegador**: ninguém bate no estúdio até o vigia ver a cota voltar (só os `TESTE-COTA-*` do vigia passam; escape `HEYGEN_COTA_IGNORA=1`).
+
 > 2.44.20: **cota diária do estúdio HeyGen** (20/12/2026). Quando o Gerar volta 429 (`text_draft.generate`) e a página fica no editor, o `engine/heygen-studio.mjs` sai na hora com código 5 (`ERRO: COTA_DIARIA`) e chama `wifi/scripts/heygen-cota-confere.py --bloqueio <título>`, que avisa 🟥 no v3, testa a cada 30 min e registra a retomada no `continua` (`heygen-cota-retoma`). `bot/avatar.sh` e `engine/submit.py` tratam o 5 como "nada gerado": não gravam o ID do rascunho (antes o baixador esperava 2 h um vídeo que não existia), guardam o log como `*.cota-HHMMSS.log` e deixam religar. Teste sem gastar: `HEYGEN_SIMULA_COTA=1` responde o 429 dentro do navegador.
 
 > 2.44.19: **a nota do apelo (`qa_viral`) é sugestão, sem prazo** (Nei 16/12/2026; medição em `wifi/ANALISE-FALHAS-PUBLICACAO-2026-12-16.md`: 116 vídeos barrados em 30 dias). O juiz continua julgando e gravando a nota no `qa.json` e no relatório da manhã, mas não para o vídeo, nem na prévia. Barram o QA técnico e o engano na chamada. Para o apelo voltar a barrar: `QA_APELO_BARRA=1`.

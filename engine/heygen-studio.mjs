@@ -28,6 +28,7 @@ import { readFileSync } from 'node:fs';
 import { chromium } from '/home/nmaldaner/projetos/inemaccbot/node_modules/playwright/index.mjs';
 import { abrirPerfil } from './heygen-perfil.mjs';
 import { criarBusca, anotarDemora, recomecarDepois, PaginaLenta, SEM_ENVIO } from './heygen-busca.mjs';
+import { travaAntesDeAbrir, ligarDetector } from './heygen-cota.mjs';
 
 const arg = (n, d) => {
   const i = process.argv.indexOf(`--${n}`);
@@ -78,6 +79,7 @@ const morrer = async (m) => {
 //
 // Sem `DISPLAY` (VPS pelada, CI) cai no headless de antes: melhor tentar e
 // falhar com a mensagem de sempre do que não rodar.
+travaAntesDeAbrir(TITULO);   // cota diária esgotada: nem abre o navegador (código 5)
 const COM_TELA = Boolean(process.env.DISPLAY);
 passo(COM_TELA ? `com janela (DISPLAY=${process.env.DISPLAY})` : 'sem DISPLAY — headless');
 ctx = await abrirPerfil(chromium, PERFIL, {
@@ -286,33 +288,11 @@ try {
   // Observação do envio (20/10/2026): erros de rede/console e avisos na tela entre o Gerar e a saída do editor.
   const avisosTela = async () => (await pg.locator('[role=alert], [role=status], [data-sonner-toast], [class*=toast i], [role=dialog]')
     .allInnerTexts().catch(() => [])).map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' | ').slice(0, 600);
-  // Cota diária (20/12/2026): o estúdio responde 429 no POST .../text_draft.generate e o aviso some antes da foto.
-  // Antes o robô esperava 90 s, chamava de "Draft" e o chamador gravava o ID do RASCUNHO como vídeo (baixador 2 h à toa).
-  let cotaDiaria = '';
-  pg.on('response', (r) => {
-    if (r.status() >= 400 && /heygen/.test(r.url())) console.log(`REDE ${r.status()} ${r.request().method()} ${r.url().slice(0, 160)}`);
-    if (r.status() === 429 && r.request().method() === 'POST' && /text_draft\.generate/i.test(r.url())) {
-      cotaDiaria = r.url().slice(0, 160);
-      r.text().then((t) => console.log(`COTA corpo do 429: ${t.replace(/\s+/g, ' ').slice(0, 300)}`)).catch(() => {});
-    }
-  });
-  // Teste sem gastar nada: HEYGEN_SIMULA_COTA=1 responde 429 no Gerar sem o pedido sair do navegador.
-  if (process.env.HEYGEN_SIMULA_COTA === '1') await pg.route('**/text_draft.generate**', (rt) => rt.fulfill({ status: 429, contentType: 'application/json', body: '{"simulado":"cota diaria"}' }));
-  const sairSeCota = async () => {
-    if (!cotaDiaria) return;
-    // Só é "nada gerado" se a página ficou no editor; se saiu, o envio pode ter pegado: segue a conferência normal.
-    if (!/create-v4|editor/.test(pg.url())) { console.log(`COTA 429 visto, mas a página saiu do editor: conferência normal (${cotaDiaria})`); cotaDiaria = ''; return; }
-    await foto('cota-diaria');
-    console.log(`COTA 429 em ${cotaDiaria}`);
-    const { spawnSync } = await import('node:child_process');
-    const r = spawnSync('python3', [`${process.env.HOME}/projetos/wifi/scripts/heygen-cota-confere.py`, '--bloqueio', TITULO],
-      { encoding: 'utf8', timeout: 120_000 });
-    console.log('VIGIA COTA', r.status === 0 ? (r.stdout || '').trim().split('\n').pop() : `falhou: ${(r.stderr || r.error || '').toString().slice(-200)}`);
-    console.log(`PROVA: ${PROVA}`);
-    await ctx.close().catch(() => {});
-    console.error(`ERRO: COTA_DIARIA — o HeyGen recusou o Gerar de "${TITULO}" (429, cota diária do estúdio esgotada); nada foi gerado, o card ficou Draft; religar quando o vigia avisar que voltou`);
-    process.exit(5);
-  };
+  // Cota diária (20/12/2026): detecção e trava no módulo único heygen-cota.mjs (também no rtex e no r7ex).
+  const sairSeCota = await ligarDetector(pg, { titulo: TITULO, antesDeSair: async () => {
+    await foto('cota-diaria'); console.log(`PROVA: ${PROVA}`); await ctx.close().catch(() => {});
+  } });
+  pg.on('response', (r) => { if (r.status() >= 400 && /heygen/.test(r.url())) console.log(`REDE ${r.status()} ${r.request().method()} ${r.url().slice(0, 160)}`); });
   pg.on('console', (m) => { if (m.type() === 'error') console.log(`CONSOLE ${m.text().slice(0, 200)}`); });
   pg.on('pageerror', (e) => console.log(`PAGEERROR ${String(e).slice(0, 200)}`));
   await foto('01-antes-gerar');
