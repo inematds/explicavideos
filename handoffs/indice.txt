@@ -1,3 +1,4 @@
+- `ev-hover-l7s-visual` · handoffs/history/2026-12-20T173421Z-ev-hover-l7s-visual.md · 20/12 14:34
 - `ev-freefall-l1s-visual` · handoffs/history/2026-12-20T173236Z-ev-freefall-l1s-visual.md · 20/12 14:32
 - `ev-skynet-l1s-visual` · handoffs/history/2026-12-20T172621Z-ev-skynet-l1s-visual.md · 20/12 14:26
 - `ev-rev220-l3-visual` · handoffs/history/2026-12-20T172557Z-ev-rev220-l3-visual.md · 20/12 14:25
