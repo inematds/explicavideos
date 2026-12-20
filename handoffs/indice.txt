@@ -1,3 +1,4 @@
+- `ev-skynet-l1s-visual` · handoffs/history/2026-12-20T172552Z-ev-skynet-l1s-visual.md · 20/12 14:25
 - `ev-refaz-por-modulos-l8s-visual` · handoffs/history/2026-12-20T172250Z-ev-refaz-por-modulos-l8s-visual.md · 20/12 14:22
 - `ev-voz-que-escuta-l4s-visual` · handoffs/history/2026-12-20T170615Z-ev-voz-que-escuta-l4s-visual.md · 20/12 14:06
 - `ev-freio-do-agente-l4s-visual` · handoffs/history/2026-12-20T170445Z-ev-freio-do-agente-l4s-visual.md · 20/12 14:04
