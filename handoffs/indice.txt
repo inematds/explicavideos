@@ -1,3 +1,4 @@
+- `ev-rm27-l1s-visual` · handoffs/history/2026-12-21T051943Z-ev-rm27-l1s-visual.md · 21/12 02:19
 - `ev-revcruz-l7-visual` · handoffs/history/2026-12-21T051421Z-ev-revcruz-l7-visual.md · 21/12 02:14
 - `ev-ia-pensa-calada-l7s-ficha` · handoffs/history/2026-12-21T050342Z-ev-ia-pensa-calada-l7s-ficha.md · 21/12 02:03
 - `ev-governanca-l1s-visual` · handoffs/history/2026-12-21T045948Z-ev-governanca-l1s-visual.md · 21/12 01:59
