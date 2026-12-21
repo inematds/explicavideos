@@ -3,6 +3,7 @@
 Cada linha é um assunto em andamento: leia o snapshot do assunto que for continuar. Gravado por handoff-grava.py.
 
 <!-- handoff-indice:inicio -->
+- `ev-cofres-l4s-visual` · handoffs/history/2026-12-21T011522Z-ev-cofres-l4s-visual.md · 20/12 22:15
 - `ev-cofres-l1s-visual` · handoffs/history/2026-12-21T003505Z-ev-cofres-l1s-visual.md · 20/12 21:35
 - `ev-cofres-l4-visual` · handoffs/history/2026-12-20T235434Z-ev-cofres-l4-visual.md · 20/12 20:54
 - `ev-monitoramento-de-video-l4-visual` · handoffs/history/2026-12-20T234125Z-ev-monitoramento-de-video-l4-visual.md · 20/12 20:41
@@ -191,6 +192,6 @@ Fora dos abertos: o /prime não lista. Gravar um handoff com o mesmo slug volta 
 
 ---
 
-Mais recente: `handoffs/history/2026-12-21T003505Z-ev-cofres-l1s-visual.md` — EV-cofres-l1s, fase visual 9:16 (20/12/2026)
+Mais recente: `handoffs/history/2026-12-21T011522Z-ev-cofres-l4s-visual.md` — ev-cofres-l4s-visual (fase visual do /explicavideo, teste do cofre / VeraCrypt)
 
 O conteúdo de cada trabalho fica no snapshot citado: abra o do assunto que for continuar (o /prime faz isso).
