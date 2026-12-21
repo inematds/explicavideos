@@ -3,6 +3,7 @@
 Cada linha é um assunto em andamento: leia o snapshot do assunto que for continuar. Gravado por handoff-grava.py.
 
 <!-- handoff-indice:inicio -->
+- `ev-confere-credito-l1-ficha` · handoffs/history/2026-12-21T145704Z-ev-confere-credito-l1-ficha.md · 21/12 11:57
 - `ev-ia-pensa-calada-l7s-ficha` · handoffs/history/2026-12-21T111912Z-ev-ia-pensa-calada-l7s-ficha.md · 21/12 08:19
 - `ev-ia-pensa-calada-l4s-ficha` · handoffs/history/2026-12-21T111345Z-ev-ia-pensa-calada-l4s-ficha.md · 21/12 08:13
 - `ev-ia-pensa-calada-l7-ficha` · handoffs/history/2026-12-21T110524Z-ev-ia-pensa-calada-l7-ficha.md · 21/12 08:05
@@ -162,7 +163,6 @@ Cada linha é um assunto em andamento: leia o snapshot do assunto que for contin
 - `ev-meta-ads-com-freio-lives3-visual` · handoffs/history/2026-12-19T130943Z-ev-meta-ads-com-freio-lives3-visual.md · 19/12 10:09
 - `ev-gptlive12-l7s-ficha` · handoffs/history/2026-12-19T041432Z-ev-gptlive12-l7s-ficha.md · 19/12 01:14
 - `ev-gptlive12-l4-ficha` · handoffs/history/2026-12-19T040408Z-ev-gptlive12-l4-ficha.md · 19/12 01:04
-- `ev-prompts10x-l8-visual` · handoffs/history/2026-12-18T121902Z-ev-prompts10x-l8-visual.md · 18/12 09:19
 <!-- handoff-indice:fim -->
 
 ## Parados (sem handoff há mais de 3 dias)
@@ -170,6 +170,7 @@ Cada linha é um assunto em andamento: leia o snapshot do assunto que for contin
 Fora dos abertos: o /prime não lista. Gravar um handoff com o mesmo slug volta o assunto para os abertos; `--fechado` tira daqui. Snapshots continuam em handoffs/history/.
 
 <!-- handoff-parados:inicio -->
+- `ev-prompts10x-l8-visual` · handoffs/history/2026-12-18T121902Z-ev-prompts10x-l8-visual.md · 18/12 09:19
 - `ev-prompts10x-l4-visual` · handoffs/history/2026-12-18T111630Z-ev-prompts10x-l4-visual.md · 18/12 08:16
 - `ev-prompts10x-l3-visual` · handoffs/history/2026-12-18T101641Z-ev-prompts10x-l3-visual.md · 18/12 07:16
 - `ev-prompts10x-l8-ficha` · handoffs/history/2026-12-18T053452Z-ev-prompts10x-l8-ficha.md · 18/12 02:34
@@ -213,6 +214,6 @@ Fora dos abertos: o /prime não lista. Gravar um handoff com o mesmo slug volta 
 
 ---
 
-Mais recente: `handoffs/history/2026-12-21T111912Z-ev-ia-pensa-calada-l7s-ficha.md` — ev-ia-pensa-calada-l7s-ficha (21/12/2026)
+Mais recente: `handoffs/history/2026-12-21T145704Z-ev-confere-credito-l1-ficha.md` — EV-confere-credito-l1, fase ficha (21/12/2026)
 
 O conteúdo de cada trabalho fica no snapshot citado: abra o do assunto que for continuar (o /prime faz isso).
