@@ -1,3 +1,4 @@
+- `ev-rm27-l1-visual` · handoffs/history/2026-12-21T021251Z-ev-rm27-l1-visual.md · 20/12 23:12
 - `ev-cofres-l4s-visual` · handoffs/history/2026-12-21T011522Z-ev-cofres-l4s-visual.md · 20/12 22:15
 - `ev-cofres-l1s-visual` · handoffs/history/2026-12-21T003505Z-ev-cofres-l1s-visual.md · 20/12 21:35
 - `ev-cofres-l4-visual` · handoffs/history/2026-12-20T235434Z-ev-cofres-l4-visual.md · 20/12 20:54
