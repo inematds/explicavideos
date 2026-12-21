@@ -3,6 +3,7 @@
 Cada linha é um assunto em andamento: leia o snapshot do assunto que for continuar. Gravado por handoff-grava.py.
 
 <!-- handoff-indice:inicio -->
+- `ev-rm27-l3-visual` · handoffs/history/2026-12-21T033123Z-ev-rm27-l3-visual.md · 21/12 00:31
 - `ev-revcruz-l1-visual` · handoffs/history/2026-12-21T025829Z-ev-revcruz-l1-visual.md · 20/12 23:58
 - `ev-governanca-l1-visual` · handoffs/history/2026-12-21T025142Z-ev-governanca-l1-visual.md · 20/12 23:51
 - `ev-rm27-l1-visual` · handoffs/history/2026-12-21T021251Z-ev-rm27-l1-visual.md · 20/12 23:12
@@ -151,7 +152,6 @@ Cada linha é um assunto em andamento: leia o snapshot do assunto que for contin
 - `ev-prompts10x-l4-ficha` · handoffs/history/2026-12-18T052822Z-ev-prompts10x-l4-ficha.md · 18/12 02:28
 - `ev-prompts10x-l3-ficha` · handoffs/history/2026-12-18T052124Z-ev-prompts10x-l3-ficha.md · 18/12 02:21
 - `ev-antigravitypc-l4-visual` · handoffs/history/2026-12-18T044054Z-ev-antigravitypc-l4-visual.md · 18/12 01:40
-- `ev-antigravitypc-l1-visual` · handoffs/history/2026-12-18T031347Z-ev-antigravitypc-l1-visual.md · 18/12 00:13
 <!-- handoff-indice:fim -->
 
 ## Parados (sem handoff há mais de 3 dias)
@@ -159,6 +159,7 @@ Cada linha é um assunto em andamento: leia o snapshot do assunto que for contin
 Fora dos abertos: o /prime não lista. Gravar um handoff com o mesmo slug volta o assunto para os abertos; `--fechado` tira daqui. Snapshots continuam em handoffs/history/.
 
 <!-- handoff-parados:inicio -->
+- `ev-antigravitypc-l1-visual` · handoffs/history/2026-12-18T031347Z-ev-antigravitypc-l1-visual.md · 18/12 00:13
 - `ev-ideiacomp-asas-visual` · handoffs/history/2026-12-17T095020Z-ev-ideiacomp-asas-visual.md · 17/12 06:50
 - `ev-ideiacomp-torta-visual` · handoffs/history/2026-12-17T090616Z-ev-ideiacomp-torta-visual.md · 17/12 06:06
 - `ev-openskylocal-l4-visual` · handoffs/history/2026-12-17T085359Z-ev-openskylocal-l4-visual.md · 17/12 05:53
@@ -195,6 +196,6 @@ Fora dos abertos: o /prime não lista. Gravar um handoff com o mesmo slug volta 
 
 ---
 
-Mais recente: `handoffs/history/2026-12-21T025829Z-ev-revcruz-l1-visual.md` — EV-revcruz-l1, fase visual (/explicavideo, 16:9 lives1)
+Mais recente: `handoffs/history/2026-12-21T033123Z-ev-rm27-l3-visual.md` — EV-rm27-l3 · fase visual ("Em que ano da IA você parou?", 16:9 viral, lives3)
 
 O conteúdo de cada trabalho fica no snapshot citado: abra o do assunto que for continuar (o /prime faz isso).

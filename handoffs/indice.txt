@@ -1,3 +1,4 @@
+- `ev-rm27-l3-visual` · handoffs/history/2026-12-21T033123Z-ev-rm27-l3-visual.md · 21/12 00:31
 - `ev-revcruz-l1-visual` · handoffs/history/2026-12-21T025829Z-ev-revcruz-l1-visual.md · 20/12 23:58
 - `ev-governanca-l1-visual` · handoffs/history/2026-12-21T025142Z-ev-governanca-l1-visual.md · 20/12 23:51
 - `ev-rm27-l1-visual` · handoffs/history/2026-12-21T021251Z-ev-rm27-l1-visual.md · 20/12 23:12
@@ -146,4 +147,3 @@
 - `ev-prompts10x-l4-ficha` · handoffs/history/2026-12-18T052822Z-ev-prompts10x-l4-ficha.md · 18/12 02:28
 - `ev-prompts10x-l3-ficha` · handoffs/history/2026-12-18T052124Z-ev-prompts10x-l3-ficha.md · 18/12 02:21
 - `ev-antigravitypc-l4-visual` · handoffs/history/2026-12-18T044054Z-ev-antigravitypc-l4-visual.md · 18/12 01:40
-- `ev-antigravitypc-l1-visual` · handoffs/history/2026-12-18T031347Z-ev-antigravitypc-l1-visual.md · 18/12 00:13
