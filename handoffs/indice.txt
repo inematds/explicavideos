@@ -1,3 +1,4 @@
+- `ev-ia-pensa-calada-l4s-ficha` · handoffs/history/2026-12-21T111210Z-ev-ia-pensa-calada-l4s-ficha.md · 21/12 08:12
 - `ev-ia-pensa-calada-l7-ficha` · handoffs/history/2026-12-21T110524Z-ev-ia-pensa-calada-l7-ficha.md · 21/12 08:05
 - `ev-ia-pensa-calada-l4-ficha` · handoffs/history/2026-12-21T105941Z-ev-ia-pensa-calada-l4-ficha.md · 21/12 07:59
 - `ev-fable-barato-lives3-visual` · handoffs/history/2026-12-21T090156Z-ev-fable-barato-lives3-visual.md · 21/12 06:01
@@ -7,7 +8,6 @@
 - `ev-revcruz-l7-visual` · handoffs/history/2026-12-21T051421Z-ev-revcruz-l7-visual.md · 21/12 02:14
 - `ev-ia-pensa-calada-l7s-ficha` · handoffs/history/2026-12-21T050342Z-ev-ia-pensa-calada-l7s-ficha.md · 21/12 02:03
 - `ev-governanca-l1s-visual` · handoffs/history/2026-12-21T045948Z-ev-governanca-l1s-visual.md · 21/12 01:59
-- `ev-ia-pensa-calada-l4s-ficha` · handoffs/history/2026-12-21T045539Z-ev-ia-pensa-calada-l4s-ficha.md · 21/12 01:55
 - `ev-exbneg-l1s-ficha` · handoffs/history/2026-12-21T043358Z-ev-exbneg-l1s-ficha.md · 21/12 01:33
 - `ev-exbneg-l11-ficha` · handoffs/history/2026-12-21T042859Z-ev-exbneg-l11-ficha.md · 21/12 01:28
 - `ev-exbneg-l3-ficha` · handoffs/history/2026-12-21T042348Z-ev-exbneg-l3-ficha.md · 21/12 01:23
