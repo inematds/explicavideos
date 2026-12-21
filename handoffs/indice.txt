@@ -1,4 +1,4 @@
-- `ev-confere-credito-l1-ficha` · handoffs/history/2026-12-21T145704Z-ev-confere-credito-l1-ficha.md · 21/12 11:57
+- `ev-confere-credito-l1-ficha` · handoffs/history/2026-12-21T145736Z-ev-confere-credito-l1-ficha.md · 21/12 11:57
 - `ev-ia-pensa-calada-l7s-ficha` · handoffs/history/2026-12-21T111912Z-ev-ia-pensa-calada-l7s-ficha.md · 21/12 08:19
 - `ev-ia-pensa-calada-l4s-ficha` · handoffs/history/2026-12-21T111345Z-ev-ia-pensa-calada-l4s-ficha.md · 21/12 08:13
 - `ev-ia-pensa-calada-l7-ficha` · handoffs/history/2026-12-21T110524Z-ev-ia-pensa-calada-l7-ficha.md · 21/12 08:05
