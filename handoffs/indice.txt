@@ -1,4 +1,4 @@
-- `ev-exbneg-l1-ficha` · handoffs/history/2026-12-21T041928Z-ev-exbneg-l1-ficha.md · 21/12 01:19
+- `ev-exbneg-l1-ficha` · handoffs/history/2026-12-21T042007Z-ev-exbneg-l1-ficha.md · 21/12 01:20
 - `ev-governanca-l7-visual` · handoffs/history/2026-12-21T041006Z-ev-governanca-l7-visual.md · 21/12 01:10
 - `ev-revcruz-l4-visual` · handoffs/history/2026-12-21T040127Z-ev-revcruz-l4-visual.md · 21/12 01:01
 - `ev-220ini-l1-visual` · handoffs/history/2026-12-21T033812Z-ev-220ini-l1-visual.md · 21/12 00:38
