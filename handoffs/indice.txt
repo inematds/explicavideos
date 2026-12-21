@@ -1,3 +1,4 @@
+- `ev-escala-5x2-l1-ficha` · handoffs/history/2026-12-21T160120Z-ev-escala-5x2-l1-ficha.md · 21/12 13:01
 - `ev-decisao-que-sobrevive-l3-ficha` · handoffs/history/2026-12-21T151118Z-ev-decisao-que-sobrevive-l3-ficha.md · 21/12 12:11
 - `ev-confere-credito-l4-ficha` · handoffs/history/2026-12-21T150302Z-ev-confere-credito-l4-ficha.md · 21/12 12:03
 - `ev-confere-credito-l1-ficha` · handoffs/history/2026-12-21T145747Z-ev-confere-credito-l1-ficha.md · 21/12 11:57
