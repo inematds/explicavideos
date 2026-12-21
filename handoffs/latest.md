@@ -3,6 +3,7 @@
 Cada linha é um assunto em andamento: leia o snapshot do assunto que for continuar. Gravado por handoff-grava.py.
 
 <!-- handoff-indice:inicio -->
+- `ev-ia-pensa-calada-l4s-ficha` · handoffs/history/2026-12-21T045539Z-ev-ia-pensa-calada-l4s-ficha.md · 21/12 01:55
 - `ev-exbneg-l1s-ficha` · handoffs/history/2026-12-21T043358Z-ev-exbneg-l1s-ficha.md · 21/12 01:33
 - `ev-exbneg-l11-ficha` · handoffs/history/2026-12-21T042859Z-ev-exbneg-l11-ficha.md · 21/12 01:28
 - `ev-exbneg-l3-ficha` · handoffs/history/2026-12-21T042348Z-ev-exbneg-l3-ficha.md · 21/12 01:23
@@ -158,7 +159,6 @@ Cada linha é um assunto em andamento: leia o snapshot do assunto que for contin
 - `ev-prompts10x-l8-ficha` · handoffs/history/2026-12-18T053452Z-ev-prompts10x-l8-ficha.md · 18/12 02:34
 - `ev-prompts10x-l4-ficha` · handoffs/history/2026-12-18T052822Z-ev-prompts10x-l4-ficha.md · 18/12 02:28
 - `ev-prompts10x-l3-ficha` · handoffs/history/2026-12-18T052124Z-ev-prompts10x-l3-ficha.md · 18/12 02:21
-- `ev-antigravitypc-l4-visual` · handoffs/history/2026-12-18T044054Z-ev-antigravitypc-l4-visual.md · 18/12 01:40
 <!-- handoff-indice:fim -->
 
 ## Parados (sem handoff há mais de 3 dias)
@@ -166,6 +166,7 @@ Cada linha é um assunto em andamento: leia o snapshot do assunto que for contin
 Fora dos abertos: o /prime não lista. Gravar um handoff com o mesmo slug volta o assunto para os abertos; `--fechado` tira daqui. Snapshots continuam em handoffs/history/.
 
 <!-- handoff-parados:inicio -->
+- `ev-antigravitypc-l4-visual` · handoffs/history/2026-12-18T044054Z-ev-antigravitypc-l4-visual.md · 18/12 01:40
 - `ev-antigravitypc-l1-visual` · handoffs/history/2026-12-18T031347Z-ev-antigravitypc-l1-visual.md · 18/12 00:13
 - `ev-ideiacomp-asas-visual` · handoffs/history/2026-12-17T095020Z-ev-ideiacomp-asas-visual.md · 17/12 06:50
 - `ev-ideiacomp-torta-visual` · handoffs/history/2026-12-17T090616Z-ev-ideiacomp-torta-visual.md · 17/12 06:06
@@ -203,6 +204,6 @@ Fora dos abertos: o /prime não lista. Gravar um handoff com o mesmo slug volta 
 
 ---
 
-Mais recente: `handoffs/history/2026-12-21T043358Z-ev-exbneg-l1s-ficha.md` — ev-exbneg-l1s-ficha (fase "ficha" do /explicavideo, EV-exbneg-l1s)
+Mais recente: `handoffs/history/2026-12-21T045539Z-ev-ia-pensa-calada-l4s-ficha.md` — ev-ia-pensa-calada-l4s-ficha (21/12/2026)
 
 O conteúdo de cada trabalho fica no snapshot citado: abra o do assunto que for continuar (o /prime faz isso).
