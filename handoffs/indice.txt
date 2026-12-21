@@ -1,3 +1,4 @@
+- `ev-governanca-l1s-visual` · handoffs/history/2026-12-21T045948Z-ev-governanca-l1s-visual.md · 21/12 01:59
 - `ev-ia-pensa-calada-l4s-ficha` · handoffs/history/2026-12-21T045539Z-ev-ia-pensa-calada-l4s-ficha.md · 21/12 01:55
 - `ev-exbneg-l1s-ficha` · handoffs/history/2026-12-21T043358Z-ev-exbneg-l1s-ficha.md · 21/12 01:33
 - `ev-exbneg-l11-ficha` · handoffs/history/2026-12-21T042859Z-ev-exbneg-l11-ficha.md · 21/12 01:28
