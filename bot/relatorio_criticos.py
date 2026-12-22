@@ -366,21 +366,20 @@ def le_voto(texto):
 
 
 def registra_voto(texto, dia=None):
-    arqs = sorted(GUARDA.glob("*.votar.json"))
-    arq = GUARDA / f"{dia}.votar.json" if dia else (arqs[-1] if arqs else None)
-    lista = ler(arq) if arq else []
-    dados_voto = le_voto(str(texto))
-    if not lista or not dados_voto:
+    arqs = sorted(GUARDA.glob("*.votar.json"), reverse=True)
+    do_dia = GUARDA / f"{dia}.votar.json" if dia else (arqs[0] if arqs else None)
+    lista, lidos = ler(do_dia) if do_dia else [], le_voto(str(texto))
+    if not lista or not lidos:
         sys.exit("não achei os vídeos desse dia" if not lista else 'não entendi o voto; formato: "1 sim, 2 não confuso, 3 sim"')
-    dia = arq.name[:10]
-    for n, publicaria, motivo in dados_voto:
-        i = next((k for k, v in enumerate(lista, 1) if n in (k, v["msg"])), None)
-        if not i:
-            print(f"{n}: não está na lista de {dia} (tem 1 a {len(lista)}, ou msg {', '.join(str(v['msg']) for v in lista)})")
+    por_msg = {v["msg"]: (a.name[:10], k, v) for a in reversed(arqs) for k, v in enumerate(ler(a), 1)}   # nº da mensagem vale de qualquer dia
+    for n, publicaria, motivo in lidos:
+        achado = (do_dia.name[:10], n, lista[n - 1]) if 1 <= n <= len(lista) else por_msg.get(n)
+        if not achado:
+            print(f"{n}: não achei (a lista de {do_dia.name[:10]} vai de 1 a {len(lista)}, ou msg {', '.join(str(v['msg']) for v in lista)})")
             continue
-        v = lista[i - 1]
+        d, i, v = achado
         with open(GUARDA / "votos.jsonl", "a") as f:
-            f.write(json.dumps({"dia": dia, "n": i, "id": v["id"], "msg": v["msg"], "item": v["item"], "publicaria": publicaria,
+            f.write(json.dumps({"dia": d, "n": i, "id": v["id"], "msg": v["msg"], "item": v["item"], "publicaria": publicaria,
                                 "motivo": motivo, "notas": v["notas"], "regua": v["regua"], "problemas": v["problemas"],
                                 "quando": time.strftime("%Y-%m-%d %H:%M:%S")}, ensure_ascii=False) + "\n")
         print(f"{i}) {curto(v['titulo'], 60)}: {'publicaria' if publicaria else 'não publicaria'}{f' ({motivo})' if motivo else ''}"

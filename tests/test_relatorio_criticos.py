@@ -120,3 +120,27 @@ def test_de_fora_diz_o_motivo_e_entrega_em_curso_nao_e_alarme(tmp_path, monkeypa
     vs = [peca("rodando", 1), peca("parou", 5), peca("falhou", 1, "Falhou em parte\n- 9x16 · lives1: NÃO publicado (sem cota)\n")]
     assert [v["estado"] for v in vs] == ["terminando", "de fora", "de fora"]
     assert {o["id"]: o["motivo"] for o in rc.de_fora(vs)} == {"parou": "a entrega parou antes de publicar", "falhou": "sem cota"}
+
+
+def test_voto_pelo_numero_da_mensagem_vale_para_lista_de_outro_dia(tmp_path):
+    (tmp_path / "2026-12-22.votar.json").write_text(json.dumps([video(1), video(2)]))
+    (tmp_path / "2026-12-23.votar.json").write_text(json.dumps([video(7), video(8)]))
+    rc.registra_voto("6002 sim, 1 sim")
+    assert [(v["dia"], v["n"], v["id"]) for v in rc.votos()] == [("2026-12-22", 2, "v2"), ("2026-12-23", 1, "v7")]
+
+
+def test_critico_travado_e_morto_com_os_filhos(tmp_path, monkeypatch):
+    import os, subprocess, time
+    monkeypatch.undo()                                   # aqui o subprocess tem de ser o de verdade
+    (tmp_path / "engine/v2").mkdir(parents=True)
+    (tmp_path / "engine/v2/critico_visual.py").write_text(
+        "import subprocess, sys, pathlib\nf = subprocess.Popen(['sleep', '60'])\n"
+        f"pathlib.Path({str(tmp_path / 'filho')!r}).write_text(str(f.pid))\nf.wait()\n")
+    monkeypatch.setattr(rc, "EV", tmp_path)
+    monkeypatch.setattr(rc, "TETO", 1.5)
+    t0 = time.time()
+    rc.um_visual(tmp_path / "v/entrega/v.mp4")
+    assert time.time() - t0 < 10
+    time.sleep(0.3)
+    estado = subprocess.run(["ps", "-o", "stat=", "-p", (tmp_path / "filho").read_text()], capture_output=True, text=True).stdout.strip()
+    assert estado in ("", "Z") or estado.startswith("Z")   # o neto (o claude -p) não fica rodando sozinho
