@@ -98,7 +98,8 @@ def gemini(audio,language,modelo):
  seg=lambda x:float(str(x or '0s').rstrip('s'))
  ws=[a for s in d.get('steps') or [] for c in s.get('content') or [] for a in c.get('annotations') or [] if a.get('type')=='word_info' and (a.get('text') or '').strip()]
  if any(a.get('end_offset') is None for a in ws):raise RuntimeError('Gemini devolveu palavra sem tempo')
- words=[{'word':a['text'].strip(),'start':seg(a.get('start_offset')),'end':seg(a['end_offset'])} for a in ws]
+ words=[]   # início ausente = 0 na 1ª palavra; depois, o fim da anterior
+ for a in ws:words.append({'word':a['text'].strip(),'start':seg(a['start_offset']) if a.get('start_offset') else words[-1]['end'] if words else 0.0,'end':seg(a['end_offset'])})
  return {'text':' '.join(w['word'] for w in words),'language':language,'duration':words[-1]['end'] if words else 0,'words':words,'transcriber':'gemini '+modelo}
 def groq(audio,language,modelo):
  secret=chave('GROQ_API_KEY')
