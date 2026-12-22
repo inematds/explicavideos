@@ -1,3 +1,4 @@
+- `ev-carteira-em-simulacao-l4-ficha` · handoffs/history/2026-12-22T092327Z-ev-carteira-em-simulacao-l4-ficha.md · 22/12 06:23
 - `ev-ia-faculdade-lives3-ficha` · handoffs/history/2026-12-22T091231Z-ev-ia-faculdade-lives3-ficha.md · 22/12 06:12
 - `ev-hover2-l8s-ficha` · handoffs/history/2026-12-22T085911Z-ev-hover2-l8s-ficha.md · 22/12 05:59
 - `ev-hover2-l1s-ficha` · handoffs/history/2026-12-22T085139Z-ev-hover2-l1s-ficha.md · 22/12 05:51
