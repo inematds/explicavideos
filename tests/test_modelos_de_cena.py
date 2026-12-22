@@ -37,9 +37,12 @@ class ModelosDeCena(unittest.TestCase):
         self.roda('prepare.py')
         (self.pasta / 'scene-02.html').write_text('ajustada à mão')
         (self.pasta / 'scene-03.html').unlink()
+        quadro = self.t / 'saida/STORYBOARD-PT.md'
+        quadro.write_text('ajustado à mão')
         self.roda('-c', 'from build_scene_templates import gerar; gerar(so_faltantes=True)')
         self.assertEqual((self.pasta / 'scene-02.html').read_text(), 'ajustada à mão')
         self.assertTrue((self.pasta / 'scene-03.html').exists())
+        self.assertEqual(quadro.read_text(), 'ajustado à mão')
 
 
 if __name__ == '__main__':
