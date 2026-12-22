@@ -9,13 +9,16 @@
 //    some da tela antes da foto. Visto o 429 com a página ainda no editor, sai com código 5 e chama
 //    `heygen-cota-confere.py --bloqueio <titulo>` (aviso 🟥 no v3 + retomada no continua). HEYGEN_SIMULA_COTA=1
 //    responde o 429 dentro do navegador, para testar sem gastar nada.
-// Código 5 = "nada foi gerado, pode religar quando a cota voltar". Escape: HEYGEN_COTA_IGNORA=1 pula a trava.
+// 3. teto de LOTE (Nei, 22/12/2026): no máximo 75 envios de lote em 24 h; o resto da cota fica para as edições diárias, que
+//    nunca são barradas aqui. Conta e regra em ~/projetos/wifi/scripts/heygen_teto.py; os barrados voltam pelo continua.
+// Código 5 = "nada foi gerado, pode religar quando a cota voltar". Escape: HEYGEN_COTA_IGNORA=1 pula as travas.
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
 const HOME = process.env.HOME;
 const ESTADO = `${HOME}/.cache/inemaccbot/heygen-cota.json`;
 const VIGIA = `${HOME}/projetos/wifi/scripts/heygen-cota-confere.py`;
+const TETO = `${HOME}/projetos/wifi/scripts/heygen_teto.py`;
 const VALIDADE_S = 24 * 3600;
 
 export function bloqueioAberto() {
@@ -35,9 +38,17 @@ function avisarVigia(titulo) {
 export function travaAntesDeAbrir(titulo) {
   if (titulo.startsWith('TESTE-COTA-') || process.env.HEYGEN_COTA_IGNORA === '1') return;
   const e = bloqueioAberto();
-  if (!e) return;
+  if (!e) return barrarLoteAcimaDoTeto(titulo);
   console.log('VIGIA COTA', avisarVigia(titulo));
   console.error(`ERRO: COTA_DIARIA — cota diária do estúdio HeyGen esgotada desde ${e.bloqueio_txt || '?'}; "${titulo}" nem foi aberto, nada enviado; o vigia avisa 🟥 no v3 quando voltar, aí pode religar`);
+  process.exit(5);
+}
+
+// Só o código 5 barra: sem o script, com erro ou demora, o envio segue como antes.
+function barrarLoteAcimaDoTeto(titulo) {
+  const r = spawnSync('python3', [TETO, 'pode', titulo], { encoding: 'utf8', timeout: 90_000 });
+  if (r.status !== 5) return;
+  console.error(`ERRO: ${(r.stdout || 'TETO_LOTE').trim().replace(/\n/g, '; ')}; "${titulo}" nem foi aberto, nada enviado`);
   process.exit(5);
 }
 
