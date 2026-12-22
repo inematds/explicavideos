@@ -14,6 +14,11 @@ Uso: critico_visual.py <video.mp4> [--pasta=<produção com pedido.json e roteir
 Grava <saida>/visual-<nome>.json, os quadros em <saida>/visual-quadros/ e uma linha em
 explicavideos/registro-critico-visual.jsonl. VISUAL_VOTOS leituras (padrão 1: custa 1 `claude -p` por vídeo, pela
 assinatura). Mesmo vídeo já julgado (hash dos quadros) não chama de novo.
+
+RÉGUA 2 (Nei, 22/12/2026: "às vezes o escurecido não tem impacto algum, é imagem em tons mais escuros, que humanos nem
+notariam"): só é defeito o que uma pessoa notaria vendo uma vez no celular. Com a régua 1, 52 de 53 vídeos saíam com "texto
+ilegível"; das 24 anotações sorteadas, 9 uma pessoa notaria. Cada quadro virou um par (t e t+0,7 s) na mesma imagem: o que
+só aparece num dos dois é transição. O registro leva "regua" para as duas séries não se misturarem.
 """
 import hashlib
 import json
@@ -28,11 +33,14 @@ V2 = Path(__file__).resolve().parent
 REGISTRO = V2.parents[1] / "registro-critico-visual.jsonl"
 VOTOS = max(1, int(os.environ.get("VISUAL_VOTOS", "1")))
 QUADROS = 10
+REGUA = 2
+PAR = 0.7   # segundos entre os dois momentos de cada imagem
 
 PONTOS = {
-    "texto_legivel": "todo texto na tela (manchete, legenda, rótulo) é grande e com contraste para ler no celular, "
-                     "e nenhum texto sai cortado na borda",
-    "sem_sobreposicao": "nenhum texto cobre outro texto, o rosto do avatar ou a parte importante da imagem",
+    "texto_legivel": "dá para ler no celular tudo o que a pessoa PRECISA ler (manchete, legenda e o trecho que a fala ou "
+                     "a marcação amarela aponta), e nenhuma palavra sai cortada na borda",
+    "sem_sobreposicao": "nenhuma letra cai em cima de outra letra a ponto de atrapalhar a leitura, nem cobre o rosto do "
+                        "avatar ou o ponto da imagem de que a fala trata",
     "manchete_curta": "manchete e títulos na tela são curtos (até ~3 linhas), não um parágrafo com cara de texto",
     "imagem_acompanha": "a imagem de cada momento mostra o que a fala diz ali (a foto acompanha a fala; não é "
                         "genérica nem de outro assunto)",
@@ -56,11 +64,20 @@ PONTOS = {
 }
 
 PEDIDO = """Você confere o ACABAMENTO VISUAL de um vídeo curto pronto para publicar: imagem e layout, não o roteiro.
-Seja exigente como um editor de vídeo: o dono do canal já reprovou vídeos por texto cortado, texto por cima da
-etiqueta, manchete com cara de parágrafo, foto que não acompanha a fala, cena de IA num fato real e capa que não
-combina com a chamada.
+O dono do canal já reprovou vídeos por texto cortado, texto por cima da etiqueta, manchete com cara de parágrafo, foto que
+não acompanha a fala, cena de IA num fato real e capa que não combina com a chamada.
 
-Leia com a ferramenta Read cada quadro abaixo (o segundo do vídeo está no nome do arquivo):
+RÉGUA DO DONO, vale para todos os pontos: só é defeito o que uma pessoa NOTARIA vendo o vídeo uma vez, no celular, em
+velocidade normal. Julgue como quem assiste, não como quem procura erro.
+- NÃO é defeito: imagem em tom mais escuro, fundo apagado, foto ou print escurecido atrás da manchete, texto pequeno de
+  fundo que ninguém precisa ler.
+- É defeito: não dar para ler justamente o que a fala ou a marcação amarela está apontando; letra em cima de letra;
+  palavra cortada; imagem errada, deformada ou com letras inventadas.
+- Cada imagem traz DOIS momentos do vídeo com 0,7 s de diferença ({ordem}). Só conta o que aparece nos dois. Telas
+  misturadas, texto pela metade ou fundo preto num deles é transição ou animação: ignore.
+- Na dúvida se a pessoa notaria, não anote. Vídeo sem problema tem a lista vazia.
+
+Leia com a ferramenta Read cada imagem abaixo (o segundo do vídeo está no nome do arquivo):
 {quadros}
 Formato: {formato}, {dur:.0f} s. Título: {titulo}
 
@@ -73,8 +90,9 @@ Antes dos pontos, em "oferta", diga em uma frase, sem copiar o título: o que o 
 Responda true/false para cada ponto:
 {pontos}
 
-Liste os problemas que você viu, cada um com o segundo, o que está errado e como corrigir (concreto).
-Nota 0–10 para o acabamento visual (5 = amador, 7 = publicável, 9 = caprichado).
+Liste os problemas que uma pessoa notaria, cada um com o segundo, o que está errado e como corrigir (concreto).
+Nota 0–10 para o acabamento visual (4 = o visual faz a pessoa largar o vídeo, 6 = ela nota defeito mais de uma vez,
+8 = no máximo um defeito pequeno, 10 = nada a notar).
 
 Responda SÓ com JSON numa linha:
 {{"oferta": "<uma frase>", {campos}, "problemas": [{{"t": <s>, "ponto": "<chave>", "o_que": "...", "corrigir": "..."}}], "nota": 0-10, "resumo": "<uma frase>"}}"""
@@ -92,11 +110,14 @@ def quadros(video, saida):
     pasta = saida / "visual-quadros"
     pasta.mkdir(parents=True, exist_ok=True)
     escala = "scale=540:-2" if vertical else "scale=960:-2"   # legível: o qa_viral usa ~180 px no 9:16
+    junta = "hstack" if vertical else "vstack"   # o par vira uma imagem só: mais Reads estourariam o --max-turns
     ts = [0.5] + [dur * (i + 0.5) / (QUADROS - 1) for i in range(QUADROS - 1)]
     arqs = []
     for t in ts:
         a = pasta / f"q-{t:05.1f}s.jpg"
-        sh("ffmpeg", "-v", "error", "-y", "-ss", f"{t:.2f}", "-i", str(video), "-frames:v", "1", "-vf", escala,
+        sh("ffmpeg", "-v", "error", "-y", "-ss", f"{t:.2f}", "-i", str(video),
+           "-ss", f"{max(0, min(t + PAR, dur - 0.1)):.2f}", "-i", str(video), "-filter_complex",
+           f"[0:v]{escala}[a];[1:v]{escala}[b];[a][b]{junta}=inputs=2[o]", "-map", "[o]", "-frames:v", "1",
            "-q:v", "3", str(a))
         if a.exists():
             arqs.append(a)
@@ -161,6 +182,8 @@ def main():
     if c.get("hash") != h:
         pedido = PEDIDO.format(quadros="\n".join(f"- {a}" for a in arqs), dur=dur,
                                formato="vertical 9:16" if vertical else "horizontal 16:9",
+                               ordem="à esquerda o primeiro, à direita o seguinte" if vertical else
+                                     "em cima o primeiro, embaixo o seguinte",
                                titulo=ped.get("titulo") or video.stem,
                                pedido=str(ped.get("pedido") or "(não informado)")[:2000], fala=fala_de(pasta),
                                pontos="\n".join(f"{i}. {k}: {t}?" for i, (k, t) in enumerate(PONTOS.items(), 1)),
@@ -170,12 +193,12 @@ def main():
         except Exception as e:
             print(f"crítico visual sem resposta (só registra, não barra): {str(e)[:240]}")
             sys.exit(0)
-        c["hash"] = h
+        c["hash"], c["regua"] = h, REGUA
         arq.write_text(json.dumps(c, ensure_ascii=False, indent=1))
         try:
             with open(REGISTRO, "a") as f:
                 f.write(json.dumps({"data": time.strftime("%Y-%m-%d %H:%M:%S"), "video": str(video), "id": ped.get("id"),
-                                    "nota": c["nota"], "oferta": c["oferta"], **{k: c.get(k) for k in PONTOS},
+                                    "regua": REGUA, "nota": c["nota"], "oferta": c["oferta"], **{k: c.get(k) for k in PONTOS},
                                     "problemas": c["problemas"], "resumo": c["resumo"]}, ensure_ascii=False) + "\n")
         except OSError:
             pass
