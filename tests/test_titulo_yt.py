@@ -17,16 +17,19 @@ def test_o_caso_que_perdeu_o_video_cabe_inteiro():
 
 
 @pytest.mark.parametrize("fmt, titulo, esperado", [
-    # sai o parêntese inteiro, nunca metade dele
-    ("9x16", "Pare de torcer para a IA não apagar nada: MCP 2 na prática mostra ela perguntando antes (grátis)",
+    # não cabe com a etiqueta: fica o título inteiro, com o nome do kit
+    ("9x16", "Você não consegue mais ler o que a IA pensa: confira o que o seu agente fez (kit IA pensa calada)",
+     "Você não consegue mais ler o que a IA pensa: confira o que o seu agente fez (kit IA pensa calada)"),
+    # com o 16:9 no mesmo pedido, a etiqueta fica e o título encurta: sai o parêntese inteiro, nunca metade dele
+    ("par", "Pare de torcer para a IA não apagar nada: MCP 2 na prática mostra ela perguntando antes (grátis)",
      "Pare de torcer para a IA não apagar nada: MCP 2 na prática mostra ela perguntando antes #shorts"),
-    ("9x16", "Seu SaaS vai ser copiado: ensine a equipe e não vire plantão (kit consultoria evolução, grátis)",
+    ("par", "Seu SaaS vai ser copiado: ensine a equipe e não vire plantão (kit consultoria evolução, grátis)",
      "Seu SaaS vai ser copiado: ensine a equipe e não vire plantão #shorts"),
     # termina na pausa e guarda o nome
-    ("9x16", "Quer que o Google e as IAs saibam da sua empresa sem comprar link? Rede INEMA, guia e kit grátis",
+    ("par", "Quer que o Google e as IAs saibam da sua empresa sem comprar link? Rede INEMA, guia e kit grátis",
      "Quer que o Google e as IAs saibam da sua empresa sem comprar link? Rede INEMA #shorts"),
     # sem pausa boa: corta entre palavras e não deixa preposição pendurada
-    ("9x16", "Sua automação deveria parar aqui: o Portão das 5 perguntas confere o passo anterior antes do clique",
+    ("par", "Sua automação deveria parar aqui: o Portão das 5 perguntas confere o passo anterior antes do clique",
      "Sua automação deveria parar aqui: o Portão das 5 perguntas confere o passo anterior #shorts"),
     # a etiqueta não dobra
     ("9x16", "Quem confere o que a IA fez? Revisão cruzada para quem não programa (1 de 5 → 5 de 5) #shorts",
@@ -37,14 +40,14 @@ def test_o_caso_que_perdeu_o_video_cabe_inteiro():
     ("16x9", "Título curto", "Título curto"),
 ])
 def test_casos_reais(fmt, titulo, esperado):
-    assert titulo_yt(titulo, fmt) == esperado
+    assert titulo_yt(titulo, "9x16" if fmt == "par" else fmt, fmt == "par") == esperado
 
 
 @pytest.mark.parametrize("n", range(80, 140))
 def test_nunca_passa_do_limite_nem_quebra_acento(n):
     t = ("ação é grátis à noite, são três opções " * 6)[:n].strip()
-    for fmt in ("16x9", "9x16"):
-        r = titulo_yt(t, fmt)
+    for fmt, par in (("16x9", False), ("9x16", False), ("9x16", True)):
+        r = titulo_yt(t, fmt, par)
         assert len(r) <= 100
         r.encode("utf-8")
         base = r.removesuffix(" #shorts")

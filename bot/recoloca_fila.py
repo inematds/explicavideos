@@ -106,7 +106,7 @@ def recoloca(o, descricao=None, tags="", limite=300):
         if not antigo.exists():
             antigo.write_bytes(o["log"].read_bytes())
         capa = o["pasta"] / "entrega/thumb.jpg"
-        cmd = [str(X3), "enviar-arquivo", str(o["video"]), "--canal", o["canal"], "--titulo", titulo_yt(o["titulo"], o["fmt"]),
+        cmd = [str(X3), "enviar-arquivo", str(o["video"]), "--canal", o["canal"], "--titulo", titulo_yt(o["titulo"], o["fmt"], len(ped.get("formatos") or []) > 1),
                "--contexto", str(ped.get("contexto_yt") or ""), *contexto_extra(o["id"]), "--quando", "fila",
                "--origem", f"explicavideo/{o['id']}-{o['fmt']}"]
         cmd += ["--capa", str(capa)] if o["fmt"] == "16x9" and capa.exists() else []
@@ -116,7 +116,9 @@ def recoloca(o, descricao=None, tags="", limite=300):
             texto = (r.stdout + r.stderr).strip()
         except subprocess.TimeoutExpired:
             texto = f"timed out: o x3 não respondeu em {limite} s"
+        quando = o["log"].stat().st_mtime
         o["log"].write_text(texto + "\n")
+        os.utime(o["log"], (quando, quando))   # a idade é a da 1ª falha: senão ele some do aviso e nunca sai da janela de 7 dias
         achado = re.search(r"na fila: item (\d+)", texto)
         item = achado and achado.group(1)
         o["motivo"] = motivo_de(o["log"])

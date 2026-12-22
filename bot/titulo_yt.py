@@ -5,10 +5,11 @@ Até 22/12/2026 o entrega.sh usava `cut -c1-91`, que conta BYTES: cada acento va
 ("roda no seu computador, grát #shorts", 53 títulos em 30 dias) e, quando o corte caía dentro do acento, o x3 quebrava
 com UnicodeEncodeError e o vídeo nem entrava na fila (dois Shorts perdidos em 20 e 21/12).
 
-O 9:16 leva sempre " #shorts": além da etiqueta, é o que diferencia o título dele do 16:9 no mesmo canal
-(o yt-pubx barra título repetido, FALHAS 07/11). Se não couber tudo, quem encurta é o título, numa pausa natural.
+No 9:16, título inteiro vale mais que a etiqueta: se " #shorts" não couber, ela sai (o YouTube reconhece o Short pelo formato,
+e a descrição já leva #Shorts), porque encurtar tiraria o nome do kit (D20). Só quando a mesma produção também tem o 16:9
+(`par`) a etiqueta fica e o título encurta: é o que diferencia os dois no canal (o yt-pubx barra título repetido, FALHAS 07/11).
 
-Uso: titulo_yt.py <16x9|9x16> "<título>"
+Uso: titulo_yt.py <16x9|9x16> "<título>" [par]
 """
 import re
 import sys
@@ -52,15 +53,17 @@ def encurta(t, limite):
     return limpa(corte, soltas=True) or t[:limite]
 
 
-def titulo_yt(titulo, formato):
+def titulo_yt(titulo, formato, par=False):
     t = " ".join(str(titulo).split())
     if formato != "9x16":
         return encurta(t, LIMITE)
     t = re.sub(r"(\s*#shorts?\b)+\s*$", "", t, flags=re.I)
+    if not par and len(t) > LIMITE - len(ETIQUETA):
+        return encurta(t, LIMITE)
     return encurta(t, LIMITE - len(ETIQUETA)) + ETIQUETA
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("16x9", "9x16"):
+    if len(sys.argv) not in (3, 4) or sys.argv[1] not in ("16x9", "9x16"):
         sys.exit(__doc__.strip().splitlines()[-1])
-    print(titulo_yt(sys.argv[2], sys.argv[1]))
+    print(titulo_yt(sys.argv[2], sys.argv[1], sys.argv[3:] == ["par"]))

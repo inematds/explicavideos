@@ -43,7 +43,7 @@ WIFI = Path.home() / "projetos/wifi"
 X3 = Path.home() / "projetos/yt-pub-x3/data/x3.db"
 GUARDA = Path.home() / ".local/share/explicavideos/relatorios"
 LIMITE_MSG = 3800
-PARALELO, ORCAMENTO, TETO = 2, 35 * 60, 300   # críticos visuais ao mesmo tempo; segundos para começar o último; teto de cada um
+PARALELO, ORCAMENTO, TETO = 1, 35 * 60, 300   # críticos visuais ao mesmo tempo (2 só depois de medir: em 21/12 o pico foi 1,9 de 2 GB); segundos para começar o último; teto de cada um
 CURTO = 60        # segundos: até aqui o vídeo cabe na manhã do Nei
 META_VOTOS = 30   # teste às cegas pedido em wifi/revisor-falhas-analise-2026-12-12.md
 

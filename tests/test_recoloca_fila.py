@@ -83,7 +83,7 @@ def test_codex_sem_credito_para_na_segunda_e_nao_perde_o_motivo(mundo):
     (mundo.x3 / "resposta.txt").write_text(CODEX)
     assert rf.rodada() == []
     assert len(chamadas(mundo)) == 2
-    assert len(rf.orfaos(minimo=0)) == 4
+    assert len(rf.orfaos()) == 4                     # os que acabaram de falhar continuam no aviso da mesma manhã
 
 
 def test_descricao_pronta_dispensa_o_codex(mundo):
