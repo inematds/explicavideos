@@ -84,4 +84,5 @@ def prepare():
  manifest.write_text(json.dumps(jobs,ensure_ascii=False,indent=2))
  (ROOT/'BRIEF.md').write_text('---\nworkflow: general-video\nflow: automation\nstoryboard: no\n---\n# OSWork completo\nReutilizar estilo aprovado Astra e OSWork Quick. Avatar Nei, voz INEMATIME, HeyGen Avatar III via assinatura, 1080p, legendas reais. Narração sem música para clareza. Fontes e cobertura em docs/. Publicar após verificação e avisar bot v3.\n')
  print(json.dumps({'blocks':len(jobs),'scenes':len(scenes),'topics':len(coverage),'chars':sum(b['chars'] for b in jobs)}))
+ from build_scene_templates import gerar;gerar(so_faltantes=True)  # sem os modelos a montagem caía horas depois (22/12/2026)
 if __name__=='__main__':prepare()

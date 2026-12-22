@@ -51,7 +51,9 @@ def build(lang,part,preview=False):
  hosts=[]
  for i,s in enumerate(scenes):
   number=block['scenes'][i];ident=f'scene-{number:02d}';length=round(starts[i+1]-starts[i],3)
-  original=(ROOT/f'templates/{lang}/{ident}.html').read_text()
+  modelo=ROOT/f'templates/{lang}/{ident}.html'
+  if not modelo.exists():from build_scene_templates import gerar;gerar(so_faltantes=True)  # preparo antigo ou feito à mão
+  original=modelo.read_text()
   # Preserve approved scene motion, replacing only timing and copy.
   script=re.search(r'<script>(.*?)</script>',original,re.S).group(1)
   oldduration=float(re.search(r'data-duration="([\d.]+)"',original).group(1))
