@@ -69,16 +69,38 @@
     }
   };
 
+  // Um escuro só (35%), com furo em tudo que já foi marcado (22/12/2026). Antes cada marcador tinha a própria sombra sobre a
+  // tela inteira: elas somavam e, com 4 ou mais, apagavam o print e o próprio texto marcado.
+  function foco(ms, id) {
+    const furos = ms.map((m) => `<rect x="${m.x * 100}%" y="${m.y * 100}%" width="${m.w * 100}%" height="${m.h * 100}%" rx="14" fill="#000"/>`).join('');
+    return `<svg width="100%" height="100%"><mask id="${id}"><rect width="100%" height="100%" fill="#fff"/>${furos}</mask>`
+      + `<rect width="100%" height="100%" fill="#000" fill-opacity=".35" mask="url(#${id})"/></svg>`;
+  }
+
   // foto — imagem em tela cheia com movimento, manchete opcional e destaques nas deixas
   P.foto = function (box, s, c) {
     const t = def(s.at, c.T0 + 0.05);
     bleed(box, s, c, t, { dark: !!s.titulo });
+    const ms = (s.marcas || []).slice().sort((a, b) => a.at - b.at);
+    const passos = [];   // marcadores que chegam juntos (frase em duas linhas) dividem o mesmo escuro
+    ms.forEach((m, i) => {
+      const u = passos[passos.length - 1];
+      if (u && m.at - u.ate < 0.36) Object.assign(u, { ate: m.at, fim: i });
+      else passos.push({ de: m.at, ate: m.at, fim: i });
+    });
+    passos.forEach((p, i) => {
+      const luz = h(box, 'div', 'vr-luz', '', foco(ms.slice(0, p.fim + 1), `luz-${c.S.n}-${Math.round(t * 1000)}-${i}`));
+      c.tl.fromTo(luz, { opacity: 0 }, { opacity: 1, duration: 0.35 }, p.de);
+      if (passos[i + 1]) c.tl.to(luz, { opacity: 0, duration: 0.35 }, passos[i + 1].de);
+    });
     corte(box, c, t);
     if (s.tag) { const tg = h(box, 'div', 'vr-tag', '', esc(s.tag)); c.tl.fromTo(tg, { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.35, ease: 'power3.out' }, t + 0.1); }
     if (s.titulo) manchete(box, s.titulo, def(s.titulo_at, t + 0.2), c, 'low', `font-size:${s.size || fs(s.titulo, 118, 70, 10, 40)}px`);
-    (s.marcas || []).forEach((m) => {
+    ms.forEach((m) => {
       const b = h(box, 'div', 'vr-marca', `left:${m.x * 100}%;top:${m.y * 100}%;width:${m.w * 100}%;height:${m.h * 100}%`, m.txt ? `<b>${esc(m.txt)}</b>` : '');
       c.tl.fromTo(b, { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2)' }, m.at);
+      const prox = ms.find((k) => k.at > m.at + 0.6);   // a caixa antiga perde força quando o olhar vai para a próxima
+      if (prox) c.tl.fromTo(b, { filter: 'brightness(1)' }, { filter: 'brightness(.6)', duration: 0.35, immediateRender: false }, prox.at);   // brilho, não transparência: a etiqueta fica opaca
     });
   };
 
