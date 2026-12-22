@@ -93,6 +93,11 @@
   .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:.3em .8em;font-size:.78rem;color:var(--mut);margin:0 4px}
 
 .step>div,.card{min-width:0}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}@media(max-width:600px){nav .wrap{height:auto;min-height:60px;flex-wrap:wrap;gap:10px;padding-top:10px;padding-bottom:10px}nav .links{gap:10px}.hero h1{overflow-wrap:anywhere}}
+  /* mapa "O que gasta IA" (#custos): no celular cada etapa vira um bloco */
+  #custos .tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px} #custos table{width:100%;border-collapse:collapse;font-size:.92rem}
+  #custos th,#custos td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top} #custos tr:last-child td{border-bottom:none}
+  #custos th{font-family:Sora;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--amb);background:var(--bg2)} #custos code{overflow-wrap:anywhere}
+  @media(max-width:540px){#custos tr:first-child{display:none} #custos tr{display:block;padding:12px 14px;border-bottom:1px solid var(--line)} #custos tr:last-child{border-bottom:none} #custos td{display:block;padding:1px 0;border:0} #custos td:first-child{font-family:Sora;font-weight:700}}
 </style>
 <link href="https://inematds.github.io/explicavideos/guia/" hreflang="pt-BR" rel="alternate"/><link href="https://inematds.github.io/explicavideos/guia/en/" hreflang="en" rel="alternate"/><link href="https://inematds.github.io/explicavideos/guia/es/" hreflang="es" rel="alternate"/></head>
 <body><div class="inema-lang" style="position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;gap:2px;padding:4px;border-radius:10px;background:rgba(12,12,16,.82);border:1px solid rgba(226,162,59,.45);font:600 12px/1 Sora,Inter,system-ui,sans-serif;backdrop-filter:blur(8px)" translate="no"><a href="./" hreflang="pt-BR" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#1a1206;background:#E2A23B">PT</a><a href="en/" hreflang="en" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#e9e9ee">EN</a><a href="es/" hreflang="es" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#e9e9ee">ES</a></div>
@@ -151,6 +156,34 @@
 <!-- ...quantas etapas o fluxo tiver... -->
 </div>
 </div></section>
+<section id="custos"><div class="wrap">
+  <span class="chip">O que gasta IA</span>
+  <h2>Onde entra IA, onde é só programa e onde tem API</h2>
+  <p class="sub">No caminho normal, fazer um vídeo não gera cobrança de IA por chamada: a IA de texto e imagem roda nas assinaturas do Claude e do Codex, e o avatar, na do HeyGen. O resto são programas na sua máquina e serviços de entrega.</p>
+  <div class="grid g3">
+    <div class="card"><h3>🧠 IA por assinatura</h3><p>Pesquisa, escreve o roteiro, dá nota, cria avatar e imagens, planeja as cenas e escreve a descrição. Gasta a cota, o limite de uso que já vem no seu plano.</p></div>
+    <div class="card"><h3>⚙️ Programa na sua máquina</h3><p>Junta fotos e vídeos do assunto, acha o tempo de cada palavra, anima as cenas, põe a trilha e confere defeitos. Usa só o seu computador.</p></div>
+    <div class="card"><h3>🔌 API de serviço</h3><p>Baixa o avatar pronto, publica no YouTube e avisa no Telegram. Há uma transcrição por API externa no código, fora do caminho normal.</p></div>
+  </div>
+  <div class="tw" style="margin-top:26px"><table>
+    <tr><th>Etapa</th><th>Quem faz</th><th>O que gasta</th><th>Onde se troca o modelo</th></tr>
+    <tr><td>Pesquisa, plano e roteiro</td><td>🧠 Claude; Codex se o bot usar</td><td class="mut">cota da assinatura</td><td>pelo bot: <code>INEMA_CLAUDE_TOPO</code> ou <code>INEMA_CODEX_TOPO</code>; no terminal: o modelo da sessão aberta</td></tr>
+    <tr><td>Fotos e vídeos reais do assunto</td><td>⚙️ Programa</td><td class="mut">nada de IA, só internet</td><td>não usa modelo</td></tr>
+    <tr><td>Conferência do plano e da chamada</td><td>⚙️ Programa</td><td class="mut">nada</td><td>não usa modelo</td></tr>
+    <tr><td>Críticos da chamada, da manchete da capa e do vídeo pronto</td><td>🧠 Codex ou Claude, conforme a configuração</td><td class="mut">cota da assinatura; 3 leituras na chamada e 3 no vídeo</td><td><code>INEMA_CRITICO_MOTOR</code> escolhe quem julga e <code>INEMA_CRITICO_MODELO</code>, o modelo; a reserva está fixa no código</td></tr>
+    <tr><td>Avatar e voz</td><td>🧠 HeyGen cria, 🔌 API baixa</td><td class="mut">cota da assinatura do HeyGen</td><td>não se aplica. Avatar e voz vêm do molde salvo no estúdio</td></tr>
+    <tr><td>Transcrição com o tempo das palavras</td><td>⚙️ Whisper local</td><td class="mut">placa de vídeo ou processador</td><td><code>whisper_model</code>, na configuração do vídeo; sem ele, vale o valor fixo no código</td></tr>
+    <tr><td>Transcrição por API (só se faltar <code>transcriber</code> na configuração do vídeo)</td><td>🔌 API da Groq</td><td class="mut"><b>paga por uso</b>, conforme a sua conta</td><td>modelo fixo no código</td></tr>
+    <tr><td>Roteiro visual das cenas</td><td>🧠 Claude; Codex se o bot usar</td><td class="mut">cota da assinatura</td><td>pelo bot: <code>INEMA_CLAUDE_TOPO</code> ou <code>INEMA_CODEX_TOPO</code>; no terminal: o modelo da sessão aberta</td></tr>
+    <tr><td>Capa e imagens</td><td>🧠 Codex</td><td class="mut">cota da assinatura</td><td><code>INEMA_CODEX_IMAGEM</code>, que o <code>modelos.sh aplicar</code> copia para o <code>model</code> do Codex</td></tr>
+    <tr><td>Animação, render, trilha e conferência técnica</td><td>⚙️ Programa</td><td class="mut">tempo de máquina</td><td>não usa modelo</td></tr>
+    <tr><td>Descrição e tags do YouTube</td><td>🧠 Codex</td><td class="mut">cota da assinatura</td><td><code>metadados</code>, no <code>ia.yaml</code> do yt-pubx</td></tr>
+    <tr><td>Publicação e avisos</td><td>🔌 API do YouTube e do Telegram</td><td class="mut">não gasta IA; o YouTube tem limite por dia</td><td>não usa modelo</td></tr>
+    <tr><td>Versão em inglês ou espanhol, opcional</td><td>🧠 Tradutor central, fora deste projeto</td><td class="mut">cota da assinatura</td><td><code>INEMA_TRADUCAO_MOTOR</code> e <code>INEMA_TRADUCAO_MODELO</code></td></tr>
+  </table></div>
+  <p class="mut" style="margin-top:16px">Os nomes que começam com <code>INEMA_</code> ficam em <code>~/.config/inema/modelos.env</code>; <code>whisper_model</code>, na configuração de cada vídeo; <code>metadados</code>, em <code>~/.config/yt-pubx/ia.yaml</code>. Estão fixos no código o crítico reserva e o modelo padrão do Whisper. Atenção: a configuração de exemplo que o <code>explica.py</code> abre por padrão não tem <code>transcriber</code>, então ela usa a API da Groq.</p>
+</div></section>
+
 <section id="pre"><div class="wrap">
 <span class="chip">Pré-requisitos</span>
 <h2>Ambiente de produção</h2>
