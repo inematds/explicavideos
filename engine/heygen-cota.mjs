@@ -46,6 +46,7 @@ export function travaAntesDeAbrir(titulo) {
 
 // Só o código 5 barra: sem o script, com erro ou demora, o envio segue como antes.
 function barrarLoteAcimaDoTeto(titulo) {
+  if (process.argv.includes('--seco')) return;   // ensaio não envia: não gasta vaga
   const r = spawnSync('python3', [TETO, 'pode', titulo], { encoding: 'utf8', timeout: 90_000 });
   if (r.status !== 5) return;
   console.error(`ERRO: ${(r.stdout || 'TETO_LOTE').trim().replace(/\n/g, '; ')}; "${titulo}" nem foi aberto, nada enviado`);
