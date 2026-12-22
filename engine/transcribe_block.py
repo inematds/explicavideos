@@ -3,10 +3,10 @@ import json,subprocess,os,sys,time
 from pathlib import Path
 import requests
 from settings import ROOT,REPO,CFG,LANGUAGES
-# Quem transcreve é a variável central (Nei, 22/12/2026): INEMA_TRANSCRICAO_MOTOR (whisper-local | groq), _MODELO e _RESERVA, no
+# Quem transcreve é a variável central (Nei, 22/12/2026): INEMA_TRANSCRICAO_MOTOR (whisper-local | groq | gemini), _MODELO e _RESERVA, no
 # ambiente ou no ~/.config/inema/modelos.env (painel do exb). Reserva vazia = falhou, para. Sem a variável, vale o "transcriber" da
 # config e, sem ele, o Whisper local: a Groq (serviço externo, pode cobrar) nunca entra por omissão.
-MODELO_PADRAO={'whisper-local':'large-v3','groq':'whisper-large-v3'}
+MODELO_PADRAO={'whisper-local':'large-v3','groq':'whisper-large-v3','gemini':'gemini-transcribe-1'}
 def central(nome):
  if nome in os.environ:return os.environ[nome].strip()
  p=Path(os.environ.get('INEMA_MODELOS_ENV') or Path.home()/'.config/inema/modelos.env')
@@ -25,7 +25,7 @@ def plano():
  if reserva:
   m,_,mod=reserva.partition(':');r.append((m,mod or MODELO_PADRAO.get(m,'')))
  for m,_ in r:
-  if m not in ('whisper-local','groq','residente'):raise ValueError('Motor de transcrição desconhecido: '+repr(m))
+  if m not in ('whisper-local','groq','gemini','residente'):raise ValueError('Motor de transcrição desconhecido: '+repr(m))
  return r
 def local(audio,language,modelo='large-v3'):
  """Whisper on this machine; one process at a time (GB10 unified memory)."""
@@ -79,14 +79,29 @@ def corrigir(d):
   if m and m.group(2).lower() in fix:w['word']=m.group(1)+fix[m.group(2).lower()]+m.group(3)
  d['text']=' '.join(w['word'] for w in d.get('words',[]))
  return d
-def groq(audio,language,modelo):
- secret=None
+def chave(nome):
  for p in [Path.home()/'projetos/openpcbotv2/.env',Path.home()/'projetos/wifi/.env']:
   if not p.exists():continue
   for line in p.read_text().splitlines():
-   if line.startswith('GROQ_API_KEY='):secret=line.split('=',1)[1].strip().strip('\"\'');break
-  if secret:break
- assert secret,'Missing runtime credential'
+   v=line.split('=',1)[1].strip().strip('\"\'') if line.startswith(nome+'=') else ''
+   if v:return v
+ raise RuntimeError('Missing runtime credential: '+nome)
+def gemini(audio,language,modelo):
+ """Interactions API, https://ai.google.dev/gemini-api/docs/transcribe (22/12/2026): palavras em word_info, tempo em texto ("1.2s")."""
+ import base64
+ cfg={'mode':{'type':'verbatim','timestamp_granularities':['word']},'language_codes':[{'pt':'pt-BR','en':'en-US','es':'es-419'}.get(language,language)]}
+ r=requests.post('https://generativelanguage.googleapis.com/v1beta/interactions',headers={'x-goog-api-key':chave('GEMINI_API_KEY')},timeout=1800,json={
+  'model':modelo,'input':[{'type':'audio','data':base64.b64encode(audio.read_bytes()).decode(),'mime_type':'audio/mp3'}],'generation_config':{'transcription_config':cfg}})
+ if r.status_code!=200:raise RuntimeError('Gemini HTTP '+str(r.status_code)+': '+r.text[:200])
+ d=r.json()
+ if d.get('status')!='completed':raise RuntimeError('Gemini não concluiu: '+str(d.get('status')))
+ seg=lambda x:float(str(x or '0s').rstrip('s'))
+ ws=[a for s in d.get('steps') or [] for c in s.get('content') or [] for a in c.get('annotations') or [] if a.get('type')=='word_info' and (a.get('text') or '').strip()]
+ if any(a.get('end_offset') is None for a in ws):raise RuntimeError('Gemini devolveu palavra sem tempo')
+ words=[{'word':a['text'].strip(),'start':seg(a.get('start_offset')),'end':seg(a['end_offset'])} for a in ws]
+ return {'text':' '.join(w['word'] for w in words),'language':language,'duration':words[-1]['end'] if words else 0,'words':words,'transcriber':'gemini '+modelo}
+def groq(audio,language,modelo):
+ secret=chave('GROQ_API_KEY')
  for attempt in range(3):
   with audio.open('rb') as f:
    r=requests.post('https://api.groq.com/openai/v1/audio/transcriptions',headers={'Authorization':'Bearer '+secret},files={'file':(audio.name,f,'audio/mpeg')},data={'model':modelo,'language':language,'response_format':'verbose_json','timestamp_granularities[]':'word'},timeout=180)
@@ -95,7 +110,7 @@ def groq(audio,language,modelo):
   time.sleep(20)
  r.raise_for_status();return {**r.json(),'transcriber':'groq '+modelo}
 def por_motor(motor,modelo,audio,language):
- d=residente(audio,language) if motor=='residente' else groq(audio,language,modelo) if motor=='groq' else local(audio,language,modelo)
+ d=residente(audio,language) if motor=='residente' else groq(audio,language,modelo) if motor=='groq' else gemini(audio,language,modelo) if motor=='gemini' else local(audio,language,modelo)
  d=corrigir(d);assert len(d.get('words',[]))>=CFG.get('min_words',30 if CFG.get('reel_profile') else 100),'Incomplete transcript'
  return d
 def transcribe(key,language):

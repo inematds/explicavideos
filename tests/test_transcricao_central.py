@@ -66,3 +66,24 @@ def test_falhou_com_reserva_definida(tmp_path, monkeypatch):
     monkeypatch.setattr(t, "groq", lambda a, l, m: {"text": m, "words": [{"word": "oi", "start": 0, "end": 1}]})
     assert t.transcribe("b01", "pt")["text"] == "m2"
     assert json.loads((tmp_path / "verification/transcript-b01.json").read_text())["text"] == "m2"
+
+
+def test_gemini_como_reserva(tmp_path, monkeypatch):
+    t = _mod(tmp_path, monkeypatch, "INEMA_TRANSCRICAO_RESERVA=gemini")
+    assert t.plano()[1] == ("gemini", "gemini-transcribe-1")
+    anot = [{"type": "word_info", "text": "oi", "start_offset": "0s", "end_offset": "0.450s"},
+            {"type": "word_info", "text": "Nei", "start_offset": "0.5s", "end_offset": "1s"}]
+    pedido = {}
+
+    class R:
+        status_code = 200
+        json = staticmethod(lambda: {"status": "completed", "steps": [{"content": [{"annotations": anot}]}]})
+
+    monkeypatch.setattr(t, "local", _falha)
+    monkeypatch.setattr(t, "chave", lambda n: "x")
+    monkeypatch.setattr(t.requests, "post", lambda url, **k: pedido.update(k["json"]) or R)
+    (tmp_path / "assets").mkdir(exist_ok=True)
+    (tmp_path / "assets/nei-b01.mp3").write_bytes(b"mp3")
+    d = t.transcribe("b01", "pt")
+    assert d["words"][0] == {"word": "oi", "start": 0.0, "end": 0.45} and d["transcriber"] == "gemini gemini-transcribe-1"
+    assert pedido["generation_config"]["transcription_config"]["language_codes"] == ["pt-BR"]

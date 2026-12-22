@@ -23,6 +23,22 @@ FMT = {"16x9": "horizontal 16:9 (1536x864 ou próximo)", "9x16": "vertical 9:16 
 ENV = {**os.environ, "PATH": f"{Path.home()}/.npm-global/bin:{os.environ.get('PATH', '')}"}
 
 
+RESERVA = Path(os.environ.get("INEMA_IMAGEM_CMD") or Path.home() / "projetos/wifi/scripts/inema-imagem")
+
+
+def reserva(nome, item, out):
+    """O Codex falhou: usa a reserva DEFINIDA em INEMA_IMAGEM_RESERVA (Nei, 22/12/2026). "" = não há reserva para esta imagem.
+    Só imagem sem texto: capa, manchete e cena com texto entre aspas continuam só no Codex (os outros geradores erram letra)."""
+    if nome.startswith("capa") or item.get("manchete") or re.search(r'["\u201c\u201d]', item["cena"]) or not RESERVA.exists():
+        return ""
+    r = subprocess.run([str(RESERVA), "-o", str(out), "--formato", item.get("fmt", "16x9")],
+                       input="Fotojornalismo documental fotorrealista, luz neutra. " + item["cena"], capture_output=True, text=True, timeout=2400)
+    if r.returncode:
+        print(f"{nome}: {(r.stderr or r.stdout).strip()[-200:]}", flush=True)
+        return ""
+    return "OK pela reserva"
+
+
 def gera(media, nome, item):
     out = media / f"{nome}.png"
     if out.exists():
@@ -34,11 +50,11 @@ def gera(media, nome, item):
                            input=BASE.format(fmt=FMT[item.get("fmt", "16x9")], cena=item["cena"]), cwd=d,
                            capture_output=True, text=True, timeout=1500, env=ENV)
     except subprocess.TimeoutExpired:
-        return nome, "FALHOU (25 min sem imagem)"
+        return nome, reserva(nome, item, out) or "FALHOU (25 min sem imagem)"
     if (d / "arte.png").exists():
         os.replace(d / "arte.png", out)
         return nome, "OK"
-    return nome, "FALHOU " + (r.stderr or r.stdout)[-300:].replace("\n", " ")
+    return nome, reserva(nome, item, out) or "FALHOU " + (r.stderr or r.stdout)[-300:].replace("\n", " ")
 
 
 # Trava (Nei, 01/12/2026: "NÃO TROQUE NO ESCURO… isso não vende para ninguém"): antes de desenhar a capa, o crítico
