@@ -93,6 +93,11 @@
   .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:.3em .8em;font-size:.78rem;color:var(--mut);margin:0 4px}
 
 .step>div,.card{min-width:0}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}@media(max-width:600px){nav .wrap{height:auto;min-height:60px;flex-wrap:wrap;gap:10px;padding-top:10px;padding-bottom:10px}nav .links{gap:10px}.hero h1{overflow-wrap:anywhere}}
+  /* mapa "O que gasta IA" (#custos): no celular cada etapa vira um bloco */
+  #custos .tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px} #custos table{width:100%;border-collapse:collapse;font-size:.92rem}
+  #custos th,#custos td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top} #custos tr:last-child td{border-bottom:none}
+  #custos th{font-family:Sora;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--amb);background:var(--bg2)} #custos code{overflow-wrap:anywhere}
+  @media(max-width:540px){#custos tr:first-child{display:none} #custos tr{display:block;padding:12px 14px;border-bottom:1px solid var(--line)} #custos tr:last-child{border-bottom:none} #custos td{display:block;padding:1px 0;border:0} #custos td:first-child{font-family:Sora;font-weight:700}}
 </style>
 <link href="https://inematds.github.io/explicavideos/guia/" hreflang="pt-BR" rel="alternate"/><link href="https://inematds.github.io/explicavideos/guia/en/" hreflang="en" rel="alternate"/><link href="https://inematds.github.io/explicavideos/guia/es/" hreflang="es" rel="alternate"/></head>
 <body><div class="inema-lang" style="position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;gap:2px;padding:4px;border-radius:10px;background:rgba(12,12,16,.82);border:1px solid rgba(226,162,59,.45);font:600 12px/1 Sora,Inter,system-ui,sans-serif;backdrop-filter:blur(8px)" translate="no"><a href="../" hreflang="pt-BR" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#e9e9ee">PT</a><a href="../en/" hreflang="en" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#e9e9ee">EN</a><a href="./" hreflang="es" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#1a1206;background:#E2A23B">ES</a></div>
@@ -151,6 +156,34 @@
 <!-- ...quantas etapas o fluxo tiver... -->
 </div>
 </div></section>
+<section id="custos"><div class="wrap">
+  <span class="chip">Qué consume cuota de IA</span>
+  <h2>Dónde se usa IA, dónde basta un programa y dónde se usa una API</h2>
+  <p class="sub">En el flujo habitual, crear un video no genera cargos por cada llamada a la IA. La IA para texto e imágenes funciona con las suscripciones de Claude y Codex, y el avatar se genera con la de HeyGen. El resto se hace con programas en tu computadora y servicios de distribución.</p>
+  <div class="grid g3">
+    <div class="card"><h3>🧠 IA por suscripción</h3><p>Investiga, escribe el guion, califica el contenido, crea el avatar y las imágenes, planea las escenas y redacta la descripción. Consume parte de la cuota de uso que incluye tu plan.</p></div>
+    <div class="card"><h3>⚙️ Programa en tu computadora</h3><p>Reúne fotos y videos sobre el tema, identifica cuándo se dice cada palabra, anima las escenas, agrega la música y revisa si hay fallas. Solo usa tu computadora.</p></div>
+    <div class="card"><h3>🔌 API de servicio</h3><p>Descarga el avatar terminado, publica en YouTube y avisa por Telegram. El código incluye una opción para transcribir con una API externa, fuera del flujo habitual.</p></div>
+  </div>
+  <div class="tw" style="margin-top:26px"><table>
+    <tr><th>Etapa</th><th>Quién la hace</th><th>Qué consume</th><th>Dónde se cambia el modelo</th></tr>
+    <tr><td>Investigación, plan y guion</td><td>🧠 Claude o Codex si el bot usa Codex</td><td class="mut">cuota de la suscripción</td><td>en el bot, mediante <code>INEMA_CLAUDE_TOPO</code> o <code>INEMA_CODEX_TOPO</code>. En la terminal se usa el modelo de la sesión abierta</td></tr>
+    <tr><td>Fotos y videos reales sobre el tema</td><td>⚙️ Programa</td><td class="mut">solo usa internet</td><td>no usa modelo</td></tr>
+    <tr><td>Revisión del plan y de la frase de apertura</td><td>⚙️ Programa</td><td class="mut">nada</td><td>no usa modelo</td></tr>
+    <tr><td>Evaluación de la frase de apertura, del título de la portada y del video terminado</td><td>🧠 Codex o Claude, según la configuración</td><td class="mut">cuota de la suscripción, con 3 revisiones de la frase de apertura y 3 del video</td><td><code>INEMA_CRITICO_MOTOR</code> define quién evalúa y <code>INEMA_CRITICO_MODELO</code> define qué modelo usa. El evaluador de respaldo está fijado en el código</td></tr>
+    <tr><td>Avatar y voz</td><td>🧠 HeyGen los crea y la 🔌 API los descarga</td><td class="mut">cuota de la suscripción de HeyGen</td><td>No aplica. El avatar y la voz se toman de la plantilla guardada en el estudio</td></tr>
+    <tr><td>Transcripción con marcas de tiempo por palabra</td><td>⚙️ Whisper local</td><td class="mut">tarjeta gráfica o procesador</td><td><code>whisper_model</code> en la configuración del video. Si falta, se usa el valor fijado en el código</td></tr>
+    <tr><td>Transcripción por API (solo si falta <code>transcriber</code> en la configuración del video)</td><td>🔌 API de Groq</td><td class="mut"><b>pagas por uso</b>, según tu cuenta</td><td>modelo fijado en el código</td></tr>
+    <tr><td>Guion visual de las escenas</td><td>🧠 Claude o Codex si el bot usa Codex</td><td class="mut">cuota de la suscripción</td><td>en el bot, mediante <code>INEMA_CLAUDE_TOPO</code> o <code>INEMA_CODEX_TOPO</code>. En la terminal se usa el modelo de la sesión abierta</td></tr>
+    <tr><td>Portada e imágenes</td><td>🧠 Codex</td><td class="mut">cuota de la suscripción</td><td><code>INEMA_CODEX_IMAGEM</code>, cuyo valor <code>modelos.sh aplicar</code> copia al campo <code>model</code> de Codex</td></tr>
+    <tr><td>Animación, renderizado, música y revisión técnica</td><td>⚙️ Programa</td><td class="mut">tiempo de procesamiento en tu computadora</td><td>no usa modelo</td></tr>
+    <tr><td>Descripción y etiquetas de YouTube</td><td>🧠 Codex</td><td class="mut">cuota de la suscripción</td><td><code>metadados</code> en el archivo <code>ia.yaml</code> de yt-pubx</td></tr>
+    <tr><td>Publicación y avisos</td><td>🔌 API de YouTube y de Telegram</td><td class="mut">no consume cuota de IA. YouTube tiene un límite diario</td><td>no usa modelo</td></tr>
+    <tr><td>Versión opcional en inglés o español</td><td>🧠 Traductor central, fuera de este proyecto</td><td class="mut">cuota de la suscripción</td><td><code>INEMA_TRADUCAO_MOTOR</code> y <code>INEMA_TRADUCAO_MODELO</code></td></tr>
+  </table></div>
+  <p class="mut" style="margin-top:16px">Los nombres que empiezan con <code>INEMA_</code> están en <code>~/.config/inema/modelos.env</code>. Encontrarás <code>whisper_model</code> en la configuración de cada video y <code>metadados</code> en <code>~/.config/yt-pubx/ia.yaml</code>. El evaluador de respaldo y el modelo predeterminado de Whisper están fijados en el código. Ten en cuenta que la configuración de ejemplo que abre <code>explica.py</code> de forma predeterminada no incluye <code>transcriber</code>, así que usa la API de Groq.</p>
+</div></section>
+
 <section id="pre"><div class="wrap">
 <span class="chip">Requisitos previos</span>
 <h2>Entorno de producción</h2>

@@ -93,6 +93,11 @@
   .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:.3em .8em;font-size:.78rem;color:var(--mut);margin:0 4px}
 
 .step>div,.card{min-width:0}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}@media(max-width:600px){nav .wrap{height:auto;min-height:60px;flex-wrap:wrap;gap:10px;padding-top:10px;padding-bottom:10px}nav .links{gap:10px}.hero h1{overflow-wrap:anywhere}}
+  /* mapa "O que gasta IA" (#custos): no celular cada etapa vira um bloco */
+  #custos .tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px} #custos table{width:100%;border-collapse:collapse;font-size:.92rem}
+  #custos th,#custos td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top} #custos tr:last-child td{border-bottom:none}
+  #custos th{font-family:Sora;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--amb);background:var(--bg2)} #custos code{overflow-wrap:anywhere}
+  @media(max-width:540px){#custos tr:first-child{display:none} #custos tr{display:block;padding:12px 14px;border-bottom:1px solid var(--line)} #custos tr:last-child{border-bottom:none} #custos td{display:block;padding:1px 0;border:0} #custos td:first-child{font-family:Sora;font-weight:700}}
 </style>
 <link href="https://inematds.github.io/explicavideos/guia/" hreflang="pt-BR" rel="alternate"/><link href="https://inematds.github.io/explicavideos/guia/en/" hreflang="en" rel="alternate"/><link href="https://inematds.github.io/explicavideos/guia/es/" hreflang="es" rel="alternate"/></head>
 <body><div class="inema-lang" style="position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;gap:2px;padding:4px;border-radius:10px;background:rgba(12,12,16,.82);border:1px solid rgba(226,162,59,.45);font:600 12px/1 Sora,Inter,system-ui,sans-serif;backdrop-filter:blur(8px)" translate="no"><a href="../" hreflang="pt-BR" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#e9e9ee">PT</a><a href="./" hreflang="en" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#1a1206;background:#E2A23B">EN</a><a href="../es/" hreflang="es" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#e9e9ee">ES</a></div>
@@ -151,6 +156,34 @@
 <!-- ...quantas etapas o fluxo tiver... -->
 </div>
 </div></section>
+<section id="custos"><div class="wrap">
+  <span class="chip">What uses your AI quota</span>
+  <h2>Where AI, local software, and APIs come in</h2>
+  <p class="sub">In the usual workflow, making a video incurs no per-request AI charges. Your Claude and Codex subscriptions cover the text and image AI, and your HeyGen subscription covers the avatar. The remaining steps use software on your computer and delivery services.</p>
+  <div class="grid g3">
+    <div class="card"><h3>🧠 Subscription-based AI</h3><p>It does the research, writes the script, assigns scores, creates the avatar and images, plans the scenes, and writes the description. This counts toward your quota, the usage limit included in your plan.</p></div>
+    <div class="card"><h3>⚙️ Software on your computer</h3><p>It gathers photos and videos on the topic, finds when each word is spoken, animates the scenes, adds the soundtrack, and checks for problems. It runs entirely on your computer.</p></div>
+    <div class="card"><h3>🔌 Service APIs</h3><p>They download the finished avatar video, publish the video to YouTube, and send a notification on Telegram. The code also supports transcription through an external API outside the usual workflow.</p></div>
+  </div>
+  <div class="tw" style="margin-top:26px"><table>
+    <tr><th>Step</th><th>What handles it</th><th>What it uses</th><th>Where to change the model</th></tr>
+    <tr><td>Research, planning, and scriptwriting</td><td>🧠 Claude or Codex if the bot is set to use it</td><td class="mut">subscription quota</td><td>Set <code>INEMA_CLAUDE_TOPO</code> or <code>INEMA_CODEX_TOPO</code> for the bot. In the terminal, it uses the model from the current session.</td></tr>
+    <tr><td>Real photos and videos on the topic</td><td>⚙️ Software</td><td class="mut">internet access only</td><td>no model used</td></tr>
+    <tr><td>Checking the plan and opening hook</td><td>⚙️ Software</td><td class="mut">nothing</td><td>no model used</td></tr>
+    <tr><td>Reviews of the opening hook, cover headline, and finished video</td><td>🧠 Codex or Claude, depending on the settings</td><td class="mut">subscription quota, with 3 reviews of the hook and 3 of the video</td><td><code>INEMA_CRITICO_MOTOR</code> selects the reviewer, and <code>INEMA_CRITICO_MODELO</code> selects the model. The fallback reviewer is hardcoded.</td></tr>
+    <tr><td>Avatar and voice</td><td>🧠 HeyGen creates the avatar video, and the 🔌 API downloads it</td><td class="mut">HeyGen subscription quota</td><td>The avatar and voice come from the template saved in the studio.</td></tr>
+    <tr><td>Transcription with word-level timestamps</td><td>⚙️ Whisper running locally</td><td class="mut">GPU or CPU</td><td>Set <code>whisper_model</code> in the video settings. If omitted, it uses the hardcoded default.</td></tr>
+    <tr><td>Transcription via API (only if <code>transcriber</code> is missing from the video settings)</td><td>🔌 Groq API</td><td class="mut"><b>pay per use</b>, depending on your account</td><td>the model is hardcoded</td></tr>
+    <tr><td>Visual script for the scenes</td><td>🧠 Claude or Codex if the bot is set to use it</td><td class="mut">subscription quota</td><td>Set <code>INEMA_CLAUDE_TOPO</code> or <code>INEMA_CODEX_TOPO</code> for the bot. In the terminal, it uses the model from the current session.</td></tr>
+    <tr><td>Cover and images</td><td>🧠 Codex</td><td class="mut">subscription quota</td><td><code>INEMA_CODEX_IMAGEM</code>, which <code>modelos.sh aplicar</code> copies to the Codex <code>model</code> setting</td></tr>
+    <tr><td>Animation, rendering, soundtrack, and technical checks</td><td>⚙️ Software</td><td class="mut">processing time on your computer</td><td>no model used</td></tr>
+    <tr><td>YouTube description and tags</td><td>🧠 Codex</td><td class="mut">subscription quota</td><td><code>metadados</code> in the yt-pubx <code>ia.yaml</code> file</td></tr>
+    <tr><td>Publishing and notifications</td><td>🔌 YouTube and Telegram APIs</td><td class="mut">no AI quota used. YouTube has a daily limit.</td><td>no model used</td></tr>
+    <tr><td>Optional English or Spanish version</td><td>🧠 Central translation tool, outside this project</td><td class="mut">subscription quota</td><td><code>INEMA_TRADUCAO_MOTOR</code> and <code>INEMA_TRADUCAO_MODELO</code></td></tr>
+  </table></div>
+  <p class="mut" style="margin-top:16px">Settings that start with <code>INEMA_</code> are in <code>~/.config/inema/modelos.env</code>. Each video has its own <code>whisper_model</code> setting, and <code>metadados</code> is in <code>~/.config/yt-pubx/ia.yaml</code>. The fallback reviewer and the default Whisper model are hardcoded. The example configuration that <code>explica.py</code> opens by default leaves out <code>transcriber</code>, so it uses the Groq API.</p>
+</div></section>
+
 <section id="pre"><div class="wrap">
 <span class="chip">Prerequisites</span>
 <h2>Production environment</h2>
