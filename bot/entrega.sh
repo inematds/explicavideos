@@ -94,7 +94,7 @@ for cfg in "$B/v2.json" "$B/v2-916.json"; do
       THUMB=(--sem-thumb); [ $FMT = 16x9 ] && THUMB=(); [ $FMT = 16x9 ] && [ -s "$OUT/media/capa.png" ] && {
         ffmpeg -v error -y -i "$OUT/media/capa.png" -vf scale=1280:720 -q:v 3 "$E/thumb.jpg" && THUMB=(--thumb "$E/thumb.jpg"); }
       if [ -n "${SEM_ENVIO:-}" ]; then echo "[ensaio] yt-pubx publicar $F --canal $C"; YID=ENSAIO; else
-        TF=$(echo "$TIT" | cut -c1-100); [ $FMT = 9x16 ] && TF="$(echo "$TIT" | cut -c1-91) #shorts"  # título próprio: o yt-pubx barra título repetido (FALHAS 07/11)
+        TF=$(python3 "$EV/bot/titulo_yt.py" "$FMT" "$TIT") || TF=$TIT  # até 100 caracteres, frase inteira; o 9:16 leva #shorts (o yt-pubx barra título repetido, FALHAS 07/11)
         AVULSO=(); [ "$(campo avulso_ok)" = True ] && AVULSO=(--avulso-ok)  # só quando o Nei pediu este vídeo neste canal (pedido.json)
         # ≥ 1 h entre publicações da mesma produção (Nei 12/11/2026); INTERVALO_PUB=0 desliga
         ULT=$(cat "$OUT/.ultima-publicacao" 2>/dev/null || echo 0); FALTA=$(( ULT + ${INTERVALO_PUB:-3600} - $(date +%s) ))
