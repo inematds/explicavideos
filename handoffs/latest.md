@@ -3,6 +3,7 @@
 Cada linha é um assunto em andamento: leia o snapshot do assunto que for continuar. Gravado por handoff-grava.py.
 
 <!-- handoff-indice:inicio -->
+- `ev-hover2-l4-ficha` · handoffs/history/2026-12-22T084925Z-ev-hover2-l4-ficha.md · 22/12 05:49
 - `ev-confere-credito-l1-ficha` · handoffs/history/2026-12-21T181921Z-ev-confere-credito-l1-ficha.md · 21/12 15:19
 - `ev-decisao-que-sobrevive-l3-ficha` · handoffs/history/2026-12-21T175008Z-ev-decisao-que-sobrevive-l3-ficha.md · 21/12 14:50
 - `ev-escala-5x2-l1-ficha` · handoffs/history/2026-12-21T160120Z-ev-escala-5x2-l1-ficha.md · 21/12 13:01
@@ -164,8 +165,6 @@ Cada linha é um assunto em andamento: leia o snapshot do assunto que for contin
 - `ev-freefall-l4s-ficha` · handoffs/history/2026-12-19T233857Z-ev-freefall-l4s-ficha.md · 19/12 20:38
 - `ev-gptlive12-l1s-ficha` · handoffs/history/2026-12-19T141416Z-ev-gptlive12-l1s-ficha.md · 19/12 11:14
 - `ev-meta-ads-com-freio-lives3-visual` · handoffs/history/2026-12-19T130943Z-ev-meta-ads-com-freio-lives3-visual.md · 19/12 10:09
-- `ev-gptlive12-l7s-ficha` · handoffs/history/2026-12-19T041432Z-ev-gptlive12-l7s-ficha.md · 19/12 01:14
-- `ev-gptlive12-l4-ficha` · handoffs/history/2026-12-19T040408Z-ev-gptlive12-l4-ficha.md · 19/12 01:04
 <!-- handoff-indice:fim -->
 
 ## Parados (sem handoff há mais de 3 dias)
@@ -173,6 +172,8 @@ Cada linha é um assunto em andamento: leia o snapshot do assunto que for contin
 Fora dos abertos: o /prime não lista. Gravar um handoff com o mesmo slug volta o assunto para os abertos; `--fechado` tira daqui. Snapshots continuam em handoffs/history/.
 
 <!-- handoff-parados:inicio -->
+- `ev-gptlive12-l7s-ficha` · handoffs/history/2026-12-19T041432Z-ev-gptlive12-l7s-ficha.md · 19/12 01:14
+- `ev-gptlive12-l4-ficha` · handoffs/history/2026-12-19T040408Z-ev-gptlive12-l4-ficha.md · 19/12 01:04
 - `ev-prompts10x-l8-visual` · handoffs/history/2026-12-18T121902Z-ev-prompts10x-l8-visual.md · 18/12 09:19
 - `ev-prompts10x-l4-visual` · handoffs/history/2026-12-18T111630Z-ev-prompts10x-l4-visual.md · 18/12 08:16
 - `ev-prompts10x-l3-visual` · handoffs/history/2026-12-18T101641Z-ev-prompts10x-l3-visual.md · 18/12 07:16
@@ -217,6 +218,6 @@ Fora dos abertos: o /prime não lista. Gravar um handoff com o mesmo slug volta 
 
 ---
 
-Mais recente: `handoffs/history/2026-12-21T181921Z-ev-confere-credito-l1-ficha.md` — EV-confere-credito-l1, fase visual (21/12/2026)
+Mais recente: `handoffs/history/2026-12-22T084925Z-ev-hover2-l4-ficha.md` — EV-hover2-l4 (fase ficha do /explicavideo)
 
 O conteúdo de cada trabalho fica no snapshot citado: abra o do assunto que for continuar (o /prime faz isso).
