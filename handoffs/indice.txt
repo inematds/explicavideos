@@ -1,4 +1,4 @@
-- `ev-hover2-l8s-ficha` · handoffs/history/2026-12-22T085838Z-ev-hover2-l8s-ficha.md · 22/12 05:58
+- `ev-hover2-l8s-ficha` · handoffs/history/2026-12-22T085911Z-ev-hover2-l8s-ficha.md · 22/12 05:59
 - `ev-hover2-l1s-ficha` · handoffs/history/2026-12-22T085139Z-ev-hover2-l1s-ficha.md · 22/12 05:51
 - `ev-hover2-l4-ficha` · handoffs/history/2026-12-22T084957Z-ev-hover2-l4-ficha.md · 22/12 05:49
 - `ev-confere-credito-l1-ficha` · handoffs/history/2026-12-21T181921Z-ev-confere-credito-l1-ficha.md · 21/12 15:19
