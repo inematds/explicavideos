@@ -38,3 +38,10 @@ def test_sem_linhas_fica_o_padrao_antigo(tmp_path, monkeypatch):
     c = _carregar(tmp_path, monkeypatch, [])
     assert (c.MOTOR, c.MODELO, c.ESFORCO) == ("claude", "claude-opus-5-5", "medium")
     assert c.CLAUDE_DIR.endswith(".claude-inematds")
+
+
+def test_reserva_declarada(tmp_path, monkeypatch):
+    monkeypatch.delenv("CRITICO_RESERVA", raising=False)
+    assert _carregar(tmp_path / "a", monkeypatch, []).RESERVA_CLAUDE == ("claude-opus-5-5", "low")
+    assert _carregar(tmp_path / "b", monkeypatch, ["INEMA_CRITICO_RESERVA=claude:claude-x:high"]).RESERVA_CLAUDE == ("claude-x", "high")
+    assert _carregar(tmp_path / "c", monkeypatch, ["INEMA_CRITICO_RESERVA="]).RESERVA_CLAUDE is None

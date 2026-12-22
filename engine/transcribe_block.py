@@ -3,13 +3,37 @@ import json,subprocess,os,sys,time
 from pathlib import Path
 import requests
 from settings import ROOT,REPO,CFG,LANGUAGES
-def local(audio,language):
- """Whisper large-v3 on this machine; one process at a time (GB10 unified memory)."""
+# Quem transcreve é a variável central (Nei, 22/12/2026): INEMA_TRANSCRICAO_MOTOR (whisper-local | groq), _MODELO e _RESERVA, no
+# ambiente ou no ~/.config/inema/modelos.env (painel do exb). Reserva vazia = falhou, para. Sem a variável, vale o "transcriber" da
+# config e, sem ele, o Whisper local: a Groq (serviço externo, pode cobrar) nunca entra por omissão.
+MODELO_PADRAO={'whisper-local':'large-v3','groq':'whisper-large-v3'}
+def central(nome):
+ if nome in os.environ:return os.environ[nome].strip()
+ p=Path(os.environ.get('INEMA_MODELOS_ENV') or Path.home()/'.config/inema/modelos.env')
+ try:linhas=p.read_text().splitlines()
+ except OSError:return ''
+ return next((l.split('=',1)[1].strip() for l in linhas if l.startswith(nome+'=')),'')
+def plano():
+ """[(motor, modelo), ...]: o principal e, só se estiver definida, a reserva."""
+ # EXPLICA_TRANSCRITOR passa por cima de tudo (2.41.18, caixa Docker da VPS sem GPU: "residente" = o Whisper da
+ # 127.0.0.1:7871, o mesmo do rtex/r7ex, hoje Groq turbo).
+ fixo=os.environ.get('EXPLICA_TRANSCRITOR');dono=central('INEMA_TRANSCRICAO_MOTOR')
+ if fixo:return [(fixo,CFG.get('whisper_model') or MODELO_PADRAO.get(fixo,''))]
+ motor=dono or CFG.get('transcriber') or 'whisper-local'
+ r=[(motor,(central('INEMA_TRANSCRICAO_MODELO') if dono else '') or (CFG.get('whisper_model') if motor=='whisper-local' else '') or MODELO_PADRAO.get(motor,''))]
+ reserva=central('INEMA_TRANSCRICAO_RESERVA')
+ if reserva:
+  m,_,mod=reserva.partition(':');r.append((m,mod or MODELO_PADRAO.get(m,'')))
+ for m,_ in r:
+  if m not in ('whisper-local','groq','residente'):raise ValueError('Motor de transcrição desconhecido: '+repr(m))
+ return r
+def local(audio,language,modelo='large-v3'):
+ """Whisper on this machine; one process at a time (GB10 unified memory)."""
  import fcntl,gc
  with open('/tmp/explicavideos-whisper.lock','w') as lock:
   fcntl.flock(lock,fcntl.LOCK_EX)
   import whisper,torch
-  model=whisper.load_model(CFG.get('whisper_model','large-v3'))
+  model=whisper.load_model(modelo)
   opts=dict(language=language,word_timestamps=True,condition_on_previous_text=False,initial_prompt=CFG.get('whisper_prompt','Nei Maldaner, INEMA.'))
   get=lambda r,off=0:[{'word':w['word'].strip(),'start':float(w['start'])+off,'end':float(w['end'])+off} for s in r['segments'] for w in s.get('words',[]) if w['word'].strip()]
   try:
@@ -55,20 +79,7 @@ def corrigir(d):
   if m and m.group(2).lower() in fix:w['word']=m.group(1)+fix[m.group(2).lower()]+m.group(3)
  d['text']=' '.join(w['word'] for w in d.get('words',[]))
  return d
-def transcribe(key,language):
- dest=ROOT/'verification'/f'transcript-{key}.json'
- if dest.exists():return json.loads(dest.read_text())
- video=ROOT/'assets'/f'nei-{key}.mp4';audio=ROOT/'assets'/f'nei-{key}.mp3'
- subprocess.run(['ffmpeg','-v','error','-i',str(video),'-vn','-ar','16000','-ac','1','-b:a','64k','-y',str(audio)],check=True)
- # EXPLICA_TRANSCRITOR passa por cima do config (2.41.18, caixa Docker da VPS sem GPU: "residente" = o Whisper da
- # 127.0.0.1:7871, o mesmo do rtex/r7ex, hoje Groq turbo). Sem a variável (spark) vale o config, como antes.
- modo=os.environ.get('EXPLICA_TRANSCRITOR') or CFG.get('transcriber')
- if modo=='residente':
-  d=corrigir(residente(audio,language));assert len(d['words'])>=CFG.get('min_words',30 if CFG.get('reel_profile') else 100),'Incomplete transcript'
-  dest.write_text(json.dumps(d,ensure_ascii=False,indent=2));return d
- if modo=='whisper-local':
-  d=corrigir(local(audio,language));assert len(d['words'])>=CFG.get('min_words',30 if CFG.get('reel_profile') else 100),'Incomplete transcript'
-  dest.write_text(json.dumps(d,ensure_ascii=False,indent=2));return d
+def groq(audio,language,modelo):
  secret=None
  for p in [Path.home()/'projetos/openpcbotv2/.env',Path.home()/'projetos/wifi/.env']:
   if not p.exists():continue
@@ -78,11 +89,28 @@ def transcribe(key,language):
  assert secret,'Missing runtime credential'
  for attempt in range(3):
   with audio.open('rb') as f:
-   r=requests.post('https://api.groq.com/openai/v1/audio/transcriptions',headers={'Authorization':'Bearer '+secret},files={'file':(audio.name,f,'audio/mpeg')},data={'model':'whisper-large-v3','language':language,'response_format':'verbose_json','timestamp_granularities[]':'word'},timeout=180)
+   r=requests.post('https://api.groq.com/openai/v1/audio/transcriptions',headers={'Authorization':'Bearer '+secret},files={'file':(audio.name,f,'audio/mpeg')},data={'model':modelo,'language':language,'response_format':'verbose_json','timestamp_granularities[]':'word'},timeout=180)
   if r.status_code==200:break
   if r.status_code not in [429,500,502,503]:raise RuntimeError('Transcription HTTP '+str(r.status_code))
   time.sleep(20)
- r.raise_for_status();d=corrigir(r.json());assert len(d.get('words',[]))>=CFG.get('min_words',30 if CFG.get('reel_profile') else 100),'Incomplete transcript'
+ r.raise_for_status();return {**r.json(),'transcriber':'groq '+modelo}
+def por_motor(motor,modelo,audio,language):
+ d=residente(audio,language) if motor=='residente' else groq(audio,language,modelo) if motor=='groq' else local(audio,language,modelo)
+ d=corrigir(d);assert len(d.get('words',[]))>=CFG.get('min_words',30 if CFG.get('reel_profile') else 100),'Incomplete transcript'
+ return d
+def transcribe(key,language):
+ dest=ROOT/'verification'/f'transcript-{key}.json'
+ if dest.exists():return json.loads(dest.read_text())
+ video=ROOT/'assets'/f'nei-{key}.mp4';audio=ROOT/'assets'/f'nei-{key}.mp3'
+ subprocess.run(['ffmpeg','-v','error','-i',str(video),'-vn','-ar','16000','-ac','1','-b:a','64k','-y',str(audio)],check=True)
+ motores=plano()
+ for i,(motor,modelo) in enumerate(motores):
+  try:d=por_motor(motor,modelo,audio,language);break
+  except Exception as erro:
+   if i+1==len(motores):
+    if i==0:print(f'transcrição por {motor} falhou; sem reserva definida em INEMA_TRANSCRICAO_RESERVA',file=sys.stderr,flush=True)
+    raise
+   print(f'transcrição por {motor} falhou ({str(erro)[:160]}); usando a reserva definida: {motores[i+1][0]}',file=sys.stderr,flush=True)
  dest.write_text(json.dumps(d,ensure_ascii=False,indent=2));return d
 if __name__=='__main__':
  d=transcribe(sys.argv[1],sys.argv[2]);print('words',len(d['words']),'duration',d.get('duration'))
