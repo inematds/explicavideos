@@ -163,7 +163,7 @@
   <div class="grid g3">
     <div class="card"><h3>🧠 IA por assinatura</h3><p>Pesquisa, escreve o roteiro, dá nota, cria avatar e imagens, planeja as cenas e escreve a descrição. Gasta a cota, o limite de uso que já vem no seu plano.</p></div>
     <div class="card"><h3>⚙️ Programa na sua máquina</h3><p>Junta fotos e vídeos do assunto, acha o tempo de cada palavra, anima as cenas, põe a trilha e confere defeitos. Usa só o seu computador.</p></div>
-    <div class="card"><h3>🔌 API de serviço</h3><p>Baixa o avatar pronto, publica no YouTube e avisa no Telegram. Há uma transcrição por API externa no código, fora do caminho normal.</p></div>
+    <div class="card"><h3>🔌 API de serviço</h3><p>Baixa o avatar pronto, publica no YouTube e avisa no Telegram. A transcrição só vai para a Groq se você definir.</p></div>
   </div>
   <div class="tw" style="margin-top:26px"><table>
     <tr><th>Etapa</th><th>Quem faz</th><th>O que gasta</th><th>Onde se troca o modelo</th></tr>
@@ -172,16 +172,16 @@
     <tr><td>Conferência do plano e da chamada</td><td>⚙️ Programa</td><td class="mut">nada</td><td>não usa modelo</td></tr>
     <tr><td>Críticos da chamada, da manchete da capa e do vídeo pronto</td><td>🧠 Codex ou Claude, conforme a configuração</td><td class="mut">cota da assinatura; 3 leituras na chamada e 3 no vídeo</td><td><code>INEMA_CRITICO_MOTOR</code> escolhe quem julga e <code>INEMA_CRITICO_MODELO</code>, o modelo; a reserva está fixa no código</td></tr>
     <tr><td>Avatar e voz</td><td>🧠 HeyGen cria, 🔌 API baixa</td><td class="mut">cota da assinatura do HeyGen</td><td>não se aplica. Avatar e voz vêm do molde salvo no estúdio</td></tr>
-    <tr><td>Transcrição com o tempo das palavras</td><td>⚙️ Whisper local</td><td class="mut">placa de vídeo ou processador</td><td><code>whisper_model</code>, na configuração do vídeo; sem ele, vale o valor fixo no código</td></tr>
-    <tr><td>Transcrição por API (só se faltar <code>transcriber</code> na configuração do vídeo)</td><td>🔌 API da Groq</td><td class="mut"><b>paga por uso</b>, conforme a sua conta</td><td>modelo fixo no código</td></tr>
+    <tr><td>Transcrição com o tempo das palavras</td><td>⚙️ Whisper local</td><td class="mut">placa de vídeo ou processador</td><td><code>INEMA_TRANSCRICAO_MOTOR</code> escolhe quem faz e <code>INEMA_TRANSCRICAO_MODELO</code>, o modelo</td></tr>
+    <tr><td>Reserva da transcrição (opcional, só se você definir)</td><td>🔌 API da Groq ou ⚙️ Whisper local</td><td class="mut">a Groq é serviço externo e pode cobrar por uso</td><td><code>INEMA_TRANSCRICAO_RESERVA</code>; vazia, o trabalho para e avisa</td></tr>
     <tr><td>Roteiro visual das cenas</td><td>🧠 Claude; Codex se o bot usar</td><td class="mut">cota da assinatura</td><td>pelo bot: <code>INEMA_CLAUDE_TOPO</code> ou <code>INEMA_CODEX_TOPO</code>; no terminal: o modelo da sessão aberta</td></tr>
     <tr><td>Capa e imagens</td><td>🧠 Codex</td><td class="mut">cota da assinatura</td><td><code>INEMA_CODEX_IMAGEM</code>, que o <code>modelos.sh aplicar</code> copia para o <code>model</code> do Codex</td></tr>
     <tr><td>Animação, render, trilha e conferência técnica</td><td>⚙️ Programa</td><td class="mut">tempo de máquina</td><td>não usa modelo</td></tr>
-    <tr><td>Descrição e tags do YouTube</td><td>🧠 Codex</td><td class="mut">cota da assinatura</td><td><code>metadados</code>, no <code>ia.yaml</code> do yt-pubx</td></tr>
+    <tr><td>Descrição e tags do YouTube</td><td>🧠 Codex</td><td class="mut">cota da assinatura</td><td><code>INEMA_CODEX_EXECUTOR</code></td></tr>
     <tr><td>Publicação e avisos</td><td>🔌 API do YouTube e do Telegram</td><td class="mut">não gasta IA; o YouTube tem limite por dia</td><td>não usa modelo</td></tr>
     <tr><td>Versão em inglês ou espanhol, opcional</td><td>🧠 Tradutor central, fora deste projeto</td><td class="mut">cota da assinatura</td><td><code>INEMA_TRADUCAO_MOTOR</code> e <code>INEMA_TRADUCAO_MODELO</code></td></tr>
   </table></div>
-  <p class="mut" style="margin-top:16px">Os nomes que começam com <code>INEMA_</code> ficam em <code>~/.config/inema/modelos.env</code>; <code>whisper_model</code>, na configuração de cada vídeo; <code>metadados</code>, em <code>~/.config/yt-pubx/ia.yaml</code>. Estão fixos no código o crítico reserva e o modelo padrão do Whisper. Atenção: a configuração de exemplo que o <code>explica.py</code> abre por padrão não tem <code>transcriber</code>, então ela usa a API da Groq.</p>
+  <p class="mut" style="margin-top:16px">Os nomes que começam com <code>INEMA_</code> ficam em <code>~/.config/inema/modelos.env</code>. Na versão Docker, para servidor sem placa de vídeo, a transcrição já vem configurada para a API da Groq, que pode cobrar por uso. Ali, <code>EXPLICA_TRANSCRITOR</code> vale no lugar das variáveis centrais.</p>
 </div></section>
 
 <section id="pre"><div class="wrap">
