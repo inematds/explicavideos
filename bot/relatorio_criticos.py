@@ -1,35 +1,51 @@
 #!/usr/bin/env python3
-"""Relatório da manhã dos críticos (Nei, 01/12/2026): "vou acompanhar todo dia de manhã um relatório destes dois".
+"""Relatório da manhã dos críticos: UMA mensagem por dia no v3.
 
-Para cada vídeo entregue nas últimas 24 h (~/projetos/output/*/entrega/*.mp4): link de publicação (YouTube ou item
-da fila do x3, resolvido no banco do x3), nota do crítico da chamada (texto), do QA do apelo e do crítico visual
-(que este script roda nos vídeos ainda sem nota visual, fora do caminho da entrega). Lista também o que os vigias
-deixaram parado. Manda ao v3 (scripts/avisa-v3.sh) e guarda em ~/.local/share/explicavideos/relatorios/AAAA-MM-DD.md.
+Nei, 22/12/2026, sobre as 12 mensagens com 53 vídeos: "eleger apenas o que eu daria conta, o que seria útil para você, e
+claro uma estatística de tudo". A mensagem leva:
+  1. três vídeos curtos que ainda estão na fila, para ele dizer se publicaria, sem ver a nota dos críticos (teste às cegas);
+  2. a estatística do dia inteiro em poucas linhas;
+  3. só o que precisa de alguém: vídeo pronto que ficou fora da fila e o que os vigias deixaram parado.
+A ficha de cada vídeo (link, o que os três críticos disseram) continua, no arquivo do dia, em
+~/.local/share/explicavideos/relatorios/AAAA-MM-DD.md. Sem vídeo para julgar e sem alerta, não manda nada.
 
-O topo diz até quando os críticos só registram (engine/v2/criticos_modo.py). Na véspera, no dia e depois do prazo a
-linha sai em vermelho 🟥, dizendo o que mudar.
+Antes de montar: tenta de novo os vídeos que falharam ao entrar na fila (recoloca_fila.py) e roda o crítico visual nos
+que ainda não têm nota, com hora para acabar (em 21/12 foram 79, um por vez, e o limite de 1 h matou o relatório).
 
-Uso: relatorio_criticos.py [--horas=24] [--sem-envio] [--sem-visual] [--hoje=AAAA-MM-DD (teste do aviso)]
+O voto dele volta pelo v3 (skill votos-criticos) e fica em relatorios/votos.jsonl ao lado do que os críticos disseram.
+
+Uso: relatorio_criticos.py [--horas=24] [--sem-envio] [--sem-visual] [--sem-fila] [--hoje=AAAA-MM-DD]
+         --sem-envio mostra a mensagem e grava em <dia>.ensaio.md; não toca no arquivo do dia nem na fila
+     relatorio_criticos.py --voto="1 sim, 2 não confuso, 3 sim" [--dia=AAAA-MM-DD]   (aceita também o nº da msg do v3)
+     relatorio_criticos.py --placar
 """
 import datetime as dt
 import glob
+import hashlib
 import json
 import os
+import re
+import signal
 import sqlite3
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 EV = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(EV / "engine/v2"))
-from criticos_modo import OBSERVAR_ATE, observando  # noqa: E402
+sys.path[:0] = [str(EV / "engine/v2"), str(EV / "bot")]
+import recoloca_fila  # noqa: E402
+from criticos_modo import OBSERVAR_ATE  # noqa: E402
 
 OUT = Path.home() / "projetos/output"
 WIFI = Path.home() / "projetos/wifi"
 X3 = Path.home() / "projetos/yt-pub-x3/data/x3.db"
 GUARDA = Path.home() / ".local/share/explicavideos/relatorios"
 LIMITE_MSG = 3800
+PARALELO, ORCAMENTO, TETO = 2, 35 * 60, 300   # críticos visuais ao mesmo tempo; segundos para começar o último; teto de cada um
+CURTO = 60        # segundos: até aqui o vídeo cabe na manhã do Nei
+META_VOTOS = 30   # teste às cegas pedido em wifi/revisor-falhas-analise-2026-12-12.md
 
 
 def opt(nome, padrao=None):
@@ -108,13 +124,28 @@ def notas_chamada():
     return m
 
 
-def visual(mp4, pasta, rodar):
-    saida = mp4.parent / "visual"
-    arq = saida / f"visual-{mp4.stem}.json"
-    if not arq.exists() and rodar:
-        subprocess.run([sys.executable, str(EV / "engine/v2/critico_visual.py"), str(mp4), f"--pasta={pasta}",
-                        f"--saida={saida}"], capture_output=True, text=True, timeout=1200)
-    return ler(arq)
+def arq_visual(mp4):
+    return mp4.parent / "visual" / f"visual-{mp4.stem}.json"
+
+
+def um_visual(mp4):
+    pr = subprocess.Popen([sys.executable, str(EV / "engine/v2/critico_visual.py"), str(mp4), f"--pasta={mp4.parent.parent}",
+                           f"--saida={arq_visual(mp4).parent}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                          start_new_session=True)
+    try:
+        pr.wait(timeout=TETO)
+    except subprocess.TimeoutExpired:   # leva junto o `claude -p` que ele abriu
+        os.killpg(pr.pid, signal.SIGKILL)
+        pr.wait()
+
+
+def roda_visual(mp4s):
+    """Roda os que faltam até a hora acabar; o relatório sai com o que deu tempo."""
+    fim = time.time() + ORCAMENTO
+    falta = [m for m in mp4s if not arq_visual(m).exists()]
+    with ThreadPoolExecutor(PARALELO) as ex:
+        list(ex.map(lambda m: um_visual(m) if time.time() < fim else None, falta))
+    return sum(not arq_visual(m).exists() for m in falta)
 
 
 def parados(desde):
@@ -123,27 +154,258 @@ def parados(desde):
         vigia = Path(f).parent.name
         for ref, v in ler(f).items():
             if v.get("estado") == "falhou" and (v.get("quando") or "") >= desde:
-                out.append(f"• {vigia} · {ref} · {v.get('canal', '?')}: {(v.get('resultado') or '')[:220]}")
+                out.append((vigia, ref, v.get("canal", "?"), (v.get("resultado") or "")[:220]))
     return out
 
 
+def x3(sql, *args):
+    try:
+        con = sqlite3.connect(f"file:{X3}?mode=ro", uri=True)
+        r = con.execute(sql, args).fetchall()
+        con.close()
+        return r
+    except sqlite3.Error:
+        return []
+
+
+def msg_v3(mp4):
+    """Número da mensagem do v3 em que o vídeo chegou (é por ele que o Nei acha o vídeo)."""
+    for f in (mp4.with_name(f"{mp4.stem}-720p.mp4.envio-v3.json"), mp4.with_name(f"{mp4.name}.envio-v3.json")):
+        if ler(f).get("message_id"):
+            return ler(f)["message_id"]
+    return None
+
+
+def estado(mp4):
+    """("no ar" | "na fila" | "de fora" | "terminando", item do x3)"""
+    pasta, fmt = mp4.parent.parent, "9x16" if mp4.stem.endswith("-916") else "16x9"
+    if any(f.stat().st_size for f in pasta.glob(f"youtube-*-{fmt}.txt")):
+        return "no ar", None
+    itens = ["".join(c for c in f.read_text() if c.isdigit()) for f in pasta.glob(f"x3-item-*-{fmt}.txt")]
+    itens = [int(i) for i in itens if i]
+    if not itens:   # sem BOT-FIM a entrega ainda está rodando; se faz horas, ela parou no meio (QA, queda)
+        parou = (pasta / "BOT-FIM.md").exists() or time.time() - mp4.stat().st_mtime > 3 * 3600
+        return ("de fora" if parou else "terminando"), None
+    feito = x3("SELECT 1 FROM entregas WHERE item_id=? AND destino='youtube' AND status='feito'", itens[0])
+    return ("no ar" if feito else "na fila"), itens[0]
+
+
+def de_fora(videos):
+    """Quem ficou fora da fila, com o motivo: os que o recoloca_fila conhece e os que nem chegaram a tentar publicar."""
+    fora = recoloca_fila.orfaos()
+    for v in videos:
+        if v["estado"] == "de fora" and v["id"] not in {o["id"] for o in fora}:
+            fim = Path(v["mp4"]).parents[1] / "BOT-FIM.md"
+            m = re.search(r"NÃO publicado \((.+)\)", fim.read_text(errors="replace")) if fim.exists() else None
+            fora.append({"id": v["id"], "titulo": v["titulo"], "canal": ", ".join(v["canais"]), "datado": False,
+                         "motivo": m.group(1) if m else "a entrega parou antes de publicar"})
+    return fora
+
+
+def duracao(mp4):
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(mp4)],
+                       capture_output=True, text=True).stdout.strip()
+    return float(r) if re.fullmatch(r"[\d.]+", r) else 0.0
+
+
+def dados(mp4, cham):
+    pasta = mp4.parent.parent
+    ped = ler(pasta / "pedido.json")
+    pid = ped.get("id") or pasta.name
+    c, q, v = cham.get(pid) or {}, apelo(mp4, pasta), ler(arq_visual(mp4))
+    est, item = estado(mp4)
+    return {"id": pid, "mp4": str(mp4), "titulo": ped.get("titulo") or pid, "canais": ped.get("canais") or [],
+            "assunto": ped.get("marca") or pid, "dur": duracao(mp4), "msg": msg_v3(mp4), "estado": est, "item": item,
+            "notas": {n: f["nota"] for n, f in (("texto", c), ("apelo", q), ("visual", v)) if f.get("nota") is not None},
+            "problemas": v.get("problemas") or [] if v.get("regua", 1) >= 2 else [], "regua": v.get("regua", 1) if v else None}
+
+
+def elege(videos, hoje, n=3):
+    """Os que o Nei julga: curtos, ainda na fila (o voto muda o que sai), que ele consegue abrir no v3, um por assunto. Entram
+    o que os críticos acham melhor, o pior e um do meio, em ordem sorteada: assim o voto mostra se a nota separa alguma coisa."""
+    cand = [v for v in videos if v["msg"] and v["estado"] == "na fila" and 0 < v["dur"] <= CURTO and v["notas"]]
+    cand.sort(key=lambda v: (sum(v["notas"].values()) / len(v["notas"]), v["id"]))
+    um = list({v["assunto"]: v for v in cand}.values())
+    um.sort(key=cand.index)
+    if len(um) > n:
+        um = [um[0], um[len(um) // 2], um[-1]][:n]
+    return sorted(um, key=lambda v: hashlib.sha1(f"{hoje}{v['id']}".encode()).hexdigest())
+
+
+def votos():
+    f = GUARDA / "votos.jsonl"
+    linhas = [json.loads(l) for l in f.read_text().splitlines() if l.strip()] if f.exists() else []
+    return list({(v["dia"], v["n"]): v for v in linhas}.values())   # voto repetido: vale o último
+
+
+COMUM = {"sem_sobreposicao": "letra em cima de letra", "texto_legivel": "texto que não dá para ler",
+         "manchete_curta": "manchete longa", "imagem_acompanha": "imagem que não acompanha a fala",
+         "imagem_sem_defeito": "imagem com defeito", "tela_com_assunto": "tela parada ou vazia",
+         "capa_combina": "capa que não combina", "imagem_especifica": "imagem genérica"}
+
+
+def curto(t, n=80):
+    t = " ".join(str(t).split())
+    return t if len(t) <= n else t[:n].rsplit(" ", 1)[0].rstrip(" ,;:—-|(") + "…"
+
+
+def mensagem(hoje, videos, eleitos, fora, par, voltaram, sem_visual=0):
+    """A mensagem do dia, ou None quando não há nada que precise do Nei."""
+    if not eleitos and not fora and not par:
+        return None
+    L = []
+    if eleitos:
+        L += [f"🟨 {len(eleitos)} vídeo{'s' * (len(eleitos) > 1)} para você julgar ({hoje:%d/%m})", "",
+              "Você publicaria? Responda aqui, por exemplo:", "votos 1 sim, 2 não confuso, 3 sim", ""]
+        for i, v in enumerate(eleitos, 1):
+            L += [f"{i}) {curto(v['titulo'], 110)}", f"    {v['dur']:.0f} s · {', '.join(v['canais'])} · msg {v['msg']}"]
+        L += ["", "Ainda estão na fila: com um \"não\", o vídeo para até você decidir. Não mostro a nota dos críticos, para não "
+              "te influenciar.", ""]
+    else:
+        L += [f"🟨 Vídeos: o que precisa de atenção ({hoje:%d/%m})", ""]
+    n = [(e, sum(v["estado"] == e for v in videos)) for e in ("no ar", "na fila", "terminando", "de fora")]
+    L.append(f"Últimas 24 h: {len(videos)} vídeos, {sum(v['dur'] for v in videos) / 60:.0f} min · "
+             + (", ".join(f"{q} {e}" for e, q in n if q) or "nenhum"))
+    vistos = [v for v in videos if v["regua"] and v["regua"] >= 2]
+    if vistos:
+        com = [v for v in vistos if v["problemas"]]
+        pontos = [k for v in com for k in {p.get("ponto") for p in v["problemas"]} if k in COMUM]
+        top = max(set(pontos), key=lambda k: (pontos.count(k), k)) if pontos else None
+        L.append(f"Com defeito que uma pessoa notaria: {len(com)} de {len(vistos)}"
+                 + (f" (mais comum: {COMUM[top]}, {pontos.count(top)})" if top else "")
+                 + (f"; {sem_visual} não deu tempo de olhar" if sem_visual else ""))
+    entra = x3("SELECT COUNT(*) FROM itens WHERE tipo='video' AND date(criado_em)>=date(?,'-7 days') AND date(criado_em)<?", f"{hoje}", f"{hoje}")
+    sai = x3("SELECT COUNT(*) FROM entregas e JOIN itens i ON i.id=e.item_id WHERE i.tipo='video' AND e.destino='youtube' AND "
+             "e.status='feito' AND date(e.concluido_em)>=date(?,'-7 days') AND date(e.concluido_em)<?", f"{hoje}", f"{hoje}")
+    espera = x3("SELECT COUNT(*) FROM entregas e JOIN itens i ON i.id=e.item_id WHERE i.tipo='video' AND e.destino='youtube' AND e.status='aguardando'")
+    if entra and sai and espera:
+        L.append(f"Fila do YouTube: entram {entra[0][0] / 7:.0f} por dia, saem {sai[0][0] / 7:.0f}; {espera[0][0]} esperando")
+    if voltaram:
+        L.append(f"Recoloquei na fila {len(voltaram)} que tinha{'m' * (len(voltaram) > 1)} ficado de fora")
+    for o in fora[:4]:
+        L.append(f"⚠️ De fora da fila: {curto(o['titulo'], 60)} ({o['canal']}): {porque(o)}")
+    if len(fora) > 4:
+        L.append(f"⚠️ E mais {len(fora) - 4} de fora da fila")
+    if par:
+        L.append("Parado nos vigias: " + "; ".join(f"{ref} ({canal})" for _, ref, canal, _ in par[:3]) + (f" e mais {len(par) - 3}" if len(par) > 3 else ""))
+    if votos():
+        L.append(f"Seus votos até agora: {len(votos())} de {META_VOTOS}")
+    return "\n".join(L)[:LIMITE_MSG]
+
+
+def porque(o):
+    if o.get("datado"):
+        return "conteúdo com data, passou o dia"
+    if re.search("codex|out of credits", o["motivo"], re.I):
+        return "o Codex não escreveu a descrição; tento de novo amanhã"
+    return curto(o["motivo"], 90)
+
+
 def main():
+    if opt("placar"):
+        return placar()
+    if opt("voto"):
+        return registra_voto(opt("voto"), opt("dia"))
     hoje = dt.date.fromisoformat(opt("hoje")) if opt("hoje") else dt.date.today()
-    horas = float(opt("horas", 24))
+    horas, ensaio = float(opt("horas", 24)), bool(opt("sem-envio"))
     corte = time.time() - horas * 3600
     desde_txt = time.strftime("%Y-%m-%d %H:%M", time.localtime(corte))
-    rodar_visual = not opt("sem-visual")
-    cham = notas_chamada()
+    voltaram = [] if ensaio or opt("sem-fila") else recoloca_fila.rodada(limite_total=240)
 
     mp4s = sorted((Path(p) for p in glob.glob(str(OUT / "*/entrega/*.mp4"))
-                   if "-720p" not in p and "-rodada" not in p and os.path.getmtime(p) >= corte), key=os.path.getmtime)
-    blocos = []
+                   if "-720p" not in p and "-rodada" not in p and os.path.getmtime(p) >= corte
+                   and (Path(p).parents[1] / "pedido.json").exists()), key=os.path.getmtime)   # sem pedido = peça solta de outro projeto
+    sem_visual = 0 if opt("sem-visual") else roda_visual(mp4s)
+    cham, blocos, videos = notas_chamada(), [], []
     for i, mp4 in enumerate(mp4s, 1):
         try:   # um vídeo com problema não derruba o relatório
-            blocos.append(bloco(i, mp4, cham, rodar_visual))
+            videos.append(dados(mp4, cham))
+            blocos.append(bloco(i, mp4, cham))
         except Exception as e:
             blocos.append(f"{i}) {mp4.name}\n   erro ao ler as notas: {str(e)[:160]}")
-    fazer_resto(blocos, mp4s, hoje, horas, desde_txt)
+    par = parados(desde_txt)
+    eleitos = elege(videos, hoje)
+    texto = mensagem(hoje, videos, eleitos, de_fora(videos), par, voltaram, sem_visual)
+    guarda(hoje, texto, blocos, par, eleitos, ensaio)
+    if ensaio:
+        print(texto or "(nada para mandar hoje)")
+    elif texto:
+        manda(texto)
+    else:
+        print("nada que precise do Nei hoje; nenhuma mensagem enviada")
+
+
+def guarda(hoje, texto, blocos, par, eleitos, ensaio):
+    GUARDA.mkdir(parents=True, exist_ok=True)
+    ficha = [texto or "(nenhuma mensagem enviada)", "", "---", f"Lista completa · {aviso_prazo(hoje)}", "",
+             "\n\n".join(blocos) or "Nenhum vídeo entregue no período."]
+    if par:
+        ficha += ["", "Parados nos vigias:"] + [f"• {v} · {r} · {c}: {m}" for v, r, c, m in par]
+    (GUARDA / f"{hoje}{'.ensaio' if ensaio else ''}.md").write_text("\n".join(ficha) + "\n")
+    if eleitos and not ensaio:
+        (GUARDA / f"{hoje}.votar.json").write_text(json.dumps(eleitos, ensure_ascii=False, indent=1))
+
+
+def manda(texto):
+    for tentativa in range(2):
+        r = subprocess.run(["bash", str(WIFI / "scripts/avisa-v3.sh"), texto], capture_output=True, text=True, timeout=60)
+        if "HTTP 200" in (r.stdout or ""):
+            print(f"relatório enviado ao v3 ({len(texto)} caracteres); lista completa em {GUARDA}")
+            return
+        if "guardado no registro" in (r.stdout or ""):   # o filtro de avisos segurou: não é falha de envio, mas o Nei não viu
+            break
+        time.sleep(0 if tentativa else 60)
+    print(f"Falhou: a mensagem não chegou ao v3 ({(r.stdout or r.stderr or '').strip()[:160]}); cópia em {GUARDA}")
+    sys.exit(1)
+
+
+def le_voto(texto):
+    """'1 sim, 2 não confuso; 6192 sim' → [(1, True, ''), (2, False, 'confuso'), (6192, True, '')]"""
+    achados = re.findall(r"(\d+)\s*[).:=-]?\s*(sim|s|não|nao|n)\b[\s,.:;()-]*((?:(?!\d+\s*[).:=-]?\s*(?:sim|s|não|nao|n)\b).)*)", texto, re.I | re.S)
+    return [(int(n), r.lower().startswith("s"), " ".join(m.split()).strip(" ,.;:()-")) for n, r, m in achados]
+
+
+def registra_voto(texto, dia=None):
+    arqs = sorted(GUARDA.glob("*.votar.json"))
+    arq = GUARDA / f"{dia}.votar.json" if dia else (arqs[-1] if arqs else None)
+    lista = ler(arq) if arq else []
+    dados_voto = le_voto(str(texto))
+    if not lista or not dados_voto:
+        sys.exit("não achei os vídeos desse dia" if not lista else 'não entendi o voto; formato: "1 sim, 2 não confuso, 3 sim"')
+    dia = arq.name[:10]
+    for n, publicaria, motivo in dados_voto:
+        i = next((k for k, v in enumerate(lista, 1) if n in (k, v["msg"])), None)
+        if not i:
+            print(f"{n}: não está na lista de {dia} (tem 1 a {len(lista)}, ou msg {', '.join(str(v['msg']) for v in lista)})")
+            continue
+        v = lista[i - 1]
+        with open(GUARDA / "votos.jsonl", "a") as f:
+            f.write(json.dumps({"dia": dia, "n": i, "id": v["id"], "msg": v["msg"], "item": v["item"], "publicaria": publicaria,
+                                "motivo": motivo, "notas": v["notas"], "regua": v["regua"], "problemas": v["problemas"],
+                                "quando": time.strftime("%Y-%m-%d %H:%M:%S")}, ensure_ascii=False) + "\n")
+        print(f"{i}) {curto(v['titulo'], 60)}: {'publicaria' if publicaria else 'não publicaria'}{f' ({motivo})' if motivo else ''}"
+              + (f" · {segura(v['item'])}" if not publicaria and v["item"] else ""))
+    print(f"votos guardados: {len(votos())} de {META_VOTOS}")
+
+
+def segura(item):
+    """O "não" do dono pausa o vídeo no x3 (reversível: yt-pub-x3 retomar <entrega>)."""
+    ids = [str(r[0]) for r in x3("SELECT id FROM entregas WHERE item_id=? AND status='aguardando'", item)]
+    ok = [i for i in ids if subprocess.run([str(X3.parents[1] / "yt-pub-x3"), "pausar", i], capture_output=True, timeout=60).returncode == 0]
+    if not ids:
+        return "já não estava esperando na fila, não pausei"
+    return f"pausado na fila (item {item}); para soltar: yt-pub-x3 retomar {' e '.join(ok)}" if len(ok) == len(ids) else f"NÃO consegui pausar o item {item}"
+
+
+def placar():
+    """Quanto a nota dos críticos concorda com o Nei. Com poucos votos é só contagem, não conclusão."""
+    vs = votos()
+    print(f"{len(vs)} de {META_VOTOS} votos · publicaria {sum(v['publicaria'] for v in vs)}, não publicaria {sum(not v['publicaria'] for v in vs)}")
+    for nome in ("texto", "apelo", "visual"):
+        s, n = ([v["notas"][nome] for v in vs if v["publicaria"] is r and nome in v["notas"]] for r in (True, False))
+        if s or n:
+            media = lambda l: f"{sum(l) / len(l):.1f}" if l else "—"
+            print(f"{nome}: nota média {media(s)} nos que ele publicaria e {media(n)} nos que não")
 
 
 def apelo(mp4, pasta):
@@ -191,7 +453,7 @@ def parte_txt(parte, fontes, v):
     return f"{parte}: ✅" if not falhas else f"{parte}: ⚠️ {'; '.join(falhas)}{ex}"
 
 
-def bloco(i, mp4, cham, rodar_visual):
+def bloco(i, mp4, cham):
     pasta = mp4.parent.parent
     ped = ler(pasta / "pedido.json")
     pid = ped.get("id") or pasta.name
@@ -199,45 +461,13 @@ def bloco(i, mp4, cham, rodar_visual):
     lk = links(pasta) or ["não publicado (sem link nem item na fila)"]
     c = cham.get(pid) or {}
     q = apelo(mp4, pasta)
-    v = visual(mp4, pasta, rodar_visual)
+    v = ler(arq_visual(mp4))
     fontes = {"texto": c, "apelo": q, "visual": v}
     notas = " · ".join(f"{n} {f.get('nota')}" if f.get("nota") is not None else f"{n} —"
                        for n, f in (("texto", c), ("apelo", q), ("visual", v)))
     return (f"{i}) {titulo}\n   {(ped.get('ref') or '')[:40]} · {', '.join(ped.get('canais') or [])} · {mp4.name}\n"
             + "".join(f"   ▶ {x}\n" for x in lk)
             + "".join(f"   {parte_txt(parte, fontes, v)}\n" for parte in PARTES) + f"   Notas: {notas}")
-
-
-def fazer_resto(blocos, mp4s, hoje, horas, desde_txt):
-    par = parados(desde_txt)
-    topo = [f"🟨 Críticos: relatório da manhã ({hoje:%d/%m})", aviso_prazo(hoje),
-            f"{len(mp4s)} vídeo(s) entregue(s) nas últimas {horas:.0f} h" + (f", {len(par)} parado(s)" if par else "") + "."]
-    corpo = "\n\n".join(blocos) if blocos else "Nenhum vídeo entregue no período."
-    fim = ("\nParados nos vigias:\n" + "\n".join(par)) if par else ""
-    texto = "\n".join(topo) + "\n\n" + corpo + fim + ("\n\nAvalie e me diga quais você aprova ou critica: isso calibra os "
-                                                       "críticos." if blocos else "")
-
-    GUARDA.mkdir(parents=True, exist_ok=True)
-    (GUARDA / f"{hoje:%Y-%m-%d}.md").write_text(texto + "\n")
-    if opt("sem-envio"):
-        print(texto)
-        return
-    partes, atual = [], ""
-    for pedaco in texto.split("\n\n"):
-        if len(atual) + len(pedaco) + 2 > LIMITE_MSG and atual:
-            partes.append(atual)
-            atual = ""
-        atual = (atual + "\n\n" + pedaco) if atual else pedaco[:LIMITE_MSG]
-    partes.append(atual)
-    falhas = 0
-    for p in partes:
-        r = subprocess.run(["bash", str(WIFI / "scripts/avisa-v3.sh"), p], capture_output=True, text=True, timeout=60)
-        falhas += "HTTP 200" not in (r.stdout or "")
-    if falhas:
-        print(f"Falhou: {falhas} de {len(partes)} mensagem(ns) não chegaram ao v3; cópia em {GUARDA}")
-        sys.exit(1)
-    print(f"relatório enviado ao v3 em {len(partes)} mensagem(ns); cópia em {GUARDA / f'{hoje:%Y-%m-%d}.md'}"
-          + ("" if observando(hoje.isoformat()) else " · prazo do modo observar vencido"))
 
 
 if __name__ == "__main__":
