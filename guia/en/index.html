@@ -163,7 +163,7 @@
   <div class="grid g3">
     <div class="card"><h3>🧠 Subscription-based AI</h3><p>It does the research, writes the script, assigns scores, creates the avatar and images, plans the scenes, and writes the description. This counts toward your quota, the usage limit included in your plan.</p></div>
     <div class="card"><h3>⚙️ Software on your computer</h3><p>It gathers photos and videos on the topic, finds when each word is spoken, animates the scenes, adds the soundtrack, and checks for problems. It runs entirely on your computer.</p></div>
-    <div class="card"><h3>🔌 Service APIs</h3><p>They download the finished avatar video, publish the video to YouTube, and send a notification on Telegram. Transcription goes to Groq only if you set it.</p></div>
+    <div class="card"><h3>🔌 Service APIs</h3><p>They download the finished avatar video, publish the video to YouTube, and send a notification on Telegram. Transcription goes to Groq or Gemini only if you set it.</p></div>
   </div>
   <div class="tw" style="margin-top:26px"><table>
     <tr><th>Step</th><th>What handles it</th><th>What it uses</th><th>Where to change the model</th></tr>
@@ -172,7 +172,7 @@
     <tr><td>Checking the plan and opening hook</td><td>⚙️ Software</td><td class="mut">nothing</td><td>no model used</td></tr>
     <tr><td>Reviews of the opening hook, cover headline, and finished video</td><td>🧠 Codex or Claude, depending on the settings</td><td class="mut">subscription quota, with 3 reviews of the hook and 3 of the video</td><td><code>INEMA_CRITICO_MOTOR</code> selects the reviewer, and <code>INEMA_CRITICO_MODELO</code> selects the model. The fallback reviewer is hardcoded.</td></tr>
     <tr><td>Avatar and voice</td><td>🧠 HeyGen creates the avatar video, and the 🔌 API downloads it</td><td class="mut">HeyGen subscription quota</td><td>The avatar and voice come from the template saved in the studio.</td></tr>
-    <tr><td>Transcription with word-level timestamps</td><td>⚙️ Whisper running locally</td><td class="mut">GPU or CPU</td><td><code>INEMA_TRANSCRICAO_MOTOR</code> selects what handles it, and <code>INEMA_TRANSCRICAO_MODELO</code> selects the model</td></tr>
+    <tr><td>Transcription with word-level timestamps</td><td>⚙️ Local Whisper or, if you choose it, 🔌 the Groq or Gemini API</td><td class="mut">GPU or CPU. Groq and Gemini are external services that may charge based on usage</td><td><code>INEMA_TRANSCRICAO_MOTOR</code> selects what handles it, and <code>INEMA_TRANSCRICAO_MODELO</code> selects the model</td></tr>
     <tr><td>Transcription fallback (optional, only if you set it)</td><td>🔌 Groq or Gemini API, or ⚙️ local Whisper</td><td class="mut">Groq and Gemini are external services that may charge based on usage. On the Gemini free tier, Google uses the audio to improve its products</td><td><code>INEMA_TRANSCRICAO_RESERVA</code>. If it is empty, the job stops and reports the failure</td></tr>
     <tr><td>Visual script for the scenes</td><td>🧠 Claude or Codex if the bot is set to use it</td><td class="mut">subscription quota</td><td>Set <code>INEMA_CLAUDE_TOPO</code> or <code>INEMA_CODEX_TOPO</code> for the bot. In the terminal, it uses the model from the current session.</td></tr>
     <tr><td>Cover and images</td><td>🧠 Codex</td><td class="mut">subscription quota</td><td><code>INEMA_CODEX_IMAGEM</code>, which <code>modelos.sh aplicar</code> copies to the Codex <code>model</code> setting</td></tr>

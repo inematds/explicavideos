@@ -12,7 +12,7 @@ def central(nome):
  p=Path(os.environ.get('INEMA_MODELOS_ENV') or Path.home()/'.config/inema/modelos.env')
  try:linhas=p.read_text().splitlines()
  except OSError:return ''
- return next((l.split('=',1)[1].strip() for l in linhas if l.startswith(nome+'=')),'')
+ return next((l.split('=',1)[1].strip() for l in reversed(linhas) if l.startswith(nome+'=')),'')
 def plano():
  """[(motor, modelo), ...]: o principal e, só se estiver definida, a reserva."""
  # EXPLICA_TRANSCRITOR passa por cima de tudo (2.41.18, caixa Docker da VPS sem GPU: "residente" = o Whisper da

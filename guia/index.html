@@ -163,7 +163,7 @@
   <div class="grid g3">
     <div class="card"><h3>🧠 IA por assinatura</h3><p>Pesquisa, escreve o roteiro, dá nota, cria avatar e imagens, planeja as cenas e escreve a descrição. Gasta a cota, o limite de uso que já vem no seu plano.</p></div>
     <div class="card"><h3>⚙️ Programa na sua máquina</h3><p>Junta fotos e vídeos do assunto, acha o tempo de cada palavra, anima as cenas, põe a trilha e confere defeitos. Usa só o seu computador.</p></div>
-    <div class="card"><h3>🔌 API de serviço</h3><p>Baixa o avatar pronto, publica no YouTube e avisa no Telegram. A transcrição só vai para a Groq se você definir.</p></div>
+    <div class="card"><h3>🔌 API de serviço</h3><p>Baixa o avatar pronto, publica no YouTube e avisa no Telegram. A transcrição só vai para a Groq ou o Gemini se você definir.</p></div>
   </div>
   <div class="tw" style="margin-top:26px"><table>
     <tr><th>Etapa</th><th>Quem faz</th><th>O que gasta</th><th>Onde se troca o modelo</th></tr>
@@ -172,7 +172,7 @@
     <tr><td>Conferência do plano e da chamada</td><td>⚙️ Programa</td><td class="mut">nada</td><td>não usa modelo</td></tr>
     <tr><td>Críticos da chamada, da manchete da capa e do vídeo pronto</td><td>🧠 Codex ou Claude, conforme a configuração</td><td class="mut">cota da assinatura; 3 leituras na chamada e 3 no vídeo</td><td><code>INEMA_CRITICO_MOTOR</code> escolhe quem julga e <code>INEMA_CRITICO_MODELO</code>, o modelo; a reserva está fixa no código</td></tr>
     <tr><td>Avatar e voz</td><td>🧠 HeyGen cria, 🔌 API baixa</td><td class="mut">cota da assinatura do HeyGen</td><td>não se aplica. Avatar e voz vêm do molde salvo no estúdio</td></tr>
-    <tr><td>Transcrição com o tempo das palavras</td><td>⚙️ Whisper local</td><td class="mut">placa de vídeo ou processador</td><td><code>INEMA_TRANSCRICAO_MOTOR</code> escolhe quem faz e <code>INEMA_TRANSCRICAO_MODELO</code>, o modelo</td></tr>
+    <tr><td>Transcrição com o tempo das palavras</td><td>⚙️ Whisper local ou, se você escolher, 🔌 API da Groq ou do Gemini</td><td class="mut">placa de vídeo ou processador; Groq e Gemini são serviços externos e podem cobrar por uso</td><td><code>INEMA_TRANSCRICAO_MOTOR</code> escolhe quem faz e <code>INEMA_TRANSCRICAO_MODELO</code>, o modelo</td></tr>
     <tr><td>Reserva da transcrição (opcional, só se você definir)</td><td>🔌 API da Groq ou do Gemini, ou ⚙️ Whisper local</td><td class="mut">Groq e Gemini são serviços externos e podem cobrar por uso; na camada grátis do Gemini, o Google usa o áudio para melhorar os produtos dele</td><td><code>INEMA_TRANSCRICAO_RESERVA</code>; vazia, o trabalho para e avisa</td></tr>
     <tr><td>Roteiro visual das cenas</td><td>🧠 Claude; Codex se o bot usar</td><td class="mut">cota da assinatura</td><td>pelo bot: <code>INEMA_CLAUDE_TOPO</code> ou <code>INEMA_CODEX_TOPO</code>; no terminal: o modelo da sessão aberta</td></tr>
     <tr><td>Capa e imagens</td><td>🧠 Codex</td><td class="mut">cota da assinatura</td><td><code>INEMA_CODEX_IMAGEM</code>, que o <code>modelos.sh aplicar</code> copia para o <code>model</code> do Codex</td></tr>
