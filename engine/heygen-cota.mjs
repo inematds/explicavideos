@@ -45,9 +45,14 @@ export function travaAntesDeAbrir(titulo) {
 }
 
 // Só o código 5 barra: sem o script, com erro ou demora, o envio segue como antes.
+let reservado = '';
 function barrarLoteAcimaDoTeto(titulo) {
   if (process.argv.includes('--seco')) return;   // ensaio não envia: não gasta vaga
   const r = spawnSync('python3', [TETO, 'pode', titulo], { encoding: 'utf8', timeout: 90_000 });
+  if (r.status === 0) {   // vaga reservada; se o robô parar antes do Gerar (login, editor), ela volta
+    reservado = titulo;
+    process.on('exit', () => { if (reservado) spawnSync('python3', [TETO, 'solta', reservado], { timeout: 15_000 }); });
+  }
   if (r.status !== 5) return;
   console.error(`ERRO: ${(r.stdout || 'TETO_LOTE').trim().replace(/\n/g, '; ')}; "${titulo}" nem foi aberto, nada enviado`);
   process.exit(5);
@@ -55,6 +60,7 @@ function barrarLoteAcimaDoTeto(titulo) {
 
 // Devolve `checar()`: chame depois de cada espera entre o Gerar e o fim. Sai com 5 se viu a cota.
 export async function ligarDetector(pg, { titulo, antesDeSair = async () => {} }) {
+  reservado = '';   // daqui em diante o Gerar pode ter pegado: a vaga fica contada
   let visto = '';
   pg.on('response', (r) => {
     if (r.status() === 429 && r.request().method() === 'POST' && /text_draft\.generate/i.test(r.url())) {
