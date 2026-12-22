@@ -41,13 +41,7 @@ ESFORCO = os.environ.get("CRITICO_ESFORCO", _ENV.get("INEMA_CRITICO_EFFORT", "me
 # Conta do Claude: vazio = conta padrão (nei, ~/.claude, sem CLAUDE_CONFIG_DIR).
 _dir = os.environ.get("CRITICO_CLAUDE_DIR", _ENV.get("INEMA_CRITICO_CLAUDE_DIR", "~/.claude-inematds"))
 CLAUDE_DIR = os.path.expanduser(_dir) if _dir else ""
-# Reserva declarada (Nei, 22/12/2026: a segunda opção pode existir, "mas isso tem de estar definido"):
-# INEMA_CRITICO_RESERVA=claude:<modelo>:<esforço>; linha vazia = falhou, para. Sem a linha (fora do ecossistema) = a de antes.
-_reserva = os.environ.get("CRITICO_RESERVA", _ENV.get("INEMA_CRITICO_RESERVA", "claude:claude-opus-5-5:low"))
-_rm, _rmod, _resf = (_reserva.split(":") + ["", ""])[:3]
-if _reserva and (_rm != "claude" or not _rmod):
-    raise ValueError(f"INEMA_CRITICO_RESERVA inválida: {_reserva!r} (use claude:<modelo>:<esforço> ou vazio)")
-RESERVA_CLAUDE = (_rmod, _resf) if _reserva else None
+RESERVA_CLAUDE = ("claude-opus-5-5", "low")
 
 
 def _env(claude=False):
@@ -102,9 +96,7 @@ class _Codex:
             motivo = str(e)[:200]
         finally:
             Path(self.saida).unlink(missing_ok=True)
-        if not RESERVA_CLAUDE:
-            raise RuntimeError(f"crítico: Codex {MODELO} falhou ({motivo.strip()}); sem reserva definida em INEMA_CRITICO_RESERVA")
-        print(f"crítico: Codex {MODELO} falhou ({motivo.strip()}); uso a reserva definida: Claude {RESERVA_CLAUDE[0]}", file=sys.stderr)
+        print(f"crítico: Codex {MODELO} falhou ({motivo.strip()}); uso o Claude de reserva", file=sys.stderr)
         pedido, imagens, pasta = self.args
         return _Claude(pedido, imagens, pasta, 6 if imagens else 2, *RESERVA_CLAUDE).resultado(timeout)
 
@@ -131,7 +123,7 @@ class _Claude:
             return str(res["result"]).strip()
         except Exception as e:   # noqa: BLE001
             self.p.kill()
-            if not self.reserva or not RESERVA_CLAUDE:
+            if not self.reserva:
                 raise
             print(f"crítico: Claude {self.modelo} falhou ({str(e)[:160]}); uso o {RESERVA_CLAUDE[0]} de reserva",
                   file=sys.stderr)
