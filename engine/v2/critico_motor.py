@@ -68,20 +68,47 @@ def iniciar(pedido, imagens=(), pasta=None, claude_turnos=2):
     return _Claude(pedido, imagens, pasta, claude_turnos, MODELO, ESFORCO, reserva=True)
 
 
+def anota_consumo(saida, modelo, home, quem):
+    """Consumo do codex efêmero para o painel do v3 (wifi/gasto-tokens). Sem o anotador na máquina, não faz nada."""
+    try:
+        pasta = os.path.expanduser("~/projetos/wifi/gasto-tokens")
+        if pasta not in sys.path:
+            sys.path.append(pasta)
+        from anota_codex import anotar
+        anotar(saida, modelo, home, quem)
+    except Exception:
+        pass
+
+
+def erro_codex(saida):
+    """Com --json, o motivo da falha (ex.: sem cota) vem nos eventos, não no stderr."""
+    motivo = ""
+    for l in (saida or "").splitlines():
+        try:
+            j = json.loads(l)
+        except ValueError:
+            continue
+        if isinstance(j, dict) and j.get("type") in ("error", "turn.failed"):
+            motivo = j.get("message") or (j.get("error") or {}).get("message") or motivo
+    return motivo
+
+
 class _Codex:
     def __init__(self, pedido, imagens, pasta):
         self.args = (pedido, imagens, pasta)
         self.saida = tempfile.NamedTemporaryFile(suffix=".txt", delete=False).name
         cmd = ["codex", "exec", "-m", MODELO] + (["-c", f"model_reasoning_effort={ESFORCO}"] if ESFORCO else []) + [
-               "-s", "read-only", "--skip-git-repo-check", "--ephemeral", "-o", self.saida]
+               "-s", "read-only", "--skip-git-repo-check", "--ephemeral", "--json", "-o", self.saida]
         for im in imagens:
             cmd += ["-i", str(im)]
         if pasta:
             cmd += ["-C", str(pasta)]
         cmd.append("-")
         self.err = tempfile.TemporaryFile(mode="w+")
-        self.p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=self.err,
-                                  text=True, env=_env())
+        self.out = tempfile.TemporaryFile(mode="w+")   # eventos --json: só para somar os tokens
+        self.env = _env()
+        self.p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=self.out, stderr=self.err,
+                                  text=True, env=self.env)
         try:
             self.p.stdin.write(pedido)
             self.p.stdin.close()   # fecha o stdin: sem isso o codex exec trava
@@ -91,12 +118,15 @@ class _Codex:
     def resultado(self, timeout=900):
         try:
             self.p.wait(timeout=timeout)
+            self.out.seek(0)
+            eventos = self.out.read()
+            anota_consumo(eventos, MODELO, (self.env or os.environ).get("CODEX_HOME"), "critico")
             self.err.seek(0)
             err = self.err.read()
             txt = Path(self.saida).read_text().strip()
             if self.p.returncode == 0 and txt:
                 return txt
-            motivo = (err or "")[-200:]
+            motivo = (erro_codex(eventos) or err or "")[-200:]
         except Exception as e:   # noqa: BLE001
             self.p.kill()
             motivo = str(e)[:200]
