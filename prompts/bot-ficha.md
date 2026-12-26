@@ -43,9 +43,14 @@ tela em cada trecho (2c), e só então escreve a fala para caber nesse plano.
    - **perfil**: `viral` (notícia, polêmica, número, alerta — o padrão) ou `aula` (tutorial, passo a
      passo, "explica como funciona" de ferramenta). Na dúvida, `viral`. O 9:16 é sempre viral.
    - **canais** (YouTube): os `livesN` que o pedido nomear (`lives1`, `lives4`…; nomes como "INEMA TDS"
-     ou "INEMA Tec" → `cd ~/projetos/yt-pubx && ./yt-pubx canais`). Sem canal no pedido, pelo tema:
+     ou "INEMA Tec" → `cd ~/projetos/yt-pubx && ./yt-pubx canais`). Sem canal, ou só "lives" sem
+     número (Nei, 26/12/2026: "vc deve achar"), escolha pelo tema e pelo público, sem perguntar:
      clima, desastre, geleira, mar → `lives10`; finanças e direito → `lives2`; saúde → `lives12`;
-     robôs/humanoides → `lives6`; o resto → `lives1`. Só canais `livesN`.
+     robôs/humanoides → `lives6`; projeto, site, app ou ferramenta feito com IA por quem não programa →
+     `lives8`; agentes e rotinas → `lives7`; técnico, programação, infraestrutura → `lives4`; aprender IA
+     do começo → `lives3`; futuro do trabalho e da IA → `lives11`; novidade para a comunidade, ou nenhum
+     dos outros → `lives1`. Tabela: `~/projetos/promoavatar/docs/publicos.md`, "Público de cada canal".
+     Diga no resumo o canal e o motivo. Só canais `livesN`.
    - **o que esta fase não faz** (vai em "Não fiz" no resumo): espanhol/inglês ou canal espanhol/aventuras,
      tópico no Telegram, portal/eventos, página do curso, vídeo longo (mais de 1 bloco ≈ 5 min), e o material
      de link que a captação (1b) não conseguiu baixar. Publicar com data/hora marcada também não: publica ao terminar.

@@ -8,7 +8,8 @@ Uso: /explicavideo <assunto, do seu jeito, com formato e canal se quiser>
 O que ele entende do texto:
   formato: 16x9 / horizontal (padrão) · 9x16 / vertical / reel / short · "os dois"
   canal: lives1, lives10… ou o nome ("INEMA Tec"). Sem canal → pelo tema (clima lives10,
-         finanças/direito lives2, saúde lives12, robôs lives6, o resto lives1)
+         finanças/direito lives2, saúde lives12, robôs lives6, projeto feito com IA sem programar
+         lives8, agentes lives7, técnico lives4, aprender IA lives3, futuro lives11, o resto lives1)
   estilo: viral (padrão) ou aula ("tutorial", "passo a passo")
 
 O que acontece (o comando já vale como OK do avatar e da publicação):
