@@ -57,8 +57,9 @@ Com 9:16: `~/projetos/output/cancelei-anim/v2-916/visual-v2/pt-b01.json` (usa `s
    (ex.: "COMO SE PROTEGER DE UM TORNADO"), nunca uma instrução de serviço ("mande o CEP") nem uma ilustração no lugar da foto.
    Caixa de texto não cobre mais que um terço da foto. Ilustração na capa só quando não há foto real.
 4. **Visual** em `visual-v2/pt-b01.json` da saída de cada formato (o MESMO arquivo nos dois; no 9:16 use
-   `src_916` com a `capa-v`). Regras: shot `capa` em `"@start"` no quadro 0, troca a cada 1,5–3 s, gráfico
-   até 9 s, nenhuma moldura vazia > 3 s, avatar nunca em tela cheia, todo número com `fonte`.
+   `src_916` com a `capa-v`). Regras: shot `capa` em `"@start"` no quadro 0, troca a cada 1,5–2 s (o strict
+   reprova `foto`, `cinetica` ou `bignum` parado > 2 s, também no fim da cena: ponha outra imagem, `marcas` ou
+   `cinetica` numa deixa dentro do buraco), gráfico e `foto` com `"leitura": true` até 9 s, nenhuma moldura vazia > 3 s, avatar nunca em tela cheia, todo número com `fonte`.
    **Manchetes grandes (Nei, 19/11/2026: "durante o vídeo temos que ter manchetes grandes para manter atenção,
    não só imagens e falas"):** a `capa` do quadro 0 traz DESENHADA a tese em letra enorme (frase-dor curta em cima,
    a tese em 2–4 palavras gigantes embaixo, ex.: "A IA VAI TIRAR TEU SALÁRIO, MAS NÃO TUAS CONTAS" / "FIM DO
