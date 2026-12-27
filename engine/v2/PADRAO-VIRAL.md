@@ -135,3 +135,5 @@ padrão. Nasceu do TeraFab (11/10/2026), que saiu com cara de slide e o Nei repr
 - Avatar que se move (2.24.11; 2.41.16, Nei 04/12/2026: "tá muito ruim ele pulando para todo lado… só o fato de aumentar às vezes já ajuda"): o avatar **fica sempre no mesmo canto e só muda de tamanho**. 16:9: `"av"` no shot = `dir` (normal), `maior` (20 % maior) ou `mini`; as poses antigas de outro lado/altura caem no canto de baixo à direita. 9:16 com `"pip_move": true`: o PiP cresce 20 % no mesmo canto a cada 3 cenas e volta na seguinte (antes trocava de canto a cada cena). O tamanho grande continua com o `rosto`.
 - Trecho > 2 s sem mudança visual (fora de gráfico; gráfico até 9 s).
 - Folha de quadros (`verification/sheet-viral-*.jpg`) sempre gerada e olhada antes de entregar.
+
+- **Capa com o avatar (`"capa_com_avatar": true`, Nei 27/12/2026):** no 9:16 com `"avatar_916": "pip"`, a capa não cobre o quadro: ela ocupa o palco 1080×1150 e o Nei aparece de meio corpo embaixo desde o quadro 0. O título fica entre y 110 e 950 (a legenda entra em y 1020).

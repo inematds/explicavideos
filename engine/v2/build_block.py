@@ -131,17 +131,23 @@ class Timing:
         m = difflib.SequenceMatcher(None, [t[1] for t in self.tokens], spoken, autojunk=False)
         # Whisper escreve números em dígitos ("83%") e o roteiro por extenso: trecho trocado com dígito
         # no lado falado conta como acerto, com o tamanho do lado do roteiro (igual ao v1).
-        nums = [(a2 - a1, b2 - b1) for op, a1, a2, b1, b2 in m.get_opcodes()
-                if op == 'replace' and any(re.search(r'\d', words[i]['word']) for i in range(b1, b2))]
+        numops = [(a1, a2, b1, b2) for op, a1, a2, b1, b2 in m.get_opcodes()
+                  if op == 'replace' and any(re.search(r'\d', words[i]['word']) for i in range(b1, b2))]
+        nums = [(a2 - a1, b2 - b1) for a1, a2, b1, b2 in numops]
+        numidx = {i for a1, a2, _, _ in numops for i in range(a1, a2)}   # número por extenso ouvido em dígitos: casou
         hit = sum(b.size for b in m.get_matching_blocks()) + sum(a for a, _ in nums)
         self.ratio = 2 * hit / (len(self.tokens) + len(spoken) - sum(b for _, b in nums) + sum(a for a, _ in nums))
         mp = {}
         for b in m.get_matching_blocks():
             for i in range(b.size):
                 mp[b.a + i] = b.b + i
+        for a1, a2, b1, b2 in numops:   # número por extenso ouvido em dígito, 1 para 1: usa o tempo do dígito
+            if a2 - a1 == b2 - b1:
+                for j in range(a2 - a1):
+                    mp[a1 + j] = b1 + j
         keys = sorted(mp)
         # palavras do roteiro que o ASR não casou: o tempo delas é interpolado — fica no relatório, não some
-        self.unmatched = [(self.tokens[i][2], self.tokens[i][0]) for i in range(len(self.tokens)) if i not in mp]
+        self.unmatched = [(self.tokens[i][2], self.tokens[i][0]) for i in range(len(self.tokens)) if i not in mp and i not in numidx]
         self.t = []
         for i in range(len(self.tokens)):
             if i in mp:
@@ -772,7 +778,7 @@ def build(part, strict=False, spec_path=None, out=None):
                 while j < len(shots) and shots[j].get('keep'):
                     j += 1
                 a, b = s0 + sh['at'], s0 + (shots[j]['at'] if j < len(shots) else sdur)
-                if sh['type'] == 'capa' and k == 0 and aspect_of(CFG) == '9:16':
+                if sh['type'] == 'capa' and k == 0 and aspect_of(CFG) == '9:16' and not CFG.get('capa_com_avatar'):
                     capa_cheia = [sh['src'], round(b, 3)]   # 9:16: a capa cobre o quadro inteiro (sobre o avatar) até o 1º corte
                 if sh['type'] == 'mapa' or sh.get('vfull'):   # voo 3D de satélite também é mapa (área sólida = conteúdo)
                     mapas.append([round(a, 3), round(b, 3)])
