@@ -136,4 +136,5 @@ padrão. Nasceu do TeraFab (11/10/2026), que saiu com cara de slide e o Nei repr
 - Trecho > 2 s sem mudança visual (fora de gráfico; gráfico até 9 s).
 - Folha de quadros (`verification/sheet-viral-*.jpg`) sempre gerada e olhada antes de entregar.
 
-- **Capa com o avatar (`"capa_com_avatar": true`, Nei 27/12/2026):** no 9:16 com `"avatar_916": "pip"`, a capa não cobre o quadro: ela ocupa o palco 1080×1150 e o Nei aparece de meio corpo embaixo desde o quadro 0. O título fica entre y 110 e 950 (a legenda entra em y 1020).
+- **Capa com o avatar (`"capa_com_avatar": true`, Nei 27/12/2026):** no 9:16 com `"avatar_916": "pip"`, a capa não cobre o quadro: ela ocupa o palco 1080×1150 e o Nei aparece de meio corpo embaixo desde o quadro 0. O título fica entre y 110 e 950 (a legenda entra em y 1020). A arte tem de ser 1080×1150: arte 1080×1920 perde o topo.
+- **Carimbo que cai na capa (`"selo_grande": true`, D49, Nei 28/12/2026):** no item da capa, com `"selo": "REPROVADO"`, `"selo_at": 0.9` e, se precisar, `"selo_x"`, `"selo_y"` (0–1) e `"selo_cor"`. Ele cai grande e torto sobre a cena e só ele treme. Sem a opção, o `selo` pequeno do canto continua igual.
