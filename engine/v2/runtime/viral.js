@@ -44,6 +44,7 @@
     const el = h(box, 'div', 'vr-head ' + (cls || ''), css || '');
     if (c.S.calmo) {   // o título entra inteiro, sem girar palavra por palavra
       el.innerHTML = String(txt).split(/(\*\*.+?\*\*)/).filter((x) => x.trim()).map((x) => `<span class="${/^\*\*/.test(x) ? 'hl' : ''}">${esc(x.replace(/\*\*/g, '').trim())}</span>`).join(' ');
+      el.classList.add('leve'); if (/\?["”]?$/.test(String(txt).replace(/\*/g, '').trim())) el.classList.add('fala');
       c.tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'none' }, t);
       return el;
     }
@@ -70,9 +71,9 @@
     w.querySelector('.vr-shade').style.opacity = 0.25;
     c.tl.set(box, { opacity: 1 }, 0);
     if (s.selo && s.selo_grande) {   // D49 (Nei 28/12/2026): carimbo grande que cai em cima do documento da capa; só o carimbo treme, a imagem não
-      const t = def(s.selo_at, 0.9), [W, H] = WH(c), cor = s.selo_cor || '#E11D2E';
+      const t = def(s.selo_at, 0.9), [W, H] = WH(c), cor = s.selo_cor || '#F0243A';
       const fs = Math.round(Math.min(170, (W * 0.8) / (String(s.selo).length * 0.8)));
-      const k = h(box, 'div', 'vr-carimbo', `color:${cor};border-color:${cor};border-width:14px;background:rgba(255,255,255,.12);font-size:${fs}px;left:${W * (s.selo_x || 0.5)}px;top:${H * (s.selo_y || 0.62)}px`, esc(s.selo));
+      const k = h(box, 'div', 'vr-carimbo falho', `color:${cor};border-color:${cor};border-width:14px;font-size:${fs}px;left:${W * (s.selo_x || 0.5)}px;top:${H * (s.selo_y || 0.62)}px`, esc(s.selo));
       c.tl.fromTo(k, { opacity: 0, scale: 3.4, rotation: -12, xPercent: -50, yPercent: -50 }, { opacity: 1, scale: 1, rotation: -12, duration: 0.2, ease: 'power4.in' }, t);
       corte(box, c, t + 0.2);
       c.tl.fromTo(k, { x: 0 }, { x: 9, duration: 0.05, yoyo: true, repeat: 3, immediateRender: false }, t + 0.2);

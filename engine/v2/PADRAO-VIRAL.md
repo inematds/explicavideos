@@ -90,6 +90,13 @@ padrão. Nasceu do TeraFab (11/10/2026), que saiu com cara de slide e o Nei repr
   padrão não muda. Uma mesma imagem pode ficar até 6 s, corte seco sem clarão nem mergulho no preto, título entra inteiro (sem girar
   palavra por palavra) e a foto fica clara, só a base escurece. `titulo_top` (0–1) no `foto` desce ou sobe o título para não cair no
   rosto. Usar em história com personagem: uma imagem por momento, sem repetir recorte, 3 a 5 s nas de emoção.
+  **Texto leve (2.46.22, Nei 28/12/2026: "o texto está muito duro… mesmo estilo da legenda, isso polui"):** título que termina em "?" sai
+  em letra fina inclinada; os outros em letra reta e leve, tudo branco e sem maiúsculas. Só 4 a 6 títulos no vídeo, nos momentos fortes:
+  não repetir na tela o que a legenda já diz. A capa e o número dos cartões continuam pesados.
+- **Legenda em cores** (`"legenda": "cores"`, 2.46.22, Nei 28/12/2026, "é um formato que eu usava"): borda preta de 8 px, base branca e a
+  palavra falada em amarelo `#FACC15`, azul `#38BDF8` ou verde `#4ADE80`, uma cor por frase. Opção por vídeo.
+- **Carimbo falhado** (2.46.22, Nei 28/12/2026: "o carimbo tem de ser meio falho como eles são"): o `selo_grande` da capa sai com a tinta
+  gasta (`runtime/carimbo-falho.png`), sem fundo. Vale sempre.
 - **Número = peça própria** (`bignum`): gigante, contagem curta (≤ 0,8 s) que termina na deixa, fonte embaixo.
 - **Comparação de escala** (`escala`), **mapa** (`mapa`), **tipografia cinética** (`cinetica`),
   **carimbo** (`carimbo`), **barra/percentual** (`barra`), **capítulo** (`capitulo`: tela limpa + assunto grande), **linha** (`linha`, 2.17: gráfico de linha real que se desenha no tempo da fala; `series[{n, pts:[[x,v]], de, ate, at, ate_at, passos:[{x, at}], cor, teto_txt}]` (`passos` = a linha chega em x na deixa, trecho a trecho), `x`, `y`, `xticks`, `yticks`, `marcos[{x, txt, at}]`, `unid`, `dec`; repetir o mesmo gráfico em shots seguidos com `de` = onde parou dá a continuidade).

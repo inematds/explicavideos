@@ -67,6 +67,7 @@ SHOT_TYPES |= VIRAL_TYPES
 # 2.17 (Nei 21/10/2026): a regra de 2 s vale para IMAGEM; gráfico animado pode ficar mais tempo para dar para ler
 GRAFICOS = {'linha', 'colunas', 'ranking', 'barra', 'escala', 'mapa'}
 GRAFICO_MAX_S = 9.0
+LEGENDA_CORES = ['#FACC15', '#38BDF8', '#4ADE80']   # "legenda": "cores" (Nei 28/12/2026): amarelo, azul e verde, uma por frase
 CALMO_MAX_S = 6.0   # "ritmo": "calmo": teto de uma mesma imagem na tela (perfil viral)
 GRAFICO_MIN_S = 6.0   # Nei 19/11/2026: gráfico não some rápido
 CAPA_MIN_S = float(os.environ.get('CAPA_MIN_S', '4.0'))   # D30 (24/11) 3 s → 4 s e trava (Nei 01/12/2026: "a manchete não pode sumir rápido")
@@ -567,14 +568,15 @@ __HOSTS__
  document.getElementById('stars').innerHTML=s;
  tl.fromTo('#stars',{x:0},{x:-Math.min(400,D*.6),duration:D,ease:'none'},0);
  tl.fromTo('#bg-grid',{backgroundPosition:'0px 0px'},{backgroundPosition:'0px '+Math.round(D*16)+'px',duration:D,ease:'none'},0);
- const box=document.getElementById('caps');
+ const box=document.getElementById('caps');const PAL=window.CAPCORES;let fr=0;if(PAL)document.getElementById('root').classList.add('legcores');
  CAPS.forEach((g,i)=>{
   const d=document.createElement('div');d.className='cap';
   g.w.forEach(w=>{const sp=document.createElement('span');sp.textContent=w.w;d.appendChild(sp);});box.appendChild(d);
   const next=CAPS[i+1]?CAPS[i+1].s:g.e+.6,out=Math.min(next,g.e+.9);
   tl.fromTo(d,{opacity:0,y:14},{opacity:1,y:0,duration:.16,ease:'power2.out'},g.s);
   tl.to(d,{opacity:0,duration:.1},Math.max(g.s+.18,out-.1));
-  [...d.children].forEach((sp,k)=>{const w=g.w[k];tl.to(sp,{color:'#ffb638',duration:.06},w.s);tl.to(sp,{color:'#eef3ff',duration:.18},Math.max(w.s+.07,w.e));});
+  [...d.children].forEach((sp,k)=>{const w=g.w[k];tl.to(sp,{color:PAL?PAL[fr%PAL.length]:'#ffb638',duration:.06},w.s);tl.to(sp,{color:PAL?'#ffffff':'#eef3ff',duration:.18},Math.max(w.s+.07,w.e));});
+  if(/[.?!:]$/.test(g.w[g.w.length-1].w))fr++;
  });
  window.__timelines["main"]=tl;
 })();
@@ -907,6 +909,10 @@ def build(part, strict=False, spec_path=None, out=None):
     if usa_iface:
         head = '<script src="assets/v2.js"></script>'
         idx = idx.replace(head, head + '<link rel="stylesheet" href="assets/interface.css"><script src="assets/interface.js"></script>')
+    if CFG.get('legenda') == 'cores':
+        idx = idx.replace('<script>window.CAPS=', f'<script>window.CAPCORES={json.dumps(LEGENDA_CORES)};window.CAPS=', 1)
+    elif CFG.get('legenda') not in (None, 'padrao'):
+        raise BuildError(f'"legenda" desconhecida: {CFG["legenda"]!r} (use "padrao" ou "cores")')
     if viral:
         idx = viral_index(idx, rostos, fontes, CFG.get('marca', 'INEMA'), CFG.get('selo_topo', ''), capa_cheia, pip_t, pip_moves, poses)
     if CFG.get('sem_avatar'):

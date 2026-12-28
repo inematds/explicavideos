@@ -43,7 +43,20 @@
 .vr-head{position:absolute;left:0;width:100%;text-align:center;font-family:"MontBlack";line-height:1.02;color:#fff;text-transform:uppercase;padding:0 70px;box-sizing:border-box;text-shadow:0 6px 0 rgba(0,0,0,.45),0 0 40px rgba(0,0,0,.8);perspective:800px}
 .vr-head span{display:inline-block;margin:0 .14em}
 .vr-head .hl{color:var(--amber)}
-.vr-head.low{top:58%}.vr-head.top{top:13%}
+.vr-head.low{top:58%}
+/* "ritmo": "calmo" (Nei 28/12/2026: "o texto está muito duro… mesmo estilo da legenda, isso polui"): pergunta em letra fina inclinada, o resto
+   em letra reta e leve; branco, sem maiúsculas, para não parecer a legenda */
+@font-face{font-family:"Fala";src:url("fala.woff2");font-style:italic}
+@font-face{font-family:"Calma";src:url("calma.woff2")}
+.vr-head.leve{font-family:"Calma";font-weight:500;text-transform:none;letter-spacing:-.01em;line-height:1.04;text-shadow:0 2px 26px rgba(0,0,0,.75),0 0 6px rgba(0,0,0,.45);text-wrap:balance}
+.vr-head.leve .hl{color:#fff}.vr-head.leve span{display:inline;margin:0}
+.vr-head.leve.fala{font-family:"Fala";font-style:italic}
+/* "legenda": "cores": borda preta e base branca; a palavra falada em amarelo, azul ou verde, uma cor por frase */
+.legcores .cap{text-shadow:0 4px 14px rgba(0,0,0,.55)}
+.legcores .cap span{-webkit-text-stroke:16px #000;paint-order:stroke fill;color:#fff}
+/* carimbo de borracha: tinta falhada, sem fundo */
+.vr-carimbo.falho{background:none!important;-webkit-mask:url("carimbo-falho.png") center/100% 100% no-repeat;mask:url("carimbo-falho.png") center/100% 100% no-repeat}
+.vr-head.top{top:13%}
 .v916 .vr-head.top{top:12%}
 .vr-head.rosto{top:12%;font-size:86px}
 .v916 .vr-head.rosto{top:9%;font-size:80px}
