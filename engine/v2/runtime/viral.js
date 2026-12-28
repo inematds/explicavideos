@@ -20,7 +20,7 @@
     const ve = s.vid && c.root.querySelector('video[data-vid="' + s.vidid + '"]');
     if (ve) { wrap.insertBefore(ve, im); im.remove(); im = ve; ve.classList.add('vr-img'); }   // clipe .mp4 (voo 3D) no lugar da foto
     h(wrap, 'div', 'vr-grain', '');
-    h(wrap, 'div', 'vr-shade' + (opt && opt.dark ? ' dark' : ''), '');
+    h(wrap, 'div', 'vr-shade' + (c.S.calmo ? ' calmo' + (s.leitura ? ' leitura' : '') : '') + (opt && opt.dark ? ' dark' : ''), '');
     // 2.28.11 (Nei 16/11/2026, "zoom in e outro rápido, parece a tela tremida — na mesma imagem"): CÂMERA PARADA.
     // Antes cada "ponto" saltava a 1,18 em 0,55 s e o seguinte voltava (afasta/aproxima 3–7× na mesma foto).
     // Agora: escala fixa (o menor valor de s.zoom, teto 1,06), foco fixo; s.pontos e s.zoom não movem mais a câmera.
@@ -33,6 +33,7 @@
 
   // flash de corte: faixa de luz que atravessa no início do shot (dá o "tranco" do viral)
   function corte(box, c, t) {
+    if (c.S.calmo) return;   // "ritmo": "calmo" (Nei 28/12/2026): corte seco, sem clarão
     const [W, H] = WH(c);
     const f = h(box, 'div', 'vr-flash', `width:${W}px;height:${H}px`);
     c.tl.fromTo(f, { opacity: 0.55 }, { opacity: 0, duration: 0.28, ease: 'power2.out', immediateRender: false }, t);
@@ -41,6 +42,11 @@
   // texto de manchete: palavras entram uma a uma (com deixas próprias ou espaçadas)
   function manchete(box, txt, t, c, cls, css, gap) {
     const el = h(box, 'div', 'vr-head ' + (cls || ''), css || '');
+    if (c.S.calmo) {   // o título entra inteiro, sem girar palavra por palavra
+      el.innerHTML = String(txt).split(/(\*\*.+?\*\*)/).filter((x) => x.trim()).map((x) => `<span class="${/^\*\*/.test(x) ? 'hl' : ''}">${esc(x.replace(/\*\*/g, '').trim())}</span>`).join(' ');
+      c.tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'none' }, t);
+      return el;
+    }
     const parts = String(txt).split(/(\*\*.+?\*\*|\s+)/).filter((x) => x && !/^\s+$/.test(x));
     parts.forEach((w, i) => {
       const hl = /^\*\*/.test(w);
@@ -102,7 +108,7 @@
     });
     corte(box, c, t);
     if (s.tag) { const tg = h(box, 'div', 'vr-tag', '', esc(s.tag)); c.tl.fromTo(tg, { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.35, ease: 'power3.out' }, t + 0.1); }
-    if (s.titulo) manchete(box, s.titulo, def(s.titulo_at, t + 0.2), c, 'low', `font-size:${s.size || fs(s.titulo, 118, 70, 10, 40)}px`);
+    if (s.titulo) manchete(box, s.titulo, def(s.titulo_at, t + 0.2), c, 'low', `font-size:${s.size || fs(s.titulo, 118, 70, 10, 40)}px${s.titulo_top != null ? `;top:${s.titulo_top * 100}%` : ''}`);
     ms.forEach((m) => {
       const b = h(box, 'div', 'vr-marca', `left:${m.x * 100}%;top:${m.y * 100}%;width:${m.w * 100}%;height:${m.h * 100}%`, m.txt ? `<b>${esc(m.txt)}</b>` : '');
       c.tl.fromTo(b, { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2)' }, m.at);

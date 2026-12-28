@@ -75,6 +75,7 @@
     // reel (2.4): cena que abre com "hook" em t≈0 nasce pronta — o frame 0 já é a capa (nada surge do vazio)
     const openHook = shots.length && (shots[0].type === 'hook' || shots[0].type === 'capa') && shots[0].at <= 0.05;
     if (openHook) tl.set(stage, { opacity: 1 }, 0);
+    else if (S.calmo) tl.set(stage, { opacity: 1 }, 0);   // 2.45.22 "ritmo": "calmo": corte seco entre cenas, sem mergulho no preto
     else tl.fromTo(stage, { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0);
     // Palco nunca vazio: o shot anterior só sai quando o PRÓXIMO já mostra conteúdo (1º tween de um
     // elemento dele), não no `at` do próximo — os itens de um shot costumam entrar só nas próprias deixas.
@@ -91,7 +92,8 @@
       const own = tl.getChildren(false, true, false).slice(before).filter((tw) => tw.targets().some((el) => el instanceof Node && el !== box && box.contains(el) && !(el.classList && el.classList.contains('v2-lbl'))));
       // o shot inteiro (rótulos fixos inclusive) só aparece quando o 1º conteúdo animado entra
       const first = own.length ? Math.max(t0, Math.min(Math.min(...own.map((tw) => tw.startTime())), t1 - 0.2)) : t0;
-      if (i === 0 && openHook) tl.set(box, { opacity: 1 }, 0);
+      if (i === 0 && (openHook || (S.calmo && t0 < 0.6))) tl.set(box, { opacity: 1 }, 0);
+      else if (S.calmo) tl.fromTo(box, { opacity: 0 }, { opacity: 1, duration: 0.01, immediateRender: true }, t0);
       else if (shot.cont) tl.fromTo(box, { opacity: 0 }, { opacity: 1, duration: 0.01, immediateRender: true }, first);
       else tl.fromTo(box, { opacity: 0 }, { opacity: 1, duration: shot.calm ? 0.6 : 0.25, ease: shot.calm ? 'sine.inOut' : 'none' }, Math.max(0, first - (shot.calm ? 0.3 : 0.1)));
       return { t0, t1, j, box, first };
@@ -101,12 +103,14 @@
     if (!S.viral) side(ctx);
     built.forEach((b) => {
       if (b.t1 >= S.dur - 0.05) return;
+      if (S.calmo) { tl.set(b.box, { opacity: 0 }, built[b.j].t0 + 0.04); return; }
       const out = Math.min(S.dur - 0.4, Math.max(b.t1, built[b.j].first + 0.15));
       if (shots[b.j].cont) { tl.set(b.box, { opacity: 0 }, built[b.j].first + 0.04); return; }
       if (shots[built.indexOf(b)].calm) { tl.to(b.box, { opacity: 0, duration: 0.6, ease: 'sine.inOut' }, Math.max(b.t0 + 0.4, built[b.j].first)); return; }
       tl.to(b.box, { opacity: 0, filter: 'blur(8px)', duration: 0.32, ease: 'power2.in' }, Math.max(b.t0 + 0.4, out - 0.34));
     });
-    if (S.dur > 1 && shots.some((x) => x.calm)) tl.to(stage, { opacity: 0, duration: 0.35, ease: 'sine.inOut' }, S.dur - 0.35);
+    if (S.calmo) { /* a tela fica até o corte da próxima cena */ }
+    else if (S.dur > 1 && shots.some((x) => x.calm)) tl.to(stage, { opacity: 0, duration: 0.35, ease: 'sine.inOut' }, S.dur - 0.35);
     else if (S.dur > 1) tl.to(stage, { opacity: 0, filter: 'blur(10px)', duration: 0.3, ease: 'power2.in' }, S.dur - 0.3);
     tl.eventCallback('onUpdate', () => renders.forEach((f) => f()));
     renders.forEach((f) => f());

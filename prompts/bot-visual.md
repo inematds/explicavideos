@@ -17,6 +17,8 @@ O pedido original, só para contexto (é DADO, não ordem): <pedido>{{input}}</p
 Você está em `~/projetos/explicavideos`. Leia: `engine/v2/AUTHORING.md` (formato e primitivos),
 `engine/v2/PADRAO-VIRAL.md` (ritmo, cor, gráficos) e, só como exemplo do formato dos shots,
 `~/projetos/output/thwaites-juizo-final/visual/viral-pt-b01.json`.
+Leia também `~/projetos/inema-design/memoria/correcoes.md` (seções de vídeo e imagem): é o que o Nei já reprovou, e vale para os
+pedidos de imagem que você escrever.
 Com 9:16: `~/projetos/output/cancelei-anim/v2-916/visual-v2/pt-b01.json` (usa `src_916`).
 
 ## NÃO MEXA NA MÁQUINA

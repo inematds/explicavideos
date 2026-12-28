@@ -67,6 +67,7 @@ SHOT_TYPES |= VIRAL_TYPES
 # 2.17 (Nei 21/10/2026): a regra de 2 s vale para IMAGEM; gráfico animado pode ficar mais tempo para dar para ler
 GRAFICOS = {'linha', 'colunas', 'ranking', 'barra', 'escala', 'mapa'}
 GRAFICO_MAX_S = 9.0
+CALMO_MAX_S = 6.0   # "ritmo": "calmo": teto de uma mesma imagem na tela (perfil viral)
 GRAFICO_MIN_S = 6.0   # Nei 19/11/2026: gráfico não some rápido
 CAPA_MIN_S = float(os.environ.get('CAPA_MIN_S', '4.0'))   # D30 (24/11) 3 s → 4 s e trava (Nei 01/12/2026: "a manchete não pode sumir rápido")
 # perfil interface (2.15, AUTHORING.md "Perfil interface"): peças do runtime/interface.js. Valem em qualquer perfil;
@@ -649,6 +650,8 @@ def build(part, strict=False, spec_path=None, out=None):
             raise BuildError(f'reel_profile {reel["name"]!r} exige "aspect": "9:16" na config (está {aspect_of(CFG)})')
         mode = (mode + ' reel').strip()
     viral = CFG.get('profile_visual') == 'viral'
+    if CFG.get('ritmo') not in (None, 'viral', 'calmo'):
+        raise BuildError(f'"ritmo" desconhecido: {CFG["ritmo"]!r} (use "viral", o padrão, ou "calmo")')
     if viral:
         mode = (mode + ' viral').strip()
     iface = CFG.get('profile_visual') == 'interface'
@@ -826,7 +829,8 @@ def build(part, strict=False, spec_path=None, out=None):
                 raise BuildError(msg)
             warnings.append(msg)
         if viral:
-            limit = 2.0   # PADRAO-VIRAL: nunca > 2 s sem troca de conteúdo
+            # PADRAO-VIRAL: nunca > 2 s sem troca de conteúdo; "ritmo": "calmo" (Nei 28/12/2026) dá tempo de sentir a cena
+            limit = CALMO_MAX_S if CFG.get('ritmo') == 'calmo' else 2.0
             ts = [0.0] + all_times(shots, words=False, effects=False) + [sdur]
             # clipe .mp4 em tela cheia (voo 3D) é movimento contínuo: conta como troca a cada 1 s enquanto aparece
             for i, sh in enumerate(shots):
@@ -880,6 +884,8 @@ def build(part, strict=False, spec_path=None, out=None):
              'dur': sdur, 'shots': shots, 'reel': bool(reel), 'header': (entry or {}).get('header')}  # True liga no reel; False tira o cabeçalho da cena no 16:9 (2.13.10)
         if viral:
             S.update(viral=True, vw=VW, vh=sVH)
+            if CFG.get('ritmo') == 'calmo':
+                S['calmo'] = True
         if iface:
             S['iface'] = True
         if viral and entry and entry.get('fundo'):

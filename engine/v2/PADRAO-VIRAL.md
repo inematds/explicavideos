@@ -86,6 +86,10 @@ padrão. Nasceu do TeraFab (11/10/2026), que saiu com cara de slide e o Nei repr
 ## Visual
 - **Tela cheia**: a cena ocupa o quadro todo; nada de "área útil à esquerda" nem cartão lateral.
 - **Troca a cada 1,5–3 s** (corte, número, carimbo, pan para outro ponto da imagem). Nunca > 2 s parado **em imagem**. Gráfico animado (`linha`, `colunas`, `ranking`, `barra`, `escala`, `mapa`) pode ficar até 9 s: tem de dar tempo de ler (Nei 21/10/2026).
+- **Ritmo calmo** (`"ritmo": "calmo"` na config do v2, 2.45.22, Nei 28/12/2026: movimento demais tira a emoção): opção por vídeo, o
+  padrão não muda. Uma mesma imagem pode ficar até 6 s, corte seco sem clarão nem mergulho no preto, título entra inteiro (sem girar
+  palavra por palavra) e a foto fica clara, só a base escurece. `titulo_top` (0–1) no `foto` desce ou sobe o título para não cair no
+  rosto. Usar em história com personagem: uma imagem por momento, sem repetir recorte, 3 a 5 s nas de emoção.
 - **Número = peça própria** (`bignum`): gigante, contagem curta (≤ 0,8 s) que termina na deixa, fonte embaixo.
 - **Comparação de escala** (`escala`), **mapa** (`mapa`), **tipografia cinética** (`cinetica`),
   **carimbo** (`carimbo`), **barra/percentual** (`barra`), **capítulo** (`capitulo`: tela limpa + assunto grande), **linha** (`linha`, 2.17: gráfico de linha real que se desenha no tempo da fala; `series[{n, pts:[[x,v]], de, ate, at, ate_at, passos:[{x, at}], cor, teto_txt}]` (`passos` = a linha chega em x na deixa, trecho a trecho), `x`, `y`, `xticks`, `yticks`, `marcos[{x, txt, at}]`, `unid`, `dec`; repetir o mesmo gráfico em shots seguidos com `de` = onde parou dá a continuidade).

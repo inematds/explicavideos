@@ -45,6 +45,8 @@ journalctl --user -u explica-oswork-completo-submit -n 20 --no-pager
 
 ## Formato v2: animação explicativa (2.0.0)
 
+> 2.45.22: **ritmo calmo** (Nei 28/12/2026, vídeo "A IA inventou o número"): `"ritmo": "calmo"` na config do v2 (perfil viral) deixa uma imagem até 6 s na tela, com corte seco, título inteiro e foto clara. É opção por vídeo; sem a chave, tudo continua igual (troca a cada 2 s). A etapa visual passou a ler o `memoria/correcoes.md` do inema-design antes de escrever os pedidos de imagem.
+
 > 2.44.22: **só conta o que uma pessoa notaria** (Nei 22/12/2026: "às vezes o escurecido não tem impacto algum, é imagem em tons mais escuros, que humanos nem notariam"). O `critico_visual.py` ganhou a régua 2: tom escuro não é defeito, cada quadro mostra dois momentos (0,7 s) e transição não conta; o registro leva `"regua": 2`. No mesmo dia: o título do YouTube é cortado por caractere e em frase inteira (`bot/titulo_yt.py`; o `cut -c` por bytes quebrou 53 títulos em 30 dias e tirou 2 vídeos da fila), e os marcadores amarelos usam um escuro só, com furo em tudo que já foi marcado (antes as sombras somavam e, com 4 ou mais, o texto marcado sumia).
 
 > 2.44.21: **controle único da cota** em `engine/heygen-cota.mjs`, importado também pelos robôs próprios do rtex e do r7ex. Com um bloqueio aberto (`~/.cache/inemaccbot/heygen-cota.json`, sem `liberado`, com menos de 24 h), todo envio sai com código 5 **antes de abrir o navegador**: ninguém bate no estúdio até o vigia ver a cota voltar (só os `TESTE-COTA-*` do vigia passam; escape `HEYGEN_COTA_IGNORA=1`).
