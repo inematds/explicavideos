@@ -67,7 +67,7 @@ SHOT_TYPES |= VIRAL_TYPES
 # 2.17 (Nei 21/10/2026): a regra de 2 s vale para IMAGEM; gráfico animado pode ficar mais tempo para dar para ler
 GRAFICOS = {'linha', 'colunas', 'ranking', 'barra', 'escala', 'mapa'}
 GRAFICO_MAX_S = 9.0
-LEGENDA_CORES = ['#FACC15', '#38BDF8', '#4ADE80']   # "legenda": "cores" (Nei 28/12/2026): amarelo, azul e verde, uma por frase
+LEGENDA_CORES = ['#38BDF8', '#4ADE80']   # palavra falada em azul ou verde, uma cor por frase (Nei 28/12/2026: "sem o amarelo na legenda, vire padrão")
 CALMO_MAX_S = 6.0   # "ritmo": "calmo": teto de uma mesma imagem na tela (perfil viral)
 GRAFICO_MIN_S = 6.0   # Nei 19/11/2026: gráfico não some rápido
 CAPA_MIN_S = float(os.environ.get('CAPA_MIN_S', '4.0'))   # D30 (24/11) 3 s → 4 s e trava (Nei 01/12/2026: "a manchete não pode sumir rápido")
@@ -909,10 +909,11 @@ def build(part, strict=False, spec_path=None, out=None):
     if usa_iface:
         head = '<script src="assets/v2.js"></script>'
         idx = idx.replace(head, head + '<link rel="stylesheet" href="assets/interface.css"><script src="assets/interface.js"></script>')
-    if CFG.get('legenda') == 'cores':
+    legenda = CFG.get('legenda') or ('cores' if viral else 'amarela')   # 2.47.22: "cores" é o padrão do perfil viral; "amarela" = a de antes
+    if legenda == 'cores':
         idx = idx.replace('<script>window.CAPS=', f'<script>window.CAPCORES={json.dumps(LEGENDA_CORES)};window.CAPS=', 1)
-    elif CFG.get('legenda') not in (None, 'padrao'):
-        raise BuildError(f'"legenda" desconhecida: {CFG["legenda"]!r} (use "padrao" ou "cores")')
+    elif legenda != 'amarela':
+        raise BuildError(f'"legenda" desconhecida: {legenda!r} (use "cores" ou "amarela")')
     if viral:
         idx = viral_index(idx, rostos, fontes, CFG.get('marca', 'INEMA'), CFG.get('selo_topo', ''), capa_cheia, pip_t, pip_moves, poses)
     if CFG.get('sem_avatar'):

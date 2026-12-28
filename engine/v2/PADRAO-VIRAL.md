@@ -93,8 +93,9 @@ padrão. Nasceu do TeraFab (11/10/2026), que saiu com cara de slide e o Nei repr
   **Texto leve (2.46.22, Nei 28/12/2026: "o texto está muito duro… mesmo estilo da legenda, isso polui"):** título que termina em "?" sai
   em letra fina inclinada; os outros em letra reta e leve, tudo branco e sem maiúsculas. Só 4 a 6 títulos no vídeo, nos momentos fortes:
   não repetir na tela o que a legenda já diz. A capa e o número dos cartões continuam pesados.
-- **Legenda em cores** (`"legenda": "cores"`, 2.46.22, Nei 28/12/2026, "é um formato que eu usava"): borda preta de 8 px, base branca e a
-  palavra falada em amarelo `#FACC15`, azul `#38BDF8` ou verde `#4ADE80`, uma cor por frase. Opção por vídeo.
+- **Legenda = branca com borda preta, palavra falada em azul ou verde** (padrão do perfil viral desde a 2.47.22, Nei 28/12/2026: "sem o
+  amarelo na legenda, vire padrão"): borda de 8 px, azul `#38BDF8` e verde `#4ADE80`, uma cor por frase. O amarelo fica para a manchete e o
+  número. `"legenda": "amarela"` na config volta à de antes.
 - **Carimbo falhado** (2.46.22, Nei 28/12/2026: "o carimbo tem de ser meio falho como eles são"): o `selo_grande` da capa sai com a tinta
   gasta (`runtime/carimbo-falho.png`), sem fundo. Vale sempre.
 - **Número = peça própria** (`bignum`): gigante, contagem curta (≤ 0,8 s) que termina na deixa, fonte embaixo.
@@ -121,7 +122,7 @@ padrão. Nasceu do TeraFab (11/10/2026), que saiu com cara de slide e o Nei repr
   (texto inicial mais tempo aberto) sem o build acusar "sem mudança".
 - **Imagens**: uma por momento, sem repetir; dado de lugar vira mapa real (satélite NASA HLS via GIBS, anotado).
 - **Marca**: faixa fina no topo (INEMA · assunto · fonte do dado da vez). Legenda grande, 1–3 palavras, palavra
-  falada em âmbar.
+  falada em azul ou verde (2.47.22).
 - Sem vídeo de terceiros nem b-roll pago por padrão (imagens locais/Codex). **Exceção (2.34.12, Nei 20/11/2026,
   EV#187–191):** o material do FATO que o pedido trouxe ou que a ficha captou (`bot/captar.py` → `material.json`:
   vídeo/foto do link que o Nei mandou, foto principal das notícias, com crédito) entra e manda no vídeo: ≥ 35% da tela,

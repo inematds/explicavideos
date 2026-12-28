@@ -51,7 +51,7 @@
 .vr-head.leve{font-family:"Calma";font-weight:500;text-transform:none;letter-spacing:-.01em;line-height:1.04;text-shadow:0 2px 26px rgba(0,0,0,.75),0 0 6px rgba(0,0,0,.45);text-wrap:balance}
 .vr-head.leve .hl{color:#fff}.vr-head.leve span{display:inline;margin:0}
 .vr-head.leve.fala{font-family:"Fala";font-style:italic}
-/* "legenda": "cores": borda preta e base branca; a palavra falada em amarelo, azul ou verde, uma cor por frase */
+/* "legenda": "cores": borda preta e base branca; a palavra falada em azul ou verde, uma cor por frase (padrão do perfil viral desde a 2.47.22) */
 .legcores .cap{text-shadow:0 4px 14px rgba(0,0,0,.55)}
 .legcores .cap span{-webkit-text-stroke:16px #000;paint-order:stroke fill;color:#fff}
 /* carimbo de borracha: tinta falhada, sem fundo */

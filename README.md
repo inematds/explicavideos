@@ -45,6 +45,8 @@ journalctl --user -u explica-oswork-completo-submit -n 20 --no-pager
 
 ## Formato v2: animação explicativa (2.0.0)
 
+> 2.47.22: **legenda sem amarelo, padrão do perfil viral** (Nei 28/12/2026: "sem o amarelo na legenda, vire padrão"): branca com borda preta e a palavra falada em azul ou verde, uma cor por frase, em todo vídeo novo do perfil viral. `"legenda": "amarela"` volta à de antes.
+
 > 2.46.22: **texto leve, legenda em cores e carimbo falhado** (Nei 28/12/2026): no `"ritmo": "calmo"`, pergunta em letra fina inclinada e o resto em letra leve; `"legenda": "cores"` dá borda preta e palavra falada em amarelo, azul ou verde; o carimbo grande da capa sai com tinta gasta. As duas primeiras são opção por vídeo.
 
 > 2.45.22: **ritmo calmo** (Nei 28/12/2026, vídeo "A IA inventou o número"): `"ritmo": "calmo"` na config do v2 (perfil viral) deixa uma imagem até 6 s na tela, com corte seco, título inteiro e foto clara. É opção por vídeo; sem a chave, tudo continua igual (troca a cada 2 s). A etapa visual passou a ler o `memoria/correcoes.md` do inema-design antes de escrever os pedidos de imagem.
