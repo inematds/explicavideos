@@ -9,7 +9,7 @@ Lê os tempos dos shots das composições (scene-*.html) e dos hosts (index.html
   Nada de whoosh nas trocas de tela, pop nas palavras nem riser.
 - Voz na frente: a voz é normalizada sozinha a -13 LUFS, a trilha (-26 dB) abaixa quando há fala
   (sidechain) e o fim passa só por limitador, para os efeitos não puxarem a voz para baixo."""
-import json, re, subprocess, sys
+import json, os, re, subprocess, sys
 from pathlib import Path
 
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
@@ -75,7 +75,9 @@ for f in sorted((blk / 'compositions').glob('scene-*.html')):
                 if p.get('risca_at') is not None:
                     ev.append((s0 + p['risca_at'], 'buzz', 0.3))
 ev.sort()
-if '--sem-efeitos' in sys.argv:
+if os.environ.get('SOM_SO_CARIMBO') == '1':   # Nei 28/12/2026: a pancada do carimbo da capa pode ter som; o resto segue sem efeito (D7)
+    ev = [(t + 0.2, 'boom', 0.8) for t, e, _ in ev if e == 'boom' and t < 3][:1]   # +0,2 s = quando o selo_grande encosta
+elif '--sem-efeitos' in sys.argv:
     ev = []
 dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', video], capture_output=True, text=True).stdout)
 # trilha repetida com emenda em crossfade (2 s) até cobrir o vídeo — sem corte seco no loop
