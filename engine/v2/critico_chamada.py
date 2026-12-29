@@ -73,7 +73,9 @@ PUBLICO_CANAL = {   # D29: canais de público único no mapa aprovado pelo Nei (
     "lives1": "uma pessoa da comunidade INEMA que já acompanha o canal, quer novidade e se sentir parte",
     "lives2": "um gestor que quer saber de novidades de jurídico, contabilidade e financeiro",
     "lives3": "uma pessoa que quer aprender IA e está começando, não é programadora",
-    # Nei, 29/12/2026: canais seguem as marcas (INEMA Jovens, INEMA Empreendedor); o lives24 ficou sem público definido.
+    # Nei, 29/12/2026: canais seguem as marcas (INEMA Jovens, INEMA Empreendedor, INEMA Saúde e Futebol, INEMA Criadores).
+    "lives22": "uma pessoa que para o feed por saúde do dia a dia ou por futebol, e desconfia de promessa exagerada",
+    "lives24": "um criador de conteúdo que publica com frequência e quer produzir mais, gastando menos tempo e dinheiro",
     "lives12": ("um profissional liberal (advogado, médico, contador, arquiteto, dentista) ou dono do próprio negócio, "
                 "que não é de tecnologia"),
     "lives11": ("um jovem escolhendo a profissão ou no começo da carreira, ou alguém que gosta de visão de futuro, "

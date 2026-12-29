@@ -45,7 +45,7 @@ tela em cada trecho (2c), e só então escreve a fala para caber nesse plano.
    - **canais** (YouTube): os `livesN` que o pedido nomear (`lives1`, `lives4`…; nomes como "INEMA TDS"
      ou "INEMA Tec" → `cd ~/projetos/yt-pubx && ./yt-pubx canais`). Sem canal, ou só "lives" sem
      número (Nei, 26/12/2026: "vc deve achar"), escolha pelo tema e pelo público, sem perguntar:
-     clima, desastre, geleira, mar → `lives10`; finanças, direito e contabilidade → `lives2`; saúde e futebol → `lives22`; dono de negócio, profissional liberal e
+     clima, desastre, geleira, mar → `lives10`; finanças, direito e contabilidade → `lives2`; saúde e futebol → `lives22`; criador de conteúdo (vídeo, post, reel, carrossel) → `lives24`; dono de negócio, profissional liberal e
      imóveis → `lives12`; família e educação → `lives31`;
      robôs/humanoides → `lives6`; projeto, site, app ou ferramenta feito com IA por quem não programa →
      `lives8`; agentes e rotinas → `lives7`; técnico, programação, infraestrutura → `lives4`; aprender IA
