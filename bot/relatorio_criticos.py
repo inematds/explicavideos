@@ -168,8 +168,16 @@ def x3(sql, *args):
         return []
 
 
+def bot_do_video(mp4):
+    """Bot em que o vídeo chegou: ytbot desde 30/12/2026 (Nei: "os vídeos prontos vão para o ytbot"); recibo antigo, sem o campo, é do v3."""
+    for f in (mp4.with_name(f"{mp4.stem}-720p.mp4.envio-v3.json"), mp4.with_name(f"{mp4.name}.envio-v3.json")):
+        if ler(f).get("message_id"):
+            return ler(f).get("bot") or "v3"
+    return "v3"
+
+
 def msg_v3(mp4):
-    """Número da mensagem do v3 em que o vídeo chegou (é por ele que o Nei acha o vídeo)."""
+    """Número da mensagem em que o vídeo chegou, no bot de bot_do_video (é por ele que o Nei acha o vídeo)."""
     for f in (mp4.with_name(f"{mp4.stem}-720p.mp4.envio-v3.json"), mp4.with_name(f"{mp4.name}.envio-v3.json")):
         if ler(f).get("message_id"):
             return ler(f)["message_id"]
@@ -215,7 +223,7 @@ def dados(mp4, cham):
     c, q, v = cham.get(pid) or {}, apelo(mp4, pasta), ler(arq_visual(mp4))
     est, item = estado(mp4)
     return {"id": pid, "mp4": str(mp4), "titulo": ped.get("titulo") or pid, "canais": ped.get("canais") or [],
-            "assunto": ped.get("marca") or pid, "dur": duracao(mp4), "msg": msg_v3(mp4), "estado": est, "item": item,
+            "assunto": ped.get("marca") or pid, "dur": duracao(mp4), "msg": msg_v3(mp4), "bot": bot_do_video(mp4), "estado": est, "item": item,
             "notas": {n: f["nota"] for n, f in (("texto", c), ("apelo", q), ("visual", v)) if f.get("nota") is not None},
             "problemas": v.get("problemas") or [] if v.get("regua", 1) >= 2 else [], "regua": v.get("regua", 1) if v else None}
 
@@ -258,7 +266,7 @@ def mensagem(hoje, videos, eleitos, fora, par, voltaram, sem_visual=0):
         L += [f"🟨 {len(eleitos)} vídeo{'s' * (len(eleitos) > 1)} para você julgar ({hoje:%d/%m})", "",
               "Você publicaria? Responda aqui, por exemplo:", "votos 1 sim, 2 não confuso, 3 sim", ""]
         for i, v in enumerate(eleitos, 1):
-            L += [f"{i}) {curto(v['titulo'], 110)}", f"    {v['dur']:.0f} s · {', '.join(v['canais'])} · msg {v['msg']}"]
+            L += [f"{i}) {curto(v['titulo'], 110)}", f"    {v['dur']:.0f} s · {', '.join(v['canais'])} · {v.get('bot') or 'v3'} msg {v['msg']}"]
         L += ["", "Ainda estão na fila: com um \"não\", o vídeo para até você decidir. Não mostro a nota dos críticos, para não "
               "te influenciar.", ""]
     else:

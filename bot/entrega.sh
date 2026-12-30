@@ -147,7 +147,7 @@ $U" && echo ok > "$MARCA.avisado"; }
   if [ -n "${SEM_ENVIO:-}" ]; then echo "[ensaio] bot v3: $BX"; elif [ -n "${SEM_V3:-}" ]; then echo "bot v3: pulado (SEM_V3; publicação direta = só mensagem azul, Nei 01/11/2026)"; elif [ ! -s "$BX.envio-v3.json" ]; then
     node "$BOTV3" "$BX" "$TIT · explicavideo $FMT · ${DUR}s · ${VARIANTE:-com avatar} · $CANAIS" >> "$OUT/bot.log" 2>&1 || FALHAS+=("- $FMT: bot v3 falhou (ver $OUT/bot.log)")
   fi
-  [ -s "$BX.envio-v3.json" ] && LINHAS+=("  bot v3 msg $(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['message_id'])" "$BX.envio-v3.json")")
+  [ -s "$BX.envio-v3.json" ] && LINHAS+=("  $(python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print('bot',d.get('bot') or 'v3','msg',d['message_id'])" "$BX.envio-v3.json")")
 done
 
 [ ${#LINHAS[@]} -gt 0 ] || [ ${#FALHAS[@]} -gt 0 ] || fim "nenhum formato para entregar (sem v2.json nem v2-916.json em $B)"
